@@ -18,6 +18,8 @@ sap.ui.define([
       this.getView().setModel(new JSONModel({
         statusFilter: "ALL",
         kpi: { total: 0, active: 0, paused: 0, triggered: 0 },
+        insights: { unreadNotifications: 0, totalSavingsCop: 0, buyNowDeals: 0, totalJobMatches: 0, appliedJobs: 0, savedJobs: 0 },
+        notifications: [],
         suggestions: [],
         createForm: {
           isSearch: true,
@@ -56,6 +58,97 @@ sap.ui.define([
           });
         })
         .catch(function () { /* KPIs son informativos */ });
+
+      fetch(oModel.getServiceUrl() + "insights()", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (oData) {
+          if (oData) {
+            oUi.setProperty("/insights", oData);
+          }
+        })
+        .catch(function () { /* insights informativos */ });
+    },
+
+    // ── Centro de Notificaciones In-App ───────────────
+
+    _loadNotifications: function () {
+      var oModel = this.getOwnerComponent().getModel();
+      var oUi = this.getView().getModel("ui");
+      var sUrl = oModel.getServiceUrl() + "Notifications?$orderby=createdAt desc&$top=25";
+
+      fetch(sUrl, { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (oData) {
+          oUi.setProperty("/notifications", (oData && oData.value) || []);
+        })
+        .catch(function () {});
+    },
+
+    onOpenNotifications: function (oEvent) {
+      var oView = this.getView();
+      var oButton = oEvent.getSource();
+      this._loadNotifications();
+
+      if (!this._pNotificationsPopover) {
+        this._pNotificationsPopover = Fragment.load({
+          id: oView.getId(),
+          name: "watch.watches.view.NotificationsPopover",
+          controller: this
+        }).then(function (oPopover) {
+          oView.addDependent(oPopover);
+          return oPopover;
+        });
+      }
+
+      this._pNotificationsPopover.then(function (oPopover) {
+        oPopover.openBy(oButton);
+      });
+    },
+
+    onMarkAllNotificationsRead: function () {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      var oListBinding = this.getView().byId("watchesTable").getBinding("items");
+
+      fetch(oModel.getServiceUrl() + "markAllNotificationsRead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: "{}"
+      })
+        .then(function () {
+          that._loadNotifications();
+          that._refreshKpis();
+          oListBinding.refresh();
+          MessageToast.show(that._t("msgNotificationsRead"));
+        })
+        .catch(function () {});
+    },
+
+    onNotificationItemPress: function (oEvent) {
+      var that = this;
+      var oCtx = oEvent.getSource().getBindingContext("ui");
+      if (!oCtx) {
+        return;
+      }
+      var oNotif = oCtx.getObject();
+      var oModel = this.getOwnerComponent().getModel();
+
+      if (!oNotif.isRead) {
+        fetch(oModel.getServiceUrl() + "Notifications(" + oNotif.ID + ")", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ isRead: true })
+        }).then(function () {
+          that._loadNotifications();
+          that._refreshKpis();
+        });
+      }
+
+      if (oNotif.watch_ID) {
+        this.getOwnerComponent().getRouter().navTo("WatchDetail", { id: oNotif.watch_ID });
+      } else if (oNotif.url) {
+        window.open(oNotif.url, "_blank", "noopener");
+      }
     },
 
     onKpiPress: function (oEvent) {
