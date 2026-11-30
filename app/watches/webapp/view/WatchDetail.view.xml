@@ -79,8 +79,9 @@
               <Column><Text text="{i18n>colStore}" /></Column>
               <Column><Text text="{i18n>colProductTitle}" /></Column>
               <Column hAlign="End"><Text text="{i18n>colCurrentPrice}" /></Column>
-              <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colOriginalPrice}" /></Column>
-              <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colLowestPrice}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDealScore}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colVerdict}" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colLowestPrice}" /></Column>
             </columns>
             <items>
               <ColumnListItem vAlign="Middle">
@@ -90,7 +91,14 @@
                   <ObjectNumber
                     number="{parts: ['price', 'currency'], formatter: 'formatter.formatMoney'}"
                     state="{= ${outlier} ? 'Warning' : 'Success' }" />
-                  <Text text="{parts: ['originalPrice', 'currency'], formatter: 'formatter.formatMoney'}" />
+                  <ObjectNumber
+                    number="{= (${dealScore} || 0) + '/100' }"
+                    unit="{= ${discountPct} > 0 ? '-' + ${discountPct} + '%' : '' }"
+                    state="{= ${dealScore} >= 75 ? 'Success' : (${dealScore} >= 55 ? 'Information' : 'None') }" />
+                  <ObjectStatus
+                    text="{path: 'recommendation', formatter: 'formatter.verdictText'}"
+                    icon="{path: 'recommendation', formatter: 'formatter.verdictIcon'}"
+                    state="{path: 'recommendation', formatter: 'formatter.verdictState'}" />
                   <Text text="{parts: ['lowestPrice', 'currency'], formatter: 'formatter.formatMoney'}" />
                 </cells>
               </ColumnListItem>
@@ -98,7 +106,7 @@
           </Table>
         </VBox>
 
-        <!-- ── Tabla de Ofertas de Empleo (JOB) ──────── -->
+        <!-- ── Tabla de Ofertas de Empleo & Job Tracker (JOB) ── -->
         <VBox class="watchCard sapUiSmallMarginBottom" visible="{= ${type} === 'JOB' }">
           <Table
             id="jobsTable"
@@ -113,7 +121,8 @@
               <Column><Text text="{i18n>colCompany}" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colLocation}" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colSalary}" /></Column>
-              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colStore}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAppStatus}" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colStore}" /></Column>
             </columns>
             <items>
               <ColumnListItem vAlign="Middle">
@@ -122,6 +131,24 @@
                   <Text text="{company}" />
                   <Text text="{location}" />
                   <Text text="{= ${salary} || '—' }" />
+                  <HBox alignItems="Center">
+                    <Button
+                      icon="{path: 'isSaved', formatter: 'formatter.favoriteIcon'}"
+                      tooltip="{i18n>tooltipFavorite}"
+                      type="Transparent"
+                      press="onToggleJobSaved"
+                      class="sapUiTinyMarginEnd" />
+                    <Select
+                      selectedKey="{applicationStatus}"
+                      change="onJobStatusChange">
+                      <core:Item key="NEW"          text="{i18n>appStatus.NEW}" />
+                      <core:Item key="SAVED"        text="{i18n>appStatus.SAVED}" />
+                      <core:Item key="APPLIED"      text="{i18n>appStatus.APPLIED}" />
+                      <core:Item key="INTERVIEWING" text="{i18n>appStatus.INTERVIEWING}" />
+                      <core:Item key="OFFER"        text="{i18n>appStatus.OFFER}" />
+                      <core:Item key="DISCARDED"    text="{i18n>appStatus.DISCARDED}" />
+                    </Select>
+                  </HBox>
                   <ObjectStatus text="{source}" state="Information" />
                 </cells>
               </ColumnListItem>

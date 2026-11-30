@@ -46,6 +46,29 @@ sap.ui.define([], function () {
     ARCHIVED: "sap-icon://status-completed"
   };
 
+  var VERDICT_STATES = {
+    BUY_NOW: "Success",
+    GOOD_DEAL: "Information",
+    WAIT: "None",
+    OUTLIER: "Warning"
+  };
+
+  var VERDICT_ICONS = {
+    BUY_NOW: "sap-icon://accept",
+    GOOD_DEAL: "sap-icon://thumb-up",
+    WAIT: "sap-icon://history",
+    OUTLIER: "sap-icon://alert"
+  };
+
+  var APP_STATUS_STATES = {
+    NEW: "Information",
+    SAVED: "Warning",
+    APPLIED: "Success",
+    INTERVIEWING: "Success",
+    OFFER: "Success",
+    DISCARDED: "None"
+  };
+
   return {
     setBundle: function (oResourceBundle) {
       oBundle = oResourceBundle;
@@ -59,6 +82,18 @@ sap.ui.define([], function () {
     statusText: function (s) { return s ? text("status." + s) : ""; },
     statusState: function (s) { return STATUS_STATES[s] || "None"; },
     statusIcon: function (s) { return STATUS_ICONS[s] || ""; },
+
+    verdictText: function (s) { return s ? text("verdict." + s) : ""; },
+    verdictState: function (s) { return VERDICT_STATES[s] || "None"; },
+    verdictIcon: function (s) { return VERDICT_ICONS[s] || ""; },
+    appStatusText: function (s) { return s ? text("appStatus." + s) : text("appStatus.NEW"); },
+    appStatusState: function (s) { return APP_STATUS_STATES[s] || "None"; },
+    favoriteIcon: function (bSaved) { return bSaved ? "sap-icon://favorite" : "sap-icon://unfavorite"; },
+    notificationIcon: function (sKind) {
+      if (sKind === "TARGET_PRICE") { return "sap-icon://tags"; }
+      if (sKind === "NEW_JOB") { return "sap-icon://employee-lookup"; }
+      return "sap-icon://bell";
+    },
 
     isSearchType: function (s) {
       return s === "JOB" || s === "PRODUCT";
