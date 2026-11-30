@@ -26,17 +26,27 @@
             <Text text="{i18n>brandSubtitle}" class="watchHeroSubtitle" />
           </VBox>
         </HBox>
-        <Button
-          id="btnCreate"
-          text="{i18n>newWatch}"
-          type="Emphasized"
-          icon="sap-icon://add"
-          press="onCreateWatch" />
+        <HBox alignItems="Center">
+          <Button
+            id="btnNotifications"
+            icon="sap-icon://bell"
+            text="{= ${ui>/insights/unreadNotifications} > 0 ? String(${ui>/insights/unreadNotifications}) : '' }"
+            tooltip="{i18n>btnNotifications}"
+            type="{= ${ui>/insights/unreadNotifications} > 0 ? 'Attention' : 'Default' }"
+            class="sapUiSmallMarginEnd"
+            press="onOpenNotifications" />
+          <Button
+            id="btnCreate"
+            text="{i18n>newWatch}"
+            type="Emphasized"
+            icon="sap-icon://add"
+            press="onCreateWatch" />
+        </HBox>
       </FlexBox>
 
       <VBox class="watchBody">
 
-        <!-- ── KPIs ───────────────────────────────── -->
+        <!-- ── KPIs & Retention Insights ──────────── -->
         <FlexBox class="watchKpis sapUiSmallMarginBottom" wrap="Wrap">
           <GenericTile id="kpiTotal" header="{i18n>kpiTotal}" frameType="OneByHalf"
             class="sapUiTinyMarginEnd sapUiTinyMarginBottom" press="onKpiPress">
@@ -64,6 +74,18 @@
             <customData><core:CustomData key="status" value="TRIGGERED" /></customData>
             <TileContent>
               <NumericContent value="{ui>/kpi/triggered}" valueColor="Error" icon="sap-icon://alert" withMargin="false" />
+            </TileContent>
+          </GenericTile>
+          <GenericTile id="kpiBuyNow" header="{i18n>kpiBuyNow}" frameType="OneByHalf"
+            class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+            <TileContent>
+              <NumericContent value="{ui>/insights/buyNowDeals}" valueColor="Good" icon="sap-icon://tags" withMargin="false" />
+            </TileContent>
+          </GenericTile>
+          <GenericTile id="kpiAppliedJobs" header="{i18n>kpiAppliedJobs}" frameType="OneByHalf"
+            class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+            <TileContent>
+              <NumericContent value="{ui>/insights/appliedJobs}" valueColor="Good" icon="sap-icon://employee-approvals" withMargin="false" />
             </TileContent>
           </GenericTile>
         </FlexBox>
