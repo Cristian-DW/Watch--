@@ -55,6 +55,21 @@ sap.ui.define([
         });
     },
 
+    onToggleJobSaved: function (oEvent) {
+      var oCtx = oEvent.getSource().getBindingContext();
+      var bNext = !oCtx.getProperty("isSaved");
+      oCtx.setProperty("isSaved", bNext);
+    },
+
+    onJobStatusChange: function (oEvent) {
+      var that = this;
+      var sKey = oEvent.getParameter("selectedItem").getKey();
+      var oCtx = oEvent.getSource().getBindingContext();
+      oCtx.setProperty("applicationStatus", sKey).then(function () {
+        MessageToast.show(that._t("msgAppStatusUpdated", [that._t("appStatus." + sKey)]));
+      });
+    },
+
     onToggleStatus: function () {
       var that = this;
       var oContext = this.getView().getBindingContext();
