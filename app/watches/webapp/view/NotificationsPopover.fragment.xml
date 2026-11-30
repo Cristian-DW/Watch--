@@ -1,0 +1,53 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  core:require="{ formatter: 'watch/watches/model/formatter' }">
+
+  <ResponsivePopover
+    id="notificationsPopover"
+    title="{i18n>notificationsTitle}"
+    placement="Bottom"
+    contentWidth="420px"
+    contentHeight="460px">
+
+    <headerContent>
+      <Button
+        id="btnMarkAllRead"
+        icon="sap-icon://accept"
+        text="{i18n>btnMarkAllRead}"
+        type="Transparent"
+        enabled="{= ${ui>/insights/unreadNotifications} > 0 }"
+        press="onMarkAllNotificationsRead" />
+    </headerContent>
+
+    <content>
+      <List
+        id="notificationsList"
+        noDataText="{i18n>emptyNotifications}"
+        items="{ui>/notifications}">
+        <CustomListItem
+          type="Active"
+          press="onNotificationItemPress"
+          class="sapUiSmallMarginBottom">
+          <HBox alignItems="Start" justifyContent="SpaceBetween" class="sapUiSmallMargin">
+            <core:Icon
+              src="{path: 'ui>kind', formatter: 'formatter.notificationIcon'}"
+              class="watchTypeIcon sapUiSmallMarginEnd sapUiTinyMarginTop" />
+            <VBox width="100%">
+              <HBox justifyContent="SpaceBetween" alignItems="Center">
+                <Title text="{ui>title}" level="H6" wrapping="true" />
+                <ObjectStatus
+                  visible="{= !${ui>isRead} }"
+                  text="NEW"
+                  state="Error" />
+              </HBox>
+              <Text text="{ui>message}" wrapping="true" class="sapUiTinyMarginTop" />
+            </VBox>
+          </HBox>
+        </CustomListItem>
+      </List>
+    </content>
+
+  </ResponsivePopover>
+
+</core:FragmentDefinition>
