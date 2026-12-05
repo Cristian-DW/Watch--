@@ -1,0 +1,54 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Dialog
+    id="priceHistoryDialog"
+    title="{i18n>priceHistoryTitle}"
+    contentWidth="560px"
+    type="Message">
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <MessageStrip
+          text="{detailUi>/priceHistory/source} — {detailUi>/priceHistory/title}"
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <Table
+          id="priceHistoryTable"
+          noDataText="{i18n>emptyPriceHistory}"
+          items="{detailUi>/priceHistory/items}">
+          <columns>
+            <Column><Text text="{i18n>colCapturedAt}" /></Column>
+            <Column hAlign="End"><Text text="{i18n>colCurrentPrice}" /></Column>
+            <Column hAlign="End"><Text text="{i18n>colPriceChange}" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem vAlign="Middle">
+              <cells>
+                <Text text="{detailUi>capturedAtFormatted}" />
+                <ObjectNumber
+                  number="{detailUi>priceFormatted}"
+                  state="{detailUi>deltaState}" />
+                <ObjectStatus
+                  text="{detailUi>deltaText}"
+                  state="{detailUi>deltaState}" />
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+
+    <endButton>
+      <Button
+        id="btnClosePriceHistory"
+        text="{i18n>btnClose}"
+        press=".onClosePriceHistory" />
+    </endButton>
+
+  </Dialog>
+
+</core:FragmentDefinition>

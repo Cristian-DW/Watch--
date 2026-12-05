@@ -69,6 +69,20 @@ sap.ui.define([], function () {
     DISCARDED: "None"
   };
 
+  var RUN_STATUS_STATES = {
+    SUCCESS: "Success",
+    PARTIAL: "Warning",
+    FAILED: "Error",
+    SKIPPED: "None"
+  };
+
+  var RUN_STATUS_ICONS = {
+    SUCCESS: "sap-icon://accept",
+    PARTIAL: "sap-icon://warning",
+    FAILED: "sap-icon://error",
+    SKIPPED: "sap-icon://status-inactive"
+  };
+
   return {
     setBundle: function (oResourceBundle) {
       oBundle = oResourceBundle;
@@ -94,6 +108,10 @@ sap.ui.define([], function () {
       if (sKind === "NEW_JOB") { return "sap-icon://employee-lookup"; }
       return "sap-icon://bell";
     },
+    runStatusText: function (s) { return s ? text("runStatus." + s) : ""; },
+    runStatusState: function (s) { return RUN_STATUS_STATES[s] || "None"; },
+    runStatusIcon: function (s) { return RUN_STATUS_ICONS[s] || ""; },
+    runTriggerText: function (s) { return s ? text("runTrigger." + s) : ""; },
 
     isSearchType: function (s) {
       return s === "JOB" || s === "PRODUCT";
