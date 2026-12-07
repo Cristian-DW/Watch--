@@ -181,6 +181,7 @@ type NotificationKind : String enum {
   NEW_JOB;
   JOBS_BASELINE;
   TARGET_PRICE;
+  SUPER_DEAL;
 }
 
 type EmailStatus : String enum {

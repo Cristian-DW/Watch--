@@ -304,8 +304,11 @@ async function persistOffers(watch, items, okProviders, now, cfg) {
     if (!best || price < best.price) best = { price, source: row.source, url: row.url };
 
     const notifiedPrice = prev ? num(prev.notifiedPrice) : null;
-    if (target !== null && price <= target && (notifiedPrice === null || price < notifiedPrice)) {
-      hits.push({ offerId, price, row });
+    const priceImproved = notifiedPrice === null || price < notifiedPrice;
+    if (target !== null && price <= target && priceImproved) {
+      hits.push({ offerId, price, row, reason: 'TARGET_PRICE' });
+    } else if (target === null && intel.recommendation === 'BUY_NOW' && intel.discountPct >= 25 && priceImproved) {
+      hits.push({ offerId, price, row, reason: 'SUPER_DEAL' });
     }
   }
 
@@ -327,13 +330,19 @@ async function persistOffers(watch, items, okProviders, now, cfg) {
     const top = hits[0];
     const discount = top.row.originalPrice && top.row.originalPrice > top.price
       ? ` (−${Math.round((1 - top.price / top.row.originalPrice) * 100)} % vs. precio anterior)`
+      : (top.row.discountPct > 0 ? ` (−${top.row.discountPct} % vs. mercado)` : '');
+    const detail = top.reason === 'TARGET_PRICE'
+      ? `Tu precio objetivo es ${money(target, currency)}.`
+      : `Deal Score ${top.row.dealScore}/100 (recomendación ¡Compra ahora!).`;
+    const extra = hits.length > 1
+      ? (top.reason === 'TARGET_PRICE'
+        ? ` Hay ${hits.length - 1} oferta(s) más bajo tu objetivo.`
+        : ` Hay ${hits.length - 1} oferta(s) más con super descuento.`)
       : '';
     notifications.push({
-      kind: 'TARGET_PRICE',
+      kind: top.reason,
       title: truncate(`¡Super descuento! ${watch.query || watch.name} a ${money(top.price, currency)}`, 255),
-      message: `${top.row.source}: ${top.row.title} por ${money(top.price, currency)}${discount}. `
-        + `Tu precio objetivo es ${money(target, currency)}.`
-        + (hits.length > 1 ? ` Hay ${hits.length - 1} oferta(s) más bajo tu objetivo.` : ''),
+      message: `${top.row.source}: ${top.row.title} por ${money(top.price, currency)}${discount}. ${detail}${extra}`,
       url: top.row.url
     });
   }

@@ -214,6 +214,57 @@ module.exports = function WatchService() {
     return engine.runWatch(id, { trigger: 'MANUAL', useCurrentTx: true });
   });
 
+  this.on('duplicate', 'Watches', async (req) => {
+    const key = req.params[0];
+    const id = typeof key === 'object' ? key.ID : key;
+    const src = await SELECT.one.from(Watches).where({ ID: id });
+    if (!src) return req.reject(404, 'Watch no encontrado.');
+
+    const copyId = cds.utils.uuid();
+    await INSERT.into(Watches).entries({
+      ID: copyId,
+      name: `${src.name} (copia)`.slice(0, 255),
+      url: src.url || null,
+      type: src.type,
+      category: src.category || null,
+      subcategory: src.subcategory || null,
+      query: src.query || null,
+      location: src.location || null,
+      targetPrice: src.targetPrice ?? null,
+      currency: src.currency || 'COP',
+      notifyEmail: src.notifyEmail || null,
+      condition: src.condition || null,
+      frequency: src.frequency || 'DAILY',
+      status: 'ACTIVE',
+      resultCount: 0
+    });
+    return SELECT.one.from(Watches).where({ ID: copyId });
+  });
+
+  this.on('checkAllNow', async () => {
+    const rows = await SELECT.from(Watches)
+      .columns('ID')
+      .where({ status: { in: ['ACTIVE', 'TRIGGERED'] }, type: { in: engine.SEARCH_TYPES } });
+
+    let succeeded = 0;
+    let failed = 0;
+    let notified = 0;
+
+    for (const w of rows) {
+      try {
+        const res = await engine.runWatch(w.ID, { trigger: 'MANUAL', useCurrentTx: true });
+        if (res.status === 'FAILED') failed++;
+        else if (res.status !== 'SKIPPED') succeeded++;
+        notified += res.notified || 0;
+      } catch (e) {
+        LOG.error(`Error en checkAllNow para Watch ${w.ID}:`, e.message);
+        failed++;
+      }
+    }
+
+    return { checked: rows.length, succeeded, failed, notified };
+  });
+
   this.on('markAllNotificationsRead', async (req) => {
     const { watchId } = req.data;
     const where = watchId ? { isRead: false, watch_ID: watchId } : { isRead: false };
