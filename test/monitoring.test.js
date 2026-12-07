@@ -328,5 +328,47 @@ describe('Monitoreo de búsquedas', () => {
     expect(insights.savedJobs).toBeGreaterThanOrEqual(1);
   });
 
+  it('dispara alerta automática SUPER_DEAL sin targetPrice cuando hay descuento >= 25%', async () => {
+    const { data: w } = await POST('/api/Watches', {
+      name: 'NB Sin Meta', type: 'PRODUCT', query: 'New Balance 550'
+    });
+    fakeShop.items = [
+      offer('sd1', 'Falabella', 360000, { originalPrice: 540000 }), // -33% → BUY_NOW
+      offer('sd2', 'Amazon', 530000),
+      offer('sd3', 'Éxito', 540000)
+    ];
+
+    let run = await checkNow(w.ID);
+    expect(run.notified).toBe(1);
+    const notes = await notificationsOf(w.ID);
+    expect(notes).toHaveLength(1);
+    expect(notes[0].kind).toBe('SUPER_DEAL');
+    expect(notes[0].message).toContain('Deal Score');
+
+    // No repite alerta al mismo precio
+    run = await checkNow(w.ID);
+    expect(run.notified).toBe(0);
+  });
+
+  it('permite duplicar un Watch y ejecutar checkAllNow masivo', async () => {
+    const { data: orig } = await POST('/api/Watches', {
+      name: 'SAP BTP Original', type: 'JOB', query: 'SAP Architect BTP', location: 'Colombia'
+    });
+    const { status, data: copy } = await POST(`/api/Watches(${orig.ID})/WatchService.duplicate`, {});
+    expect(status).toBe(200);
+    expect(copy.ID).not.toBe(orig.ID);
+    expect(copy.name).toBe('SAP BTP Original (copia)');
+    expect(copy.query).toBe('SAP Architect BTP');
+    expect(copy.status).toBe('ACTIVE');
+    expect(copy.resultCount).toBe(0);
+
+    fakeJobs.items = [job('bulk1', 'SAP BTP Architect')];
+    const { status: bulkStatus, data: bulk } = await POST('/api/checkAllNow', {});
+    expect(bulkStatus).toBe(200);
+    expect(bulk.checked).toBeGreaterThanOrEqual(2);
+    expect(bulk.succeeded).toBeGreaterThanOrEqual(2);
+    expect(bulk.failed).toBe(0);
+  });
+
 });
 

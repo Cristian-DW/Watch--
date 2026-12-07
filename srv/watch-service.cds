@@ -15,6 +15,8 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   entity Watches as projection on watch.Watches actions {
     /** Ejecuta el monitoreo inmediatamente (búsqueda en todos los providers). */
     action checkNow() returns RunResult;
+    /** Crea una copia activa del Watch para monitorear una variante. */
+    action duplicate() returns Watches;
   };
 
   @(Capabilities: {
@@ -37,6 +39,9 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   /** Marca como leídas todas las notificaciones (opcionalmente de un Watch). */
   action markAllNotificationsRead(watchId : UUID) returns Integer;
 
+  /** Ejecuta el monitoreo inmediato de todos los Watches de búsqueda activos. */
+  action checkAllNow() returns BulkRunResult;
+
   /** Resumen ejecutivo de retención y ahorro para el usuario. */
   function insights() returns InsightsSummary;
 
@@ -58,6 +63,13 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     newItems : Integer;
     notified : Integer;
     errors   : String;
+  }
+
+  type BulkRunResult {
+    checked   : Integer;
+    succeeded : Integer;
+    failed    : Integer;
+    notified  : Integer;
   }
 
   type ProviderInfo {
