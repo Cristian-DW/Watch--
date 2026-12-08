@@ -28,6 +28,13 @@
         </HBox>
         <HBox alignItems="Center">
           <Button
+            id="btnCheckAll"
+            icon="sap-icon://synchronize"
+            text="{i18n>btnCheckAll}"
+            tooltip="{i18n>tooltipCheckAll}"
+            class="sapUiSmallMarginEnd"
+            press="onCheckAllPress" />
+          <Button
             id="btnNotifications"
             icon="sap-icon://bell"
             text="{= ${ui>/insights/unreadNotifications} > 0 ? String(${ui>/insights/unreadNotifications}) : '' }"
