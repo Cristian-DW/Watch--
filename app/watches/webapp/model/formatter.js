@@ -104,7 +104,7 @@ sap.ui.define([], function () {
     appStatusState: function (s) { return APP_STATUS_STATES[s] || "None"; },
     favoriteIcon: function (bSaved) { return bSaved ? "sap-icon://favorite" : "sap-icon://unfavorite"; },
     notificationIcon: function (sKind) {
-      if (sKind === "TARGET_PRICE") { return "sap-icon://tags"; }
+      if (sKind === "TARGET_PRICE" || sKind === "SUPER_DEAL") { return "sap-icon://tags"; }
       if (sKind === "NEW_JOB") { return "sap-icon://employee-lookup"; }
       return "sap-icon://bell";
     },

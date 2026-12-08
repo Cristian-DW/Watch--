@@ -312,6 +312,33 @@ sap.ui.define([
         });
     },
 
+    onCheckAllPress: function () {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      var oListBinding = this.getView().byId("watchesTable").getBinding("items");
+
+      MessageToast.show(this._t("msgCheckAllStarted"));
+      fetch(oModel.getServiceUrl() + "checkAllNow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: "{}"
+      })
+        .then(function (r) {
+          if (!r.ok) {
+            throw new Error("HTTP " + r.status);
+          }
+          return r.json();
+        })
+        .then(function (oRes) {
+          oListBinding.refresh();
+          that._refreshKpis();
+          MessageToast.show(that._t("msgCheckAllDone", [oRes.checked || 0, oRes.succeeded || 0, oRes.notified || 0]));
+        })
+        .catch(function (oError) {
+          MessageBox.error(that._t("errCheckNow", [oError.message]));
+        });
+    },
+
     // ── Validación ────────────────────────────────────
 
     onNameLiveChange: function (oEvent) {
