@@ -62,6 +62,32 @@ sap.ui.define([
         });
     },
 
+    onDuplicate: function () {
+      var that = this;
+      var oContext = this.getView().getBindingContext();
+      var sId = oContext.getProperty("ID");
+      var oModel = this.getOwnerComponent().getModel();
+
+      fetch(oModel.getServiceUrl() + "Watches(" + sId + ")/WatchService.duplicate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: "{}"
+      })
+        .then(function (r) {
+          if (!r.ok) {
+            throw new Error("HTTP " + r.status);
+          }
+          return r.json();
+        })
+        .then(function (oCopy) {
+          MessageToast.show(that._t("msgDuplicated", [oCopy.name]));
+          that.getOwnerComponent().getRouter().navTo("WatchDetail", { id: oCopy.ID });
+        })
+        .catch(function (oError) {
+          MessageBox.error(that._t("errDuplicate", [oError.message]));
+        });
+    },
+
     onShowPriceHistory: function (oEvent) {
       var that = this;
       var oView = this.getView();

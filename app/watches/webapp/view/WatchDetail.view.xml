@@ -287,6 +287,12 @@
           visible="{= ${type} === 'JOB' || ${type} === 'PRODUCT' }"
           press="onCheckNow" />
         <Button
+          id="btnDetailDuplicate"
+          icon="sap-icon://copy"
+          text="{i18n>btnDuplicate}"
+          tooltip="{i18n>tooltipDuplicate}"
+          press="onDuplicate" />
+        <Button
           id="btnDetailToggle"
           icon="{path: 'status', formatter: 'formatter.toggleIcon'}"
           text="{path: 'status', formatter: 'formatter.toggleTooltip'}"
