@@ -2,6 +2,7 @@ const cds = require('@sap/cds');
 const engine = require('./monitoring/engine');
 const providers = require('./monitoring/providers');
 const catalog = require('./monitoring/catalog');
+const { normalize } = require('./monitoring/matching');
 const { getConfig } = require('./monitoring/config');
 
 const LOG = cds.log('watch-service');
@@ -284,6 +285,118 @@ module.exports = function WatchService() {
     const { type } = req.data || {};
     return catalog.listCategories(type);
   });
+
+  this.on('starterPacks', () => catalog.listPacks());
+
+  this.on('installPack', async (req) => {
+    const pack = catalog.getPack(req.data && req.data.packId);
+    if (!pack) return req.reject(404, 'Starter Pack no encontrado.');
+    return importBatch(pack.watches);
+  });
+
+  this.on('exportWatches', async () => {
+    const rows = await SELECT.from(Watches)
+      .where({ status: { '!=': 'ARCHIVED' } })
+      .orderBy('createdAt desc');
+    return rows.map((w) => ({
+      name: w.name,
+      type: w.type,
+      category: w.category || null,
+      subcategory: w.subcategory || null,
+      query: w.query || null,
+      location: w.location || null,
+      targetPrice: w.targetPrice ?? null,
+      currency: w.currency || 'COP',
+      url: w.url || null,
+      condition: w.condition || null,
+      frequency: w.frequency || 'DAILY',
+      notifyEmail: w.notifyEmail || null
+    }));
+  });
+
+  this.on('importWatches', async (req) => importBatch((req.data && req.data.items) || []));
+
+  async function importBatch(rawItems) {
+    const existing = await SELECT.from(Watches).columns('name', 'type');
+    const seenKeys = new Set(existing.map((w) => `${normalize(w.name).trim()}|${w.type}`));
+    let created = 0;
+    let skipped = 0;
+    const errors = [];
+
+    for (let i = 0; i < rawItems.length; i++) {
+      const item = { ...(rawItems[i] || {}) };
+      normalizeStrings(item);
+
+      const itemErrs = [];
+      if (!item.name) itemErrs.push('El nombre del Watch es obligatorio.');
+
+      const type = item.type || 'PRODUCT';
+      if (!VALID_TYPES.includes(type)) itemErrs.push(`Tipo inválido: ${type}.`);
+
+      const frequency = item.frequency || 'DAILY';
+      if (!VALID_FREQUENCIES.includes(frequency)) itemErrs.push(`Frecuencia inválida: ${frequency}.`);
+
+      let query = item.query;
+      if (SEARCH_TYPES.includes(type)) {
+        if (!query && item.name) query = item.name;
+        if (!query || query.trim().length < 2) itemErrs.push('La consulta de búsqueda debe tener al menos 2 caracteres.');
+        if (item.url && !URL_REGEX.test(item.url)) itemErrs.push('La URL debe comenzar con http:// o https://');
+      } else {
+        const urlErr = validateUrl(item.url);
+        if (urlErr) itemErrs.push(urlErr);
+      }
+
+      if (item.targetPrice !== undefined && item.targetPrice !== null && item.targetPrice !== '') {
+        if (type !== 'PRODUCT' && type !== 'PRICE') {
+          itemErrs.push('El precio objetivo solo aplica a Watches de producto o precio.');
+        } else if (!(Number(item.targetPrice) > 0)) {
+          itemErrs.push('El precio objetivo debe ser mayor que 0.');
+        }
+      }
+
+      const currency = item.currency || 'COP';
+      if (!CURRENCY_REGEX.test(currency)) itemErrs.push('La moneda debe ser un código ISO de 3 letras.');
+      if (item.notifyEmail && !EMAIL_REGEX.test(item.notifyEmail)) itemErrs.push('Email de notificación inválido.');
+      if (item.category && !VALID_CATEGORIES.includes(item.category)) itemErrs.push(`Categoría inválida: ${item.category}.`);
+
+      if (itemErrs.length) {
+        errors.push(`${item.name || `Item #${i + 1}`}: ${itemErrs.join(' ')}`);
+        continue;
+      }
+
+      const key = `${normalize(item.name).trim()}|${type}`;
+      if (seenKeys.has(key)) {
+        skipped++;
+        continue;
+      }
+
+      const id = cds.utils.uuid();
+      const category = item.category || catalog.inferCategory({ ...item, type, query });
+      await INSERT.into(Watches).entries({
+        ID: id,
+        name: item.name,
+        url: item.url || null,
+        type,
+        category,
+        subcategory: item.subcategory || null,
+        query: SEARCH_TYPES.includes(type) ? query : null,
+        location: type === 'JOB' ? (item.location || null) : null,
+        targetPrice: (type === 'PRODUCT' || type === 'PRICE') && item.targetPrice ? Number(item.targetPrice) : null,
+        currency,
+        notifyEmail: item.notifyEmail || null,
+        condition: item.condition || null,
+        frequency,
+        status: 'ACTIVE',
+        resultCount: 0
+      });
+
+      seenKeys.add(key);
+      created++;
+      if (SEARCH_TYPES.includes(type)) scheduleFirstCheck(id);
+    }
+
+    return { created, skipped, errors };
+  }
 
   this.on('insights', async () => {
     const unread = await SELECT.from(Notifications).columns('ID').where({ isRead: false });

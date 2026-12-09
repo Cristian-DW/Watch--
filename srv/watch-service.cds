@@ -57,6 +57,18 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   /** Catálogo de categorías por áreas de empleabilidad y tipos de producto. */
   function categories(type : String) returns array of CategoryInfo;
 
+  /** Packs curados de Watches para configuración rápida en 1 clic. */
+  function starterPacks() returns array of StarterPack;
+
+  /** Instala todos los Watches de un Starter Pack omitiendo duplicados. */
+  action installPack(packId : String) returns ImportResult;
+
+  /** Exporta la configuración portable de los Watches activos/pausados. */
+  function exportWatches() returns array of WatchBackupItem;
+
+  /** Importa una lista de Watches validando y evitando duplicados. */
+  action importWatches(items : array of WatchBackupItem) returns ImportResult;
+
   type RunResult {
     status   : String;
     found    : Integer;
@@ -109,5 +121,35 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     totalJobMatches     : Integer;
     appliedJobs         : Integer;
     savedJobs           : Integer;
+  }
+
+  type StarterPack {
+    id          : String;
+    title       : String;
+    description : String;
+    icon        : String;
+    kind        : String;
+    watchCount  : Integer;
+  }
+
+  type WatchBackupItem {
+    name        : String;
+    type        : String;
+    category    : String;
+    subcategory : String;
+    query       : String;
+    location    : String;
+    targetPrice : Decimal(15, 2);
+    currency    : String;
+    url         : String;
+    condition   : String;
+    frequency   : String;
+    notifyEmail : String;
+  }
+
+  type ImportResult {
+    created : Integer;
+    skipped : Integer;
+    errors  : array of String;
   }
 }
