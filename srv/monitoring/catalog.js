@@ -507,11 +507,161 @@ function suggestWatches({ term = '', type = '', category = '' } = {}) {
   return results.slice(0, 10);
 }
 
+/**
+ * Packs curados (Starter Packs) para onboarding en 1 clic.
+ */
+const STARTER_PACKS = [
+  {
+    id: 'pack-sap-btp',
+    title: 'SAP BTP & Arquitectura (Colombia / Remoto)',
+    description: 'Monitorea vacantes clave de SAP Business Technology Platform, CAP y Fiori/UI5.',
+    icon: 'sap-icon://business-objects-experience',
+    kind: 'JOB',
+    watches: [
+      {
+        name: 'SAP BTP Solution Architect',
+        type: 'JOB',
+        category: 'JOB_SAP_ERP',
+        subcategory: 'SAP BTP & Arquitectura',
+        query: 'SAP Architect BTP',
+        location: 'Colombia',
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'SAP CAP & Fiori / UI5 Developer',
+        type: 'JOB',
+        category: 'JOB_SAP_ERP',
+        subcategory: 'SAP Fiori / UI5',
+        query: 'SAP CAP UI5 Fiori Developer',
+        location: 'Remote',
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  },
+  {
+    id: 'pack-sneakers-cop',
+    title: 'Sneakers & Ofertas Imperdibles (COP)',
+    description: 'Compara precios de tenis populares en tiendas de Colombia con metas de super descuento.',
+    icon: 'sap-icon://retail-store',
+    kind: 'PRODUCT',
+    watches: [
+      {
+        name: 'Tenis New Balance 550',
+        type: 'PRODUCT',
+        category: 'PROD_FOOTWEAR',
+        subcategory: 'Sneakers & Lifestyle',
+        query: 'tenis New Balance 550 -niño -usado',
+        targetPrice: 450000,
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'Tenis Adidas Samba OG',
+        type: 'PRODUCT',
+        category: 'PROD_FOOTWEAR',
+        subcategory: 'Sneakers & Lifestyle',
+        query: 'tenis Adidas Samba OG -niño',
+        targetPrice: 420000,
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  },
+  {
+    id: 'pack-tech-hunter',
+    title: 'Tech & Apple Hunter (COP)',
+    description: 'Sigue caídas de precio en iPhone 16 Pro, MacBook Air M3 y Sony WH-1000XM5.',
+    icon: 'sap-icon://laptop',
+    kind: 'PRODUCT',
+    watches: [
+      {
+        name: 'Apple iPhone 16 Pro 256GB',
+        type: 'PRODUCT',
+        category: 'PROD_TECH',
+        subcategory: 'Smartphones',
+        query: 'iPhone 16 Pro 256GB -funda -forro -reacondicionado',
+        targetPrice: 4900000,
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'Apple MacBook Air M3 16GB / 512GB',
+        type: 'PRODUCT',
+        category: 'PROD_TECH',
+        subcategory: 'Portátiles & MacBooks',
+        query: 'MacBook Air M3 16GB 512GB -funda -cargador',
+        targetPrice: 5600000,
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'Audífonos Sony WH-1000XM5',
+        type: 'PRODUCT',
+        category: 'PROD_TECH',
+        subcategory: 'Audio & Audífonos',
+        query: 'Sony WH-1000XM5 -almohadillas -estuche',
+        targetPrice: 1250000,
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  },
+  {
+    id: 'pack-cloud-ai-jobs',
+    title: 'Cloud, DevOps & IA (Remoto)',
+    description: 'Alertas automáticas para roles remotos de Cloud Architect, Kubernetes e IA/LLM.',
+    icon: 'sap-icon://cloud',
+    kind: 'JOB',
+    watches: [
+      {
+        name: 'Cloud Solutions Architect (AWS / Kubernetes)',
+        type: 'JOB',
+        category: 'JOB_CLOUD_DEVOPS',
+        subcategory: 'AWS / Azure / GCP',
+        query: 'Cloud Architect AWS Kubernetes',
+        location: 'Remote',
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'AI / Machine Learning Engineer (LLMs & GenAI)',
+        type: 'JOB',
+        category: 'JOB_DATA_AI',
+        subcategory: 'Machine Learning / GenAI',
+        query: 'AI Machine Learning Engineer LLM',
+        location: 'Remote',
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  }
+];
+
+function listPacks() {
+  return STARTER_PACKS.map((p) => ({
+    id: p.id,
+    title: p.title,
+    description: p.description,
+    icon: p.icon,
+    kind: p.kind,
+    watchCount: p.watches.length
+  }));
+}
+
+function getPack(packId) {
+  return STARTER_PACKS.find((p) => p.id === packId) || null;
+}
+
 module.exports = {
   CATEGORIES,
   VALID_CATEGORIES,
   SUGGESTION_CATALOG,
+  STARTER_PACKS,
   listCategories,
   inferCategory,
-  suggestWatches
+  suggestWatches,
+  listPacks,
+  getPack
 };
