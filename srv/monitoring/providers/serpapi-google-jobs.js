@@ -4,6 +4,7 @@
  * https://serpapi.com/google-jobs-api
  */
 const { getJson, qs } = require('../http');
+const { validateJobUrl } = require('../url-validator');
 
 function toIsoFromRelative(text) {
   // "hace 3 días" / "3 days ago" → fecha aproximada
@@ -37,7 +38,11 @@ module.exports = {
     );
     return (data.jobs_results || []).map((j) => {
       const ext = j.detected_extensions || {};
-      const apply = (j.apply_options || [])[0];
+      const candidateUrls = [
+        ...(j.apply_options || []).map((opt) => opt && opt.link),
+        j.share_link
+      ].filter(Boolean);
+      const firstDirect = candidateUrls.find((u) => validateJobUrl(u).valid) || candidateUrls[0] || null;
       return {
         id: j.job_id || `${j.title}|${j.company_name}`,
         source: j.via ? String(j.via).replace(/^(via|a través de)\s+/i, '') : 'Google Jobs',
@@ -46,7 +51,9 @@ module.exports = {
         location: j.location,
         remote: Boolean(ext.work_from_home),
         salary: ext.salary || null,
-        url: (apply && apply.link) || j.share_link,
+        description: j.description || null,
+        url: firstDirect,
+        candidateUrls,
         publishedAt: toIsoFromRelative(ext.posted_at),
         tags: []
       };

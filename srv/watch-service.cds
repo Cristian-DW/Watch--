@@ -12,6 +12,10 @@ using watch from '../db/schema';
  */
 service WatchService @(path: '/api') @(requires: 'WatchUser') {
 
+  @(restrict: [
+    { grant: 'CREATE', to: 'WatchUser' },
+    { grant: ['READ', 'UPDATE', 'DELETE', 'checkNow', 'duplicate'], to: 'WatchUser', where: 'createdBy = $user' }
+  ])
   entity Watches as projection on watch.Watches actions {
     /** Ejecuta el monitoreo inmediatamente (búsqueda en todos los providers). */
     action checkNow() returns RunResult;
@@ -19,16 +23,28 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     action duplicate() returns Watches;
   };
 
+  @(restrict: [
+    { grant: ['READ', 'UPDATE'], to: 'WatchUser', where: 'watch.createdBy = $user' }
+  ])
   @(Capabilities: {
     InsertRestrictions.Insertable: false,
     UpdateRestrictions.Updatable : true,
     DeleteRestrictions.Deletable : false
   })
   entity JobPostings    as projection on watch.JobPostings;
+
+  @(restrict: [{ grant: 'READ', to: 'WatchUser', where: 'watch.createdBy = $user' }])
   @readonly entity Offers         as projection on watch.Offers;
+
+  @(restrict: [{ grant: 'READ', to: 'WatchUser', where: 'offer.watch.createdBy = $user' }])
   @readonly entity PriceSnapshots as projection on watch.PriceSnapshots;
+
+  @(restrict: [{ grant: 'READ', to: 'WatchUser', where: 'watch.createdBy = $user' }])
   @readonly entity WatchRuns      as projection on watch.WatchRuns;
 
+  @(restrict: [
+    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'watch.createdBy = $user' }
+  ])
   @(Capabilities: {
     InsertRestrictions.Insertable: false,
     UpdateRestrictions.Updatable : true,

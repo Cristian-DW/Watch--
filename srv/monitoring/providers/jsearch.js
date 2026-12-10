@@ -37,6 +37,7 @@ module.exports = {
         location: [j.job_city, j.job_country].filter(Boolean).join(', '),
         remote: Boolean(j.job_is_remote),
         salary,
+        description: j.job_description || null,
         url: j.job_apply_link,
         publishedAt: j.job_posted_at_datetime_utc || null,
         tags: []

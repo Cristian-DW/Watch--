@@ -1,0 +1,63 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form"
+  core:require="{ formatter: 'watch/watches/model/formatter' }">
+
+  <Dialog
+    id="jobPreviewDialog"
+    title="{i18n>jobPreviewTitle}"
+    contentWidth="600px"
+    type="Message">
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <ObjectHeader
+          title="{detailUi>/selectedJob/title}"
+          intro="{detailUi>/selectedJob/company}"
+          responsive="true">
+          <statuses>
+            <ObjectStatus
+              text="{path: 'detailUi>/selectedJob/linkStatus', formatter: 'formatter.linkStatusText'}"
+              icon="{path: 'detailUi>/selectedJob/linkStatus', formatter: 'formatter.linkStatusIcon'}"
+              state="{path: 'detailUi>/selectedJob/linkStatus', formatter: 'formatter.linkStatusState'}" />
+          </statuses>
+          <attributes>
+            <ObjectAttribute title="{i18n>colLocation}" text="{detailUi>/selectedJob/location}" />
+            <ObjectAttribute title="{i18n>colSalary}" text="{= ${detailUi>/selectedJob/salary} || '—' }" />
+            <ObjectAttribute title="{i18n>colJobSource}" text="{detailUi>/selectedJob/source}" />
+            <ObjectAttribute
+              title="{i18n>labelVerifiedAt}"
+              visible="{= !!${detailUi>/selectedJob/verifiedAt} }"
+              text="{path: 'detailUi>/selectedJob/verifiedAt', type: 'sap.ui.model.type.DateTime', formatOptions: { style: 'medium' }}" />
+          </attributes>
+        </ObjectHeader>
+
+        <form:SimpleForm editable="false" layout="ResponsiveGridLayout" class="sapUiSmallMarginTop">
+          <form:content>
+            <Label text="{i18n>labelJobDescription}" />
+            <Text text="{= ${detailUi>/selectedJob/description} || ${i18n>emptyJobDescription} }" wrapping="true" />
+          </form:content>
+        </form:SimpleForm>
+      </VBox>
+    </content>
+
+    <beginButton>
+      <Button
+        visible="{= !!${detailUi>/selectedJob/url} }"
+        text="{i18n>btnOpenExternalJob}"
+        icon="sap-icon://action"
+        type="Emphasized"
+        press=".onOpenSelectedJobExternal" />
+    </beginButton>
+
+    <endButton>
+      <Button
+        id="btnCloseJobPreview"
+        text="{i18n>btnClose}"
+        press=".onCloseJobPreview" />
+    </endButton>
+
+  </Dialog>
+
+</core:FragmentDefinition>
