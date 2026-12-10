@@ -1,7 +1,7 @@
 _schema-version: 3.3.0
 ID: watch
 version: 0.1.0
-description: "WATCH — Plataforma de monitoreo de información de Internet"
+description: "WATCH — Plataforma de monitoreo de empleo, precios y ofertas imperdibles"
 parameters:
   enable-parallel-deployments: true
   deploy_mode: html5-repo
@@ -17,11 +17,13 @@ modules:
     path: gen/srv
     parameters:
       instances: 1
+      memory: 256M
+      disk-quota: 512M
       buildpack: nodejs_buildpack
     build-parameters:
       builder: npm-ci
     provides:
-      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+      - name: srv-api
         properties:
           srv-url: ${default-url}
     requires:
@@ -32,9 +34,42 @@ modules:
     type: hdb
     path: gen/db
     parameters:
+      memory: 256M
+      disk-quota: 512M
       buildpack: nodejs_buildpack
     requires:
       - name: watch-db
+
+  - name: watch-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: watch-destination
+        parameters:
+          content-target: true
+      - name: watch-html5-repo-host
+        parameters:
+          service-key:
+            name: watch-html5-repo-host-key
+      - name: watch-auth
+        parameters:
+          service-key:
+            name: watch-auth-key
+    parameters:
+      content:
+        instance:
+          existing_destinations_policy: update
+          destinations:
+            - Name: watch_html_repo_host
+              ServiceInstanceName: watch-html5-repo-host
+              ServiceKeyName: watch-html5-repo-host-key
+              sap.cloud.service: watch
+            - Name: watch_uaa
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: watch-auth
+              ServiceKeyName: watch-auth-key
+              sap.cloud.service: watch
+    build-parameters:
+      no-source: true
 
   - name: watch-app-deployer
     type: com.sap.application.content
@@ -79,6 +114,34 @@ resources:
     parameters:
       service: html5-apps-repo
       service-plan: app-host
+
+  - name: watch-destination
+    type: org.cloudfoundry.managed-service
+    requires:
+      - name: srv-api
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        version: 1.0.0
+        init_data:
+          instance:
+            existing_destinations_policy: update
+            destinations:
+              - Name: ui5
+                URL: https://ui5.sap.com
+                Type: HTTP
+                ProxyType: Internet
+                Authentication: NoAuthentication
+              - Name: srv-api
+                URL: ~{srv-api/srv-url}
+                Type: HTTP
+                ProxyType: Internet
+                Authentication: NoAuthentication
+                HTML5.DynamicDestination: true
+                HTML5.ForwardAuthToken: true
+
   - name: watch-auth
     type: org.cloudfoundry.managed-service
     parameters:
@@ -92,3 +155,6 @@ resources:
           credential-types:
             - "binding-secret"
             - "x509"
+          redirect-uris:
+            - "https://*.cfapps.*.hana.ondemand.com/**"
+            - "https://*.hana.ondemand.com/**"

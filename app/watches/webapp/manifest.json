@@ -18,10 +18,25 @@
     },
     "dataSources": {
       "WatchService": {
-        "uri": "/api/",
+        "uri": "api/",
         "type": "OData",
         "settings": {
           "odataVersion": "4.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "watch-display": {
+          "semanticObject": "Watch",
+          "action": "display",
+          "title": "{{appTitle}}",
+          "subTitle": "{{brandSubtitle}}",
+          "icon": "sap-icon://employee-lookup",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
         }
       }
     }
@@ -109,5 +124,9 @@
       "compact": true,
       "cozy": true
     }
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "watch"
   }
 }

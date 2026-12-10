@@ -23,6 +23,14 @@ sap.ui.define([], function () {
     JOB_DATA_AI: "sap-icon://artificial-intelligence",
     JOB_CYBERSECURITY: "sap-icon://shield",
     JOB_PRODUCT_AGILE: "sap-icon://manager-insight",
+    JOB_BUSINESS_FINANCE: "sap-icon://lead",
+    JOB_ADMIN_HR: "sap-icon://group",
+    JOB_MARKETING_SALES: "sap-icon://marketing-campaign",
+    JOB_OPERATIONS_LOGISTICS: "sap-icon://shipping-status",
+    JOB_ENGINEERING_INDUSTRIAL: "sap-icon://factory",
+    JOB_EDUCATION_LEGAL: "sap-icon://learning-assistant",
+    JOB_HEALTH_SCIENCE: "sap-icon://stethoscope",
+    JOB_DESIGN_CREATIVE: "sap-icon://palette",
     PROD_FOOTWEAR: "sap-icon://retail-store",
     PROD_TECH: "sap-icon://laptop",
     PROD_GAMING: "sap-icon://competitor",
@@ -83,6 +91,22 @@ sap.ui.define([], function () {
     SKIPPED: "sap-icon://status-inactive"
   };
 
+  var LINK_STATUS_STATES = {
+    ACTIVE: "Success",
+    EXPIRED: "Error",
+    INVALID_LINK: "Error",
+    UNVERIFIED: "Information",
+    SIMULATED: "Warning"
+  };
+
+  var LINK_STATUS_ICONS = {
+    ACTIVE: "sap-icon://status-positive",
+    EXPIRED: "sap-icon://status-error",
+    INVALID_LINK: "sap-icon://broken-link",
+    UNVERIFIED: "sap-icon://hint",
+    SIMULATED: "sap-icon://lab"
+  };
+
   return {
     setBundle: function (oResourceBundle) {
       oBundle = oResourceBundle;
@@ -112,6 +136,9 @@ sap.ui.define([], function () {
     runStatusState: function (s) { return RUN_STATUS_STATES[s] || "None"; },
     runStatusIcon: function (s) { return RUN_STATUS_ICONS[s] || ""; },
     runTriggerText: function (s) { return s ? text("runTrigger." + s) : ""; },
+    linkStatusText: function (s) { return s ? text("linkStatus." + s) : text("linkStatus.UNVERIFIED"); },
+    linkStatusState: function (s) { return LINK_STATUS_STATES[s] || "Information"; },
+    linkStatusIcon: function (s) { return LINK_STATUS_ICONS[s] || "sap-icon://hint"; },
 
     isSearchType: function (s) {
       return s === "JOB" || s === "PRODUCT";
