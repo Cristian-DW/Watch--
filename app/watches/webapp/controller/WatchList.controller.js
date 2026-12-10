@@ -6,11 +6,10 @@ sap.ui.define([
   "sap/ui/model/FilterOperator",
   "sap/ui/model/Sorter",
   "sap/ui/model/json/JSONModel",
-  "sap/ui/core/Fragment"
-], function (Controller, MessageBox, MessageToast, Filter, FilterOperator, Sorter, JSONModel, Fragment) {
+  "sap/ui/core/Fragment",
+  "watch/watches/model/api"
+], function (Controller, MessageBox, MessageToast, Filter, FilterOperator, Sorter, JSONModel, Fragment, api) {
   "use strict";
-
-  var URL_REGEX = /^https?:\/\/[^\s/$.?#][^\s]*\.[^\s]{2,}$/i;
 
   return Controller.extend("watch.watches.controller.WatchList", {
 
@@ -18,15 +17,10 @@ sap.ui.define([
       this.getView().setModel(new JSONModel({
         statusFilter: "ALL",
         kpi: { total: 0, active: 0, paused: 0, triggered: 0 },
-        insights: { unreadNotifications: 0, totalSavingsCop: 0, buyNowDeals: 0, totalJobMatches: 0, appliedJobs: 0, savedJobs: 0 },
+        insights: { unreadNotifications: 0, totalJobMatches: 0, appliedJobs: 0, savedJobs: 0 },
         notifications: [],
-        suggestions: [],
-        createForm: {
-          isSearch: true,
-          isJob: false,
-          isProduct: true,
-          isUrlRequired: false
-        }
+        starterPacks: [],
+        suggestions: []
       }), "ui");
       this._refreshKpis();
       this._loadSuggestions("");
@@ -41,7 +35,7 @@ sap.ui.define([
     _refreshKpis: function () {
       var oModel = this.getOwnerComponent().getModel();
       var oUi = this.getView().getModel("ui");
-      var sUrl = oModel.getServiceUrl() + "Watches?$select=status";
+      var sUrl = oModel.getServiceUrl() + "Watches?$filter=type eq 'JOB'&$select=status";
 
       fetch(sUrl, { headers: { Accept: "application/json" } })
         .then(function (r) { return r.json(); })
@@ -110,9 +104,8 @@ sap.ui.define([
       var oModel = this.getOwnerComponent().getModel();
       var oListBinding = this.getView().byId("watchesTable").getBinding("items");
 
-      fetch(oModel.getServiceUrl() + "markAllNotificationsRead", {
+      api.request(oModel, "markAllNotificationsRead", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: "{}"
       })
         .then(function () {
@@ -134,9 +127,8 @@ sap.ui.define([
       var oModel = this.getOwnerComponent().getModel();
 
       if (!oNotif.isRead) {
-        fetch(oModel.getServiceUrl() + "Notifications(" + oNotif.ID + ")", {
+        api.request(oModel, "Notifications(" + oNotif.ID + ")", {
           method: "PATCH",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ isRead: true })
         }).then(function () {
           that._loadNotifications();
@@ -159,13 +151,12 @@ sap.ui.define([
 
     // ── Autocompletado y Sugerencias ──────────────────
 
-    _loadSuggestions: function (sTerm, sType) {
+    _loadSuggestions: function (sTerm) {
       var oModel = this.getOwnerComponent().getModel();
       var oUi = this.getView().getModel("ui");
       var sCleanTerm = encodeURIComponent((sTerm || "").replace(/'/g, "''"));
-      var sCleanType = encodeURIComponent(sType === "JOB" || sType === "PRODUCT" ? sType : "");
       var sUrl = oModel.getServiceUrl() +
-        "suggest(term='" + sCleanTerm + "',type='" + sCleanType + "',category='')";
+        "suggest(term='" + sCleanTerm + "',type='JOB',category='')";
 
       fetch(sUrl, { headers: { Accept: "application/json" } })
         .then(function (r) { return r.json(); })
@@ -177,8 +168,7 @@ sap.ui.define([
 
     onWatchSuggest: function (oEvent) {
       var sValue = oEvent.getParameter("suggestValue") || "";
-      var sType = this.getView().byId("selectType").getSelectedKey();
-      this._loadSuggestions(sValue, sType);
+      this._loadSuggestions(sValue);
     },
 
     onSuggestionSelected: function (oEvent) {
@@ -193,9 +183,6 @@ sap.ui.define([
       var oSug = oCtx.getObject();
       var oView = this.getView();
 
-      oView.byId("selectType").setSelectedKey(oSug.type || "PRODUCT");
-      this._syncCreateTypeFlags(oSug.type || "PRODUCT");
-
       oView.byId("inputName").setValue(oSug.title || "").setValueState("None");
       oView.byId("inputQuery").setValue(oSug.query || oSug.title || "");
       if (oSug.category) {
@@ -203,37 +190,8 @@ sap.ui.define([
       }
       oView.byId("inputSubcategory").setValue(oSug.subcategory || "");
       oView.byId("inputLocation").setValue(oSug.location || "");
-      oView.byId("inputTargetPrice").setValue(oSug.targetPrice ? String(oSug.targetPrice) : "");
-      if (oSug.currency) {
-        oView.byId("selectCurrency").setSelectedKey(oSug.currency);
-      }
-      if (oSug.url) {
-        oView.byId("inputUrl").setValue(oSug.url);
-      }
 
       MessageToast.show(this._t("msgSuggestionApplied", [oSug.title, oSug.subcategory || oSug.category]));
-    },
-
-    onCreateTypeChange: function (oEvent) {
-      var sType = oEvent.getSource().getSelectedKey();
-      this._syncCreateTypeFlags(sType);
-      this._loadSuggestions(this.getView().byId("inputName").getValue(), sType);
-    },
-
-    _syncCreateTypeFlags: function (sType) {
-      var bIsJob = sType === "JOB";
-      var bIsProduct = sType === "PRODUCT";
-      var bIsSearch = bIsJob || bIsProduct;
-      this.getView().getModel("ui").setProperty("/createForm", {
-        isSearch: bIsSearch,
-        isJob: bIsJob,
-        isProduct: bIsProduct,
-        isUrlRequired: !bIsSearch
-      });
-      var oCatSelect = this.getView().byId("selectCategory");
-      if (oCatSelect) {
-        oCatSelect.setSelectedKey(bIsJob ? "JOB_SAP_ERP" : "PROD_FOOTWEAR");
-      }
     },
 
     // ── Filtros y orden ───────────────────────────────
@@ -242,18 +200,14 @@ sap.ui.define([
       var oView = this.getView();
       var oBinding = oView.byId("watchesTable").getBinding("items");
       var sStatus = oView.getModel("ui").getProperty("/statusFilter");
-      var sType = oView.byId("selectTypeFilter").getSelectedKey();
       var sCategory = oView.byId("selectCategoryFilter").getSelectedKey();
       var sFreq = oView.byId("selectFrequencyFilter").getSelectedKey();
       var sQuery = (oView.byId("searchField").getValue() || "").trim();
       var aSort = oView.byId("selectSort").getSelectedKey().split(":");
-      var aFilters = [];
+      var aFilters = [new Filter("type", FilterOperator.EQ, "JOB")];
 
       if (sStatus && sStatus !== "ALL") {
         aFilters.push(new Filter("status", FilterOperator.EQ, sStatus));
-      }
-      if (sType && sType !== "ALL") {
-        aFilters.push(new Filter("type", FilterOperator.EQ, sType));
       }
       if (sCategory && sCategory !== "ALL") {
         aFilters.push(new Filter("category", FilterOperator.EQ, sCategory));
@@ -267,7 +221,7 @@ sap.ui.define([
             new Filter("name", FilterOperator.Contains, sQuery),
             new Filter("query", FilterOperator.Contains, sQuery),
             new Filter("subcategory", FilterOperator.Contains, sQuery),
-            new Filter("url", FilterOperator.Contains, sQuery)
+            new Filter("location", FilterOperator.Contains, sQuery)
           ],
           and: false
         }));
@@ -296,9 +250,8 @@ sap.ui.define([
       var oListBinding = this.getView().byId("watchesTable").getBinding("items");
 
       MessageToast.show(this._t("msgCheckStarted"));
-      fetch(oModel.getServiceUrl() + "Watches(" + sId + ")/WatchService.checkNow", {
+      api.request(oModel, "Watches(" + sId + ")/WatchService.checkNow", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: "{}"
       })
         .then(function (r) { return r.json(); })
@@ -318,9 +271,8 @@ sap.ui.define([
       var oListBinding = this.getView().byId("watchesTable").getBinding("items");
 
       MessageToast.show(this._t("msgCheckAllStarted"));
-      fetch(oModel.getServiceUrl() + "checkAllNow", {
+      api.request(oModel, "checkAllNow", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: "{}"
       })
         .then(function (r) {
@@ -339,6 +291,108 @@ sap.ui.define([
         });
     },
 
+    // ── Starter Packs & Exportación ───────────────────
+
+    onOpenStarterPacks: function () {
+      var oView = this.getView();
+      var oModel = this.getOwnerComponent().getModel();
+      var oUi = oView.getModel("ui");
+
+      fetch(oModel.getServiceUrl() + "starterPacks()", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json(); })
+        .then(function (oData) {
+          var aJobPacks = ((oData && oData.value) || []).filter(function (oPack) {
+            return oPack.kind === "JOB";
+          });
+          oUi.setProperty("/starterPacks", aJobPacks);
+        })
+        .catch(function () {});
+
+      if (!this._pStarterPacksDialog) {
+        this._pStarterPacksDialog = Fragment.load({
+          id: oView.getId(),
+          name: "watch.watches.view.StarterPacksDialog",
+          controller: this
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+      }
+
+      this._pStarterPacksDialog.then(function (oDialog) {
+        oDialog.open();
+      });
+    },
+
+    onInstallPackPress: function (oEvent) {
+      var that = this;
+      var oCtx = oEvent.getSource().getBindingContext("ui");
+      if (!oCtx) {
+        return;
+      }
+      var oPack = oCtx.getObject();
+      var oModel = this.getOwnerComponent().getModel();
+      var oListBinding = this.getView().byId("watchesTable").getBinding("items");
+
+      api.request(oModel, "installPack", {
+        method: "POST",
+        body: JSON.stringify({ packId: oPack.id })
+      })
+        .then(function (r) {
+          if (!r.ok) {
+            throw new Error("HTTP " + r.status);
+          }
+          return r.json();
+        })
+        .then(function (oRes) {
+          oListBinding.refresh();
+          that._refreshKpis();
+          MessageToast.show(that._t("msgPackInstalled", [oPack.title, oRes.created || 0, oRes.skipped || 0]));
+        })
+        .catch(function (oError) {
+          MessageBox.error(that._t("errInstallPack", [oError.message]));
+        });
+    },
+
+    onCloseStarterPacks: function () {
+      if (this._pStarterPacksDialog) {
+        this._pStarterPacksDialog.then(function (oDialog) {
+          oDialog.close();
+        });
+      }
+    },
+
+    onExportWatchesPress: function () {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+
+      fetch(oModel.getServiceUrl() + "exportWatches()", { headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (!r.ok) {
+            throw new Error("HTTP " + r.status);
+          }
+          return r.json();
+        })
+        .then(function (oData) {
+          var aItems = ((oData && oData.value) || []).filter(function (oItem) {
+            return oItem.type === "JOB";
+          });
+          var oBlob = new Blob([JSON.stringify(aItems, null, 2)], { type: "application/json" });
+          var sUrl = URL.createObjectURL(oBlob);
+          var oLink = document.createElement("a");
+          oLink.href = sUrl;
+          oLink.download = "watch-empleabilidad-backup.json";
+          document.body.appendChild(oLink);
+          oLink.click();
+          document.body.removeChild(oLink);
+          URL.revokeObjectURL(sUrl);
+          MessageToast.show(that._t("msgExported", [aItems.length]));
+        })
+        .catch(function (oError) {
+          MessageBox.error(that._t("errExport", [oError.message]));
+        });
+    },
+
     // ── Validación ────────────────────────────────────
 
     onNameLiveChange: function (oEvent) {
@@ -350,26 +404,10 @@ sap.ui.define([
       }
     },
 
-    onUrlLiveChange: function (oEvent) {
-      this._validateUrl(oEvent.getSource(), false);
-    },
-
     _validateName: function (oInput) {
       var bOk = oInput.getValue().trim().length >= 2;
       oInput.setValueState(bOk ? "None" : "Error");
       oInput.setValueStateText(this._t("errNameRequired"));
-      return bOk;
-    },
-
-    _validateUrl: function (oInput, bRequired) {
-      var sVal = oInput.getValue().trim();
-      if (!sVal && !bRequired) {
-        oInput.setValueState("None");
-        return true;
-      }
-      var bOk = URL_REGEX.test(sVal);
-      oInput.setValueState(bOk ? "None" : "Error");
-      oInput.setValueStateText(this._t("errUrlInvalid"));
       return bOk;
     },
 
@@ -396,18 +434,12 @@ sap.ui.define([
 
       this._pEditDialog.then(function (oDialog) {
         var oName = oView.byId("editInputName");
-        var oUrl = oView.byId("editInputUrl");
         oName.setValue(oContext.getProperty("name") || "").setValueState("None");
-        oUrl.setValue(oContext.getProperty("url") || "").setValueState("None");
-        oView.byId("editSelectType").setSelectedKey(oContext.getProperty("type") || "PRODUCT");
-        oView.byId("editSelectCategory").setSelectedKey(oContext.getProperty("category") || "OTHER");
+        oView.byId("editSelectCategory").setSelectedKey(oContext.getProperty("category") || "JOB_SOFTWARE_DEV");
         oView.byId("editInputSubcategory").setValue(oContext.getProperty("subcategory") || "");
         oView.byId("editInputQuery").setValue(oContext.getProperty("query") || "");
         oView.byId("editInputLocation").setValue(oContext.getProperty("location") || "");
-        var vTarget = oContext.getProperty("targetPrice");
-        oView.byId("editInputTargetPrice").setValue(vTarget !== null && vTarget !== undefined ? String(vTarget) : "");
         oView.byId("editInputNotifyEmail").setValue(oContext.getProperty("notifyEmail") || "");
-        oView.byId("editInputCondition").setValue(oContext.getProperty("condition") || "");
         oView.byId("editSelectFrequency").setSelectedKey(oContext.getProperty("frequency"));
         oView.byId("editSelectStatus").setSelectedKey(oContext.getProperty("status"));
         oDialog.open();
@@ -418,27 +450,19 @@ sap.ui.define([
       var oView = this.getView();
       var oContext = this._oEditContext;
       var that = this;
-      var sType = oView.byId("editSelectType").getSelectedKey();
-      var bUrlRequired = sType !== "JOB" && sType !== "PRODUCT";
 
-      var bOk = this._validateName(oView.byId("editInputName"));
-      bOk = this._validateUrl(oView.byId("editInputUrl"), bUrlRequired) && bOk;
-      if (!bOk) {
+      if (!this._validateName(oView.byId("editInputName"))) {
         return;
       }
 
-      var sTarget = oView.byId("editInputTargetPrice").getValue().trim();
       var mChanges = {
         name:        oView.byId("editInputName").getValue().trim(),
-        url:         oView.byId("editInputUrl").getValue().trim() || null,
-        type:        sType,
+        type:        "JOB",
         category:    oView.byId("editSelectCategory").getSelectedKey(),
         subcategory: oView.byId("editInputSubcategory").getValue().trim() || null,
         query:       oView.byId("editInputQuery").getValue().trim() || oView.byId("editInputName").getValue().trim(),
         location:    oView.byId("editInputLocation").getValue().trim() || null,
-        targetPrice: sTarget ? Number(sTarget) : null,
         notifyEmail: oView.byId("editInputNotifyEmail").getValue().trim() || null,
-        condition:   oView.byId("editInputCondition").getValue().trim() || null,
         frequency:   oView.byId("editSelectFrequency").getSelectedKey(),
         status:      oView.byId("editSelectStatus").getSelectedKey()
       };
@@ -501,8 +525,7 @@ sap.ui.define([
       }
 
       this._pCreateDialog.then(function (oDialog) {
-        that._syncCreateTypeFlags(oView.byId("selectType").getSelectedKey());
-        that._loadSuggestions("", oView.byId("selectType").getSelectedKey());
+        that._loadSuggestions("");
         oDialog.open();
       });
     },
@@ -510,33 +533,24 @@ sap.ui.define([
     onDialogCreatePress: function () {
       var oView = this.getView();
       var that = this;
-      var sType = oView.byId("selectType").getSelectedKey();
-      var bIsSearch = sType === "JOB" || sType === "PRODUCT";
 
-      var bOk = this._validateName(oView.byId("inputName"));
-      bOk = this._validateUrl(oView.byId("inputUrl"), !bIsSearch) && bOk;
-      if (!bOk) {
+      if (!this._validateName(oView.byId("inputName"))) {
         return;
       }
 
       var sName        = oView.byId("inputName").getValue().trim();
       var sQuery       = oView.byId("inputQuery").getValue().trim() || sName;
-      var sUrl         = oView.byId("inputUrl").getValue().trim();
-      var sTargetPrice = oView.byId("inputTargetPrice").getValue().trim();
       var oListBinding = oView.byId("watchesTable").getBinding("items");
 
       var oContext = oListBinding.create({
         name:        sName,
-        url:         sUrl || null,
-        type:        sType,
+        url:         null,
+        type:        "JOB",
         category:    oView.byId("selectCategory").getSelectedKey() || null,
         subcategory: oView.byId("inputSubcategory").getValue().trim() || null,
-        query:       bIsSearch ? sQuery : null,
-        location:    sType === "JOB" ? (oView.byId("inputLocation").getValue().trim() || null) : null,
-        targetPrice: (sType === "PRODUCT" && sTargetPrice) ? Number(sTargetPrice) : null,
-        currency:    oView.byId("selectCurrency").getSelectedKey() || "COP",
+        query:       sQuery,
+        location:    oView.byId("inputLocation").getValue().trim() || null,
         notifyEmail: oView.byId("inputNotifyEmail").getValue().trim() || null,
-        condition:   oView.byId("inputCondition").getValue().trim() || null,
         frequency:   oView.byId("selectFrequency").getSelectedKey(),
         status:      "ACTIVE"
       });
@@ -565,18 +579,12 @@ sap.ui.define([
     _resetCreateDialog: function () {
       var oView = this.getView();
       oView.byId("inputName").setValue("").setValueState("None");
-      oView.byId("inputUrl").setValue("").setValueState("None");
-      oView.byId("selectType").setSelectedKey("PRODUCT");
-      oView.byId("selectCategory").setSelectedKey("PROD_FOOTWEAR");
+      oView.byId("selectCategory").setSelectedKey("JOB_SOFTWARE_DEV");
       oView.byId("inputSubcategory").setValue("");
       oView.byId("inputQuery").setValue("");
       oView.byId("inputLocation").setValue("");
-      oView.byId("inputTargetPrice").setValue("");
-      oView.byId("selectCurrency").setSelectedKey("COP");
       oView.byId("inputNotifyEmail").setValue("");
-      oView.byId("inputCondition").setValue("");
       oView.byId("selectFrequency").setSelectedKey("DAILY");
-      this._syncCreateTypeFlags("PRODUCT");
     },
 
     // ── Eliminación ───────────────────────────────────

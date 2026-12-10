@@ -20,13 +20,27 @@
         alignItems="Center"
         wrap="Wrap">
         <HBox class="watchHeroBrand" alignItems="Center">
-          <core:Icon src="sap-icon://show" class="watchHeroLogo" />
+          <core:Icon src="sap-icon://employee-lookup" class="watchHeroLogo" />
           <VBox>
             <Title text="{i18n>brand}" level="H1" titleStyle="H1" class="watchHeroTitle" />
             <Text text="{i18n>brandSubtitle}" class="watchHeroSubtitle" />
           </VBox>
         </HBox>
-        <HBox alignItems="Center">
+        <HBox alignItems="Center" wrap="Wrap">
+          <Button
+            id="btnStarterPacks"
+            icon="sap-icon://collections-insight"
+            text="{i18n>btnStarterPacks}"
+            tooltip="{i18n>tooltipStarterPacks}"
+            class="sapUiSmallMarginEnd"
+            press="onOpenStarterPacks" />
+          <Button
+            id="btnExportWatches"
+            icon="sap-icon://download"
+            text="{i18n>btnExportWatches}"
+            tooltip="{i18n>tooltipExportWatches}"
+            class="sapUiSmallMarginEnd"
+            press="onExportWatchesPress" />
           <Button
             id="btnCheckAll"
             icon="sap-icon://synchronize"
@@ -53,13 +67,13 @@
 
       <VBox class="watchBody">
 
-        <!-- ── KPIs & Retention Insights ──────────── -->
+        <!-- ── KPIs de Empleabilidad ─────────────── -->
         <FlexBox class="watchKpis sapUiSmallMarginBottom" wrap="Wrap">
           <GenericTile id="kpiTotal" header="{i18n>kpiTotal}" frameType="OneByHalf"
             class="sapUiTinyMarginEnd sapUiTinyMarginBottom" press="onKpiPress">
             <customData><core:CustomData key="status" value="ALL" /></customData>
             <TileContent>
-              <NumericContent value="{ui>/kpi/total}" icon="sap-icon://show" withMargin="false" />
+              <NumericContent value="{ui>/kpi/total}" icon="sap-icon://employee-lookup" withMargin="false" />
             </TileContent>
           </GenericTile>
           <GenericTile id="kpiActive" header="{i18n>kpiActive}" frameType="OneByHalf"
@@ -69,13 +83,6 @@
               <NumericContent value="{ui>/kpi/active}" valueColor="Good" icon="sap-icon://media-play" withMargin="false" />
             </TileContent>
           </GenericTile>
-          <GenericTile id="kpiPaused" header="{i18n>kpiPaused}" frameType="OneByHalf"
-            class="sapUiTinyMarginEnd sapUiTinyMarginBottom" press="onKpiPress">
-            <customData><core:CustomData key="status" value="PAUSED" /></customData>
-            <TileContent>
-              <NumericContent value="{ui>/kpi/paused}" valueColor="Critical" icon="sap-icon://media-pause" withMargin="false" />
-            </TileContent>
-          </GenericTile>
           <GenericTile id="kpiTriggered" header="{i18n>kpiTriggered}" frameType="OneByHalf"
             class="sapUiTinyMarginEnd sapUiTinyMarginBottom" press="onKpiPress">
             <customData><core:CustomData key="status" value="TRIGGERED" /></customData>
@@ -83,10 +90,16 @@
               <NumericContent value="{ui>/kpi/triggered}" valueColor="Error" icon="sap-icon://alert" withMargin="false" />
             </TileContent>
           </GenericTile>
-          <GenericTile id="kpiBuyNow" header="{i18n>kpiBuyNow}" frameType="OneByHalf"
+          <GenericTile id="kpiTotalJobMatches" header="{i18n>kpiTotalJobMatches}" frameType="OneByHalf"
             class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
             <TileContent>
-              <NumericContent value="{ui>/insights/buyNowDeals}" valueColor="Good" icon="sap-icon://tags" withMargin="false" />
+              <NumericContent value="{ui>/insights/totalJobMatches}" valueColor="Neutral" icon="sap-icon://search" withMargin="false" />
+            </TileContent>
+          </GenericTile>
+          <GenericTile id="kpiSavedJobs" header="{i18n>kpiSavedJobs}" frameType="OneByHalf"
+            class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+            <TileContent>
+              <NumericContent value="{ui>/insights/savedJobs}" valueColor="Critical" icon="sap-icon://favorite" withMargin="false" />
             </TileContent>
           </GenericTile>
           <GenericTile id="kpiAppliedJobs" header="{i18n>kpiAppliedJobs}" frameType="OneByHalf"
@@ -115,32 +128,24 @@
             </SegmentedButton>
 
             <HBox wrap="Wrap" alignItems="Center">
-              <Select id="selectTypeFilter" change="onFilterChange"
-                class="sapUiTinyMarginEnd sapUiTinyMarginBottom" selectedKey="ALL">
-                <core:Item key="ALL"     text="{i18n>filterTypeAll}" />
-                <core:Item key="PRODUCT" text="{i18n>type.PRODUCT}" />
-                <core:Item key="JOB"     text="{i18n>type.JOB}" />
-                <core:Item key="PRICE"   text="{i18n>type.PRICE}" />
-                <core:Item key="STOCK"   text="{i18n>type.STOCK}" />
-                <core:Item key="CONTENT" text="{i18n>type.CONTENT}" />
-                <core:Item key="CUSTOM"  text="{i18n>type.CUSTOM}" />
-              </Select>
               <Select id="selectCategoryFilter" change="onFilterChange"
                 class="sapUiTinyMarginEnd sapUiTinyMarginBottom" selectedKey="ALL">
-                <core:Item key="ALL"               text="{i18n>filterCategoryAll}" />
-                <core:Item key="JOB_SAP_ERP"       text="{i18n>category.JOB_SAP_ERP}" />
-                <core:Item key="JOB_SOFTWARE_DEV"  text="{i18n>category.JOB_SOFTWARE_DEV}" />
-                <core:Item key="JOB_CLOUD_DEVOPS"  text="{i18n>category.JOB_CLOUD_DEVOPS}" />
-                <core:Item key="JOB_DATA_AI"       text="{i18n>category.JOB_DATA_AI}" />
-                <core:Item key="JOB_CYBERSECURITY" text="{i18n>category.JOB_CYBERSECURITY}" />
-                <core:Item key="JOB_PRODUCT_AGILE" text="{i18n>category.JOB_PRODUCT_AGILE}" />
-                <core:Item key="PROD_FOOTWEAR"     text="{i18n>category.PROD_FOOTWEAR}" />
-                <core:Item key="PROD_TECH"         text="{i18n>category.PROD_TECH}" />
-                <core:Item key="PROD_GAMING"       text="{i18n>category.PROD_GAMING}" />
-                <core:Item key="PROD_HOME"         text="{i18n>category.PROD_HOME}" />
-                <core:Item key="PROD_FASHION"      text="{i18n>category.PROD_FASHION}" />
-                <core:Item key="PROD_SPORTS"       text="{i18n>category.PROD_SPORTS}" />
-                <core:Item key="OTHER"             text="{i18n>category.OTHER}" />
+                <core:Item key="ALL"                        text="{i18n>filterCategoryAll}" />
+                <core:Item key="JOB_SOFTWARE_DEV"           text="{i18n>category.JOB_SOFTWARE_DEV}" />
+                <core:Item key="JOB_SAP_ERP"                text="{i18n>category.JOB_SAP_ERP}" />
+                <core:Item key="JOB_CLOUD_DEVOPS"           text="{i18n>category.JOB_CLOUD_DEVOPS}" />
+                <core:Item key="JOB_DATA_AI"                text="{i18n>category.JOB_DATA_AI}" />
+                <core:Item key="JOB_CYBERSECURITY"          text="{i18n>category.JOB_CYBERSECURITY}" />
+                <core:Item key="JOB_PRODUCT_AGILE"          text="{i18n>category.JOB_PRODUCT_AGILE}" />
+                <core:Item key="JOB_BUSINESS_FINANCE"       text="{i18n>category.JOB_BUSINESS_FINANCE}" />
+                <core:Item key="JOB_ADMIN_HR"               text="{i18n>category.JOB_ADMIN_HR}" />
+                <core:Item key="JOB_MARKETING_SALES"        text="{i18n>category.JOB_MARKETING_SALES}" />
+                <core:Item key="JOB_OPERATIONS_LOGISTICS"   text="{i18n>category.JOB_OPERATIONS_LOGISTICS}" />
+                <core:Item key="JOB_ENGINEERING_INDUSTRIAL" text="{i18n>category.JOB_ENGINEERING_INDUSTRIAL}" />
+                <core:Item key="JOB_EDUCATION_LEGAL"        text="{i18n>category.JOB_EDUCATION_LEGAL}" />
+                <core:Item key="JOB_HEALTH_SCIENCE"         text="{i18n>category.JOB_HEALTH_SCIENCE}" />
+                <core:Item key="JOB_DESIGN_CREATIVE"        text="{i18n>category.JOB_DESIGN_CREATIVE}" />
+                <core:Item key="OTHER"                      text="{i18n>category.OTHER}" />
               </Select>
               <Select id="selectFrequencyFilter" change="onFilterChange"
                 class="sapUiTinyMarginEnd sapUiTinyMarginBottom" selectedKey="ALL">
@@ -174,6 +179,7 @@
             popinLayout="GridSmall"
             items="{
               path: '/Watches',
+              filters: [{ path: 'type', operator: 'EQ', value1: 'JOB' }],
               sorter: { path: 'createdAt', descending: true }
             }">
 
@@ -188,7 +194,6 @@
               <Column><Text text="{i18n>colName}" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colCategory}" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colTarget}" /></Column>
-              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colType}" /></Column>
               <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colFrequency}" /></Column>
               <Column><Text text="{i18n>colStatus}" /></Column>
               <Column hAlign="End"><Text text="{i18n>colActions}" /></Column>
@@ -207,29 +212,7 @@
                       <Text text="{subcategory}" class="sapUiTinyMarginTop" visible="{= !!${subcategory} }" />
                     </VBox>
                   </HBox>
-                  <VBox>
-                    <ObjectNumber
-                      visible="{= ${type} === 'PRODUCT' &amp;&amp; !!${bestPrice} }"
-                      number="{parts: ['bestPrice', 'currency'], formatter: 'formatter.formatMoney'}"
-                      unit="{bestPriceSource}"
-                      state="Success" />
-                    <Text
-                      visible="{= ${type} === 'PRODUCT' &amp;&amp; !!${targetPrice} }"
-                      text="Meta: {parts: ['targetPrice', 'currency'], formatter: 'formatter.formatMoney'}" />
-                    <Text
-                      visible="{= ${type} === 'JOB' }"
-                      text="{= (${resultCount} || 0) + ' ' + ${i18n>summaryJobsFound} + (${location} ? ' · ' + ${location} : '') }" />
-                    <Link
-                      visible="{= !!${url} &amp;&amp; ${type} !== 'JOB' &amp;&amp; ${type} !== 'PRODUCT' }"
-                      text="{url}" href="{url}" target="_blank" wrapping="false"
-                      class="watchUrl" />
-                  </VBox>
-                  <HBox class="watchTypeCell" alignItems="Center">
-                    <core:Icon
-                      src="{path: 'type', formatter: 'formatter.typeIcon'}"
-                      class="watchTypeIcon sapUiTinyMarginEnd" />
-                    <Text text="{path: 'type', formatter: 'formatter.typeText'}" />
-                  </HBox>
+                  <Text text="{= (${resultCount} || 0) + ' ' + ${i18n>summaryJobsFound} + (${location} ? ' · ' + ${location} : '') }" />
                   <Text text="{path: 'frequency', formatter: 'formatter.frequencyText'}" />
                   <ObjectStatus
                     text="{path: 'status', formatter: 'formatter.statusText'}"
@@ -240,7 +223,6 @@
                       icon="sap-icon://synchronize"
                       tooltip="{i18n>tooltipCheckNow}"
                       type="Transparent"
-                      visible="{= ${type} === 'JOB' || ${type} === 'PRODUCT' }"
                       press="onCheckNowPress" />
                     <Button
                       icon="{path: 'status', formatter: 'formatter.toggleIcon'}"

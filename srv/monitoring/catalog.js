@@ -1,7 +1,8 @@
 const { normalize, tokenize } = require('./matching');
+const { getConfig } = require('./config');
 
 const CATEGORIES = [
-  // ── Áreas de empleabilidad (JOB) ──────────────────────
+  // ── Áreas de empleabilidad — Sector Piloto 1: Software / TI ──
   {
     code: 'JOB_SAP_ERP',
     kind: 'JOB',
@@ -45,10 +46,75 @@ const CATEGORIES = [
   {
     code: 'JOB_PRODUCT_AGILE',
     kind: 'JOB',
-    label: 'Producto, Diseño & Liderazgo',
+    label: 'Producto & Gestión Ágil',
     icon: 'sap-icon://manager-insight',
-    subcategories: ['Product Management', 'Engineering Management', 'Scrum / Agile Delivery', 'UX / UI Design'],
-    keywords: ['product', 'owner', 'manager', 'scrum', 'agile', 'ux', 'ui', 'designer', 'delivery', 'cto', 'tech lead']
+    subcategories: ['Product Management', 'Engineering Management', 'Scrum / Agile Delivery', 'Project Management (PMO)'],
+    keywords: ['product', 'owner', 'scrum', 'agile', 'delivery', 'cto', 'tech lead', 'pmo', 'proyectos']
+  },
+  // ── Áreas de empleabilidad — Sectores Piloto 2 a 5 y extensibilidad ──
+  {
+    code: 'JOB_BUSINESS_FINANCE',
+    kind: 'JOB',
+    label: 'Administración & Finanzas',
+    icon: 'sap-icon://lead',
+    subcategories: ['Planeación Financiera (FP&A)', 'Contabilidad & NIIF', 'Auditoría & Control Interno', 'Tesorería & Riesgo Financiero'],
+    keywords: ['finanzas', 'financiero', 'finance', 'contabilidad', 'contador', 'accountant', 'auditor', 'auditoria', 'fpa', 'niif', 'tesoreria', 'presupuesto', 'economista', 'administracion']
+  },
+  {
+    code: 'JOB_ADMIN_HR',
+    kind: 'JOB',
+    label: 'Talento Humano & Gestión',
+    icon: 'sap-icon://group',
+    subcategories: ['Selección & Atracción de Talento', 'Nómina & Compensación', 'Cultura & Desarrollo Organizacional', 'Gestión Administrativa'],
+    keywords: ['talento', 'recursos humanos', 'rrhh', 'hr', 'recruiter', 'reclutamiento', 'seleccion', 'nomina', 'payroll', 'bienestar', 'people', 'administrativo']
+  },
+  {
+    code: 'JOB_MARKETING_SALES',
+    kind: 'JOB',
+    label: 'Marketing & Ventas',
+    icon: 'sap-icon://marketing-campaign',
+    subcategories: ['Marketing Digital (SEO / SEM / Paid Media)', 'Ventas B2B & Key Account Management', 'Growth, CRM & E-commerce', 'Comunicaciones & Marca'],
+    keywords: ['marketing', 'mercadeo', 'ventas', 'sales', 'comercial', 'seo', 'sem', 'crm', 'growth', 'account', 'kam', 'publicidad', 'brand', 'community', 'ecommerce']
+  },
+  {
+    code: 'JOB_OPERATIONS_LOGISTICS',
+    kind: 'JOB',
+    label: 'Operaciones & Logística',
+    icon: 'sap-icon://shipping-status',
+    subcategories: ['Cadena de Suministro (Supply Chain)', 'Compras & Abastecimiento', 'Transporte, Inventarios & CEDI', 'Operaciones Comerciales'],
+    keywords: ['logistica', 'logistics', 'supply chain', 'cadena de suministro', 'operaciones', 'operations', 'compras', 'procurement', 'abastecimiento', 'inventarios', 'bodega', 'comercio exterior']
+  },
+  {
+    code: 'JOB_ENGINEERING_INDUSTRIAL',
+    kind: 'JOB',
+    label: 'Ingeniería Industrial & Procesos',
+    icon: 'sap-icon://factory',
+    subcategories: ['Mejora Continua (Lean / Six Sigma)', 'Calidad & Certificaciones ISO', 'Planeación de Producción', 'Mantenimiento & Planta'],
+    keywords: ['industrial', 'procesos', 'lean', 'six sigma', 'calidad', 'quality', 'iso9001', 'produccion', 'manufactura', 'planta', 'mantenimiento']
+  },
+  {
+    code: 'JOB_EDUCATION_LEGAL',
+    kind: 'JOB',
+    label: 'Educación, Formación & Legal',
+    icon: 'sap-icon://learning-assistant',
+    subcategories: ['Docencia & Tutoría Universitaria', 'Diseño Instruccional & E-Learning', 'Formación Corporativa', 'Asesoría Jurídica & Compliance'],
+    keywords: ['docente', 'profesor', 'teacher', 'educacion', 'education', 'instruccional', 'elearning', 'lms', 'capacitacion', 'formacion', 'pedagogia', 'abogado', 'legal', 'compliance']
+  },
+  {
+    code: 'JOB_HEALTH_SCIENCE',
+    kind: 'JOB',
+    label: 'Salud, SST & Ciencias',
+    icon: 'sap-icon://stethoscope',
+    subcategories: ['Enfermería & Gestión Clínica', 'Seguridad y Salud en el Trabajo (SST)', 'Salud Pública & Epidemiología', 'Laboratorio & Farmacia'],
+    keywords: ['salud', 'health', 'enfermeria', 'nurse', 'medico', 'clinico', 'clinica', 'sst', 'hseq', 'salud ocupacional', 'farmacia', 'biotecnologia', 'psicologia clinica']
+  },
+  {
+    code: 'JOB_DESIGN_CREATIVE',
+    kind: 'JOB',
+    label: 'Diseño, UX & Creatividad',
+    icon: 'sap-icon://palette',
+    subcategories: ['Diseño UX / UI', 'Diseño Gráfico & Audiovisual', 'Redacción & Contenidos', 'Diseño Industrial'],
+    keywords: ['ux', 'ui', 'diseño', 'diseno', 'designer', 'figma', 'grafico', 'audiovisual', 'copywriter', 'creativo', 'ilustracion']
   },
 
   // ── Tipos de producto (PRODUCT / PRICE / STOCK) ──────
@@ -252,6 +318,124 @@ const SUGGESTION_CATALOG = [
     description: 'Líder de producto técnico para plataformas B2B / SaaS'
   },
 
+  // ── Empleos — Sector Piloto 2: Administración & Finanzas ──
+  {
+    id: 'job-financial-analyst-fpa',
+    title: 'Analista Financiero Senior (FP&A / Power BI)',
+    query: 'Analista Financiero FP&A Excel Power BI',
+    type: 'JOB',
+    category: 'JOB_BUSINESS_FINANCE',
+    subcategory: 'Planeación Financiera (FP&A)',
+    location: 'Colombia',
+    currency: 'COP',
+    description: 'Planeación financiera, presupuestos, modelamiento y reportes ejecutivos'
+  },
+  {
+    id: 'job-accountant-niif',
+    title: 'Contador Público / Auditor Financiero (NIIF)',
+    query: 'Contador Publico NIIF Auditoria Financiera',
+    type: 'JOB',
+    category: 'JOB_BUSINESS_FINANCE',
+    subcategory: 'Contabilidad & NIIF',
+    location: 'Bogotá, Colombia',
+    currency: 'COP',
+    description: 'Gestión contable bajo NIIF, cierres financieros, impuestos y control interno'
+  },
+  {
+    id: 'job-hr-talent-specialist',
+    title: 'Especialista de Talento Humano & Selección',
+    query: 'Analista Talento Humano Seleccion RRHH',
+    type: 'JOB',
+    category: 'JOB_ADMIN_HR',
+    subcategory: 'Selección & Atracción de Talento',
+    location: 'Colombia',
+    currency: 'COP',
+    description: 'Atracción de talento, entrevistas por competencias y desarrollo organizacional'
+  },
+
+  // ── Empleos — Sector Piloto 3: Marketing & Ventas ─────────
+  {
+    id: 'job-digital-marketing-specialist',
+    title: 'Especialista en Marketing Digital (SEO / SEM / Paid Media)',
+    query: 'Marketing Digital SEO SEM Paid Media',
+    type: 'JOB',
+    category: 'JOB_MARKETING_SALES',
+    subcategory: 'Marketing Digital (SEO / SEM / Paid Media)',
+    location: 'Remote',
+    currency: 'COP',
+    description: 'Estrategia de adquisición digital, campañas de pauta, analítica web y conversión'
+  },
+  {
+    id: 'job-b2b-key-account-manager',
+    title: 'Key Account Manager / Ejecutivo Comercial B2B',
+    query: 'Key Account Manager Ejecutivo Comercial Ventas B2B',
+    type: 'JOB',
+    category: 'JOB_MARKETING_SALES',
+    subcategory: 'Ventas B2B & Key Account Management',
+    location: 'Colombia',
+    currency: 'COP',
+    description: 'Desarrollo de cuentas corporativas, negociación consultiva y cumplimiento de cuotas'
+  },
+
+  // ── Empleos — Sector Piloto 4: Operaciones & Logística ────
+  {
+    id: 'job-supply-chain-coordinator',
+    title: 'Coordinador de Logística y Cadena de Suministro',
+    query: 'Coordinador Logistica Supply Chain Cadena de Suministro',
+    type: 'JOB',
+    category: 'JOB_OPERATIONS_LOGISTICS',
+    subcategory: 'Cadena de Suministro (Supply Chain)',
+    location: 'Colombia',
+    currency: 'COP',
+    description: 'Planeación logística, control de inventarios, transporte y optimización de entregas'
+  },
+  {
+    id: 'job-process-improvement-engineer',
+    title: 'Ingeniero de Procesos & Mejora Continua (Lean / Six Sigma)',
+    query: 'Ingeniero Procesos Mejora Continua Lean Six Sigma',
+    type: 'JOB',
+    category: 'JOB_ENGINEERING_INDUSTRIAL',
+    subcategory: 'Mejora Continua (Lean / Six Sigma)',
+    location: 'Medellín, Colombia',
+    currency: 'COP',
+    description: 'Optimización operativa, indicadores KPI, calidad ISO y automatización de procesos'
+  },
+
+  // ── Empleos — Sector Piloto 5: Educación & Salud ──────────
+  {
+    id: 'job-instructional-designer-elearning',
+    title: 'Diseñador Instruccional & Docente E-Learning',
+    query: 'Disenador Instruccional E-Learning Docente LMS',
+    type: 'JOB',
+    category: 'JOB_EDUCATION_LEGAL',
+    subcategory: 'Diseño Instruccional & E-Learning',
+    location: 'Remote',
+    currency: 'COP',
+    description: 'Diseño curricular digital, plataformas LMS, evaluación por competencias y tutoría'
+  },
+  {
+    id: 'job-sst-health-specialist',
+    title: 'Especialista en Seguridad y Salud en el Trabajo (SST)',
+    query: 'Especialista Seguridad Salud en el Trabajo SST HSEQ',
+    type: 'JOB',
+    category: 'JOB_HEALTH_SCIENCE',
+    subcategory: 'Seguridad y Salud en el Trabajo (SST)',
+    location: 'Colombia',
+    currency: 'COP',
+    description: 'Gestión de SG-SST, prevención de riesgos laborales, auditorías y bienestar'
+  },
+  {
+    id: 'job-clinical-nursing-lead',
+    title: 'Profesional de Enfermería & Gestión Clínica',
+    query: 'Enfermeria Gestion Clinica Salud',
+    type: 'JOB',
+    category: 'JOB_HEALTH_SCIENCE',
+    subcategory: 'Enfermería & Gestión Clínica',
+    location: 'Bogotá, Colombia',
+    currency: 'COP',
+    description: 'Atención clínica integral, auditoría de calidad en salud y coordinación asistencial'
+  },
+
   // ── Productos: Calzado & Sneakers ─────────────────────
   {
     id: 'prod-new-balance-550',
@@ -391,8 +575,17 @@ const SUGGESTION_CATALOG = [
   }
 ];
 
+function isLegacyProductsEnabled() {
+  const cfg = getConfig();
+  return Boolean(cfg.legacyProducts && cfg.legacyProducts.enabled);
+}
+
 function listCategories(type) {
-  const kind = type === 'JOB' ? 'JOB' : type ? 'PRODUCT' : null;
+  let kind = null;
+  if (type === 'JOB') kind = 'JOB';
+  else if (type) kind = 'PRODUCT';
+  else if (!isLegacyProductsEnabled()) kind = 'JOB';
+
   return CATEGORIES
     .filter((c) => !kind || c.kind === kind || c.kind === 'ALL')
     .map(({ code, kind: k, label, icon, subcategories }) => ({
@@ -439,9 +632,10 @@ function suggestWatches({ term = '', type = '', category = '' } = {}) {
   const cleanTerm = String(term || '').trim();
   const normTerm = normalize(cleanTerm);
   const termTokens = tokenize(normTerm);
+  const effectiveType = type || (!isLegacyProductsEnabled() ? 'JOB' : '');
 
   const pool = SUGGESTION_CATALOG.filter((item) => {
-    if (type && item.type !== type) return false;
+    if (effectiveType && item.type !== effectiveType) return false;
     if (category && category !== 'ALL' && item.category !== category) return false;
     return true;
   });
@@ -475,8 +669,8 @@ function suggestWatches({ term = '', type = '', category = '' } = {}) {
       const looksLikeJob = CATEGORIES.find((c) => c.code === inferredJobCat)?.keywords
         .some((kw) => normTerm.includes(normalize(kw))) && !/\d{3}/.test(cleanTerm);
 
-      const dynType = (type === 'JOB' || type === 'PRODUCT')
-        ? type
+      const dynType = (effectiveType === 'JOB' || effectiveType === 'PRODUCT')
+        ? effectiveType
         : (looksLikeJob ? 'JOB' : 'PRODUCT');
       const dynCat = category && VALID_CATEGORIES.includes(category)
         ? category
@@ -508,12 +702,12 @@ function suggestWatches({ term = '', type = '', category = '' } = {}) {
 }
 
 /**
- * Packs curados (Starter Packs) para onboarding en 1 clic.
+ * Packs curados (Starter Packs) de empleabilidad por sector piloto para onboarding en 1 clic.
  */
-const STARTER_PACKS = [
+const EMPLOYABILITY_STARTER_PACKS = [
   {
     id: 'pack-sap-btp',
-    title: 'SAP BTP & Arquitectura (Colombia / Remoto)',
+    title: 'SAP BTP & Arquitectura (Software / TI)',
     description: 'Monitorea vacantes clave de SAP Business Technology Platform, CAP y Fiori/UI5.',
     icon: 'sap-icon://business-objects-experience',
     kind: 'JOB',
@@ -540,6 +734,157 @@ const STARTER_PACKS = [
       }
     ]
   },
+  {
+    id: 'pack-cloud-ai-jobs',
+    title: 'Software, Cloud & IA (Remoto)',
+    description: 'Alertas automáticas para roles remotos de Cloud Architect, Kubernetes e IA/LLM.',
+    icon: 'sap-icon://cloud',
+    kind: 'JOB',
+    watches: [
+      {
+        name: 'Cloud Solutions Architect (AWS / Kubernetes)',
+        type: 'JOB',
+        category: 'JOB_CLOUD_DEVOPS',
+        subcategory: 'AWS / Azure / GCP',
+        query: 'Cloud Architect AWS Kubernetes',
+        location: 'Remote',
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'AI / Machine Learning Engineer (LLMs & GenAI)',
+        type: 'JOB',
+        category: 'JOB_DATA_AI',
+        subcategory: 'Machine Learning / GenAI',
+        query: 'AI Machine Learning Engineer LLM',
+        location: 'Remote',
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  },
+  {
+    id: 'pack-business-finance',
+    title: 'Administración & Finanzas (Colombia / Híbrido)',
+    description: 'Vacantes en planeación financiera (FP&A), contabilidad NIIF y análisis financiero.',
+    icon: 'sap-icon://lead',
+    kind: 'JOB',
+    watches: [
+      {
+        name: 'Analista Financiero Senior (FP&A / Power BI)',
+        type: 'JOB',
+        category: 'JOB_BUSINESS_FINANCE',
+        subcategory: 'Planeación Financiera (FP&A)',
+        query: 'Analista Financiero FP&A Excel Power BI',
+        location: 'Colombia',
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'Contador Público / Auditor Financiero (NIIF)',
+        type: 'JOB',
+        category: 'JOB_BUSINESS_FINANCE',
+        subcategory: 'Contabilidad & NIIF',
+        query: 'Contador Publico NIIF Auditoria',
+        location: 'Bogotá, Colombia',
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  },
+  {
+    id: 'pack-marketing-sales',
+    title: 'Marketing Digital & Ventas B2B',
+    description: 'Oportunidades en marketing digital (SEO/SEM), crecimiento comercial y gestión de cuentas.',
+    icon: 'sap-icon://marketing-campaign',
+    kind: 'JOB',
+    watches: [
+      {
+        name: 'Especialista en Marketing Digital (SEO / SEM)',
+        type: 'JOB',
+        category: 'JOB_MARKETING_SALES',
+        subcategory: 'Marketing Digital (SEO / SEM / Paid Media)',
+        query: 'Marketing Digital SEO SEM Paid Media',
+        location: 'Remote',
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'Key Account Manager / Ejecutivo Comercial B2B',
+        type: 'JOB',
+        category: 'JOB_MARKETING_SALES',
+        subcategory: 'Ventas B2B & Key Account Management',
+        query: 'Key Account Manager Ejecutivo Comercial B2B',
+        location: 'Colombia',
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  },
+  {
+    id: 'pack-operations-logistics',
+    title: 'Operaciones, Logística & Mejora Continua',
+    description: 'Roles en cadena de suministro (Supply Chain), compras e ingeniería de procesos.',
+    icon: 'sap-icon://shipping-status',
+    kind: 'JOB',
+    watches: [
+      {
+        name: 'Coordinador de Logística y Supply Chain',
+        type: 'JOB',
+        category: 'JOB_OPERATIONS_LOGISTICS',
+        subcategory: 'Cadena de Suministro (Supply Chain)',
+        query: 'Coordinador Logistica Supply Chain',
+        location: 'Colombia',
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'Ingeniero de Procesos (Lean / Six Sigma)',
+        type: 'JOB',
+        category: 'JOB_ENGINEERING_INDUSTRIAL',
+        subcategory: 'Mejora Continua (Lean / Six Sigma)',
+        query: 'Ingeniero Procesos Lean Six Sigma',
+        location: 'Colombia',
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  },
+  {
+    id: 'pack-education-health',
+    title: 'Educación, E-Learning & Salud (SST)',
+    description: 'Vacantes para diseño instruccional, docencia digital y seguridad y salud en el trabajo.',
+    icon: 'sap-icon://learning-assistant',
+    kind: 'JOB',
+    watches: [
+      {
+        name: 'Diseñador Instruccional & Docente E-Learning',
+        type: 'JOB',
+        category: 'JOB_EDUCATION_LEGAL',
+        subcategory: 'Diseño Instruccional & E-Learning',
+        query: 'Disenador Instruccional E-Learning LMS',
+        location: 'Remote',
+        currency: 'COP',
+        frequency: 'DAILY'
+      },
+      {
+        name: 'Especialista en Seguridad y Salud en el Trabajo (SST)',
+        type: 'JOB',
+        category: 'JOB_HEALTH_SCIENCE',
+        subcategory: 'Seguridad y Salud en el Trabajo (SST)',
+        query: 'Especialista Seguridad Salud Trabajo SST',
+        location: 'Colombia',
+        currency: 'COP',
+        frequency: 'DAILY'
+      }
+    ]
+  }
+];
+
+/**
+ * [LEGACY / FUERA DE ALCANCE] Packs comerciales aislados (no se exponen por defecto).
+ */
+const LEGACY_PRODUCT_STARTER_PACKS = [
   {
     id: 'pack-sneakers-cop',
     title: 'Sneakers & Ofertas Imperdibles (COP)',
@@ -607,40 +952,19 @@ const STARTER_PACKS = [
         frequency: 'DAILY'
       }
     ]
-  },
-  {
-    id: 'pack-cloud-ai-jobs',
-    title: 'Cloud, DevOps & IA (Remoto)',
-    description: 'Alertas automáticas para roles remotos de Cloud Architect, Kubernetes e IA/LLM.',
-    icon: 'sap-icon://cloud',
-    kind: 'JOB',
-    watches: [
-      {
-        name: 'Cloud Solutions Architect (AWS / Kubernetes)',
-        type: 'JOB',
-        category: 'JOB_CLOUD_DEVOPS',
-        subcategory: 'AWS / Azure / GCP',
-        query: 'Cloud Architect AWS Kubernetes',
-        location: 'Remote',
-        currency: 'COP',
-        frequency: 'DAILY'
-      },
-      {
-        name: 'AI / Machine Learning Engineer (LLMs & GenAI)',
-        type: 'JOB',
-        category: 'JOB_DATA_AI',
-        subcategory: 'Machine Learning / GenAI',
-        query: 'AI Machine Learning Engineer LLM',
-        location: 'Remote',
-        currency: 'COP',
-        frequency: 'DAILY'
-      }
-    ]
   }
 ];
 
+const STARTER_PACKS = EMPLOYABILITY_STARTER_PACKS;
+
+function activePacks() {
+  return isLegacyProductsEnabled()
+    ? [...EMPLOYABILITY_STARTER_PACKS, ...LEGACY_PRODUCT_STARTER_PACKS]
+    : EMPLOYABILITY_STARTER_PACKS;
+}
+
 function listPacks() {
-  return STARTER_PACKS.map((p) => ({
+  return activePacks().map((p) => ({
     id: p.id,
     title: p.title,
     description: p.description,
@@ -651,7 +975,7 @@ function listPacks() {
 }
 
 function getPack(packId) {
-  return STARTER_PACKS.find((p) => p.id === packId) || null;
+  return activePacks().find((p) => p.id === packId) || null;
 }
 
 module.exports = {
@@ -659,6 +983,7 @@ module.exports = {
   VALID_CATEGORIES,
   SUGGESTION_CATALOG,
   STARTER_PACKS,
+  LEGACY_PRODUCT_STARTER_PACKS,
   listCategories,
   inferCategory,
   suggestWatches,
