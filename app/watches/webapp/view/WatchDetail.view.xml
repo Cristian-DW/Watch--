@@ -19,13 +19,11 @@
           <ObjectHeader
             id="detailHeader"
             title="{name}"
-            icon="{path: 'type', formatter: 'formatter.typeIcon'}"
+            icon="sap-icon://employee-lookup"
             responsive="true"
-            number="{parts: ['bestPrice', 'currency'], formatter: 'formatter.formatMoney'}"
-            numberUnit="{bestPriceSource}"
-            intro="{= ${query} || ${url} }"
-            introActive="{= !!${url} }"
-            introPress="onOpenUrl">
+            number="{= ${resultCount} || 0 }"
+            numberUnit="{i18n>summaryJobsFound}"
+            intro="{query}">
             <statuses>
               <ObjectStatus
                 text="{path: 'status', formatter: 'formatter.statusText'}"
@@ -33,9 +31,9 @@
                 state="{path: 'status', formatter: 'formatter.statusState'}" />
             </statuses>
             <attributes>
-              <ObjectAttribute text="{path: 'type', formatter: 'formatter.typeText'}" />
               <ObjectAttribute text="{path: 'category', formatter: 'formatter.categoryText'}" />
               <ObjectAttribute text="{subcategory}" visible="{= !!${subcategory} }" />
+              <ObjectAttribute text="{location}" visible="{= !!${location} }" />
               <ObjectAttribute text="{path: 'frequency', formatter: 'formatter.frequencyText'}" />
             </attributes>
           </ObjectHeader>
@@ -52,8 +50,6 @@
           <form:SimpleForm editable="false" layout="ResponsiveGridLayout"
             title="{i18n>detailSectionInfo}">
             <form:content>
-              <Label text="{i18n>labelType}" />
-              <Text text="{path: 'type', formatter: 'formatter.typeText'}" />
               <Label text="{i18n>labelCategory}" />
               <Text text="{path: 'category', formatter: 'formatter.categoryText'}" />
               <Label text="{i18n>labelSubcategory}" visible="{= !!${subcategory} }" />
@@ -62,10 +58,8 @@
               <Text text="{query}" visible="{= !!${query} }" />
               <Label text="{i18n>labelLocation}" visible="{= !!${location} }" />
               <Text text="{location}" visible="{= !!${location} }" />
-              <Label text="{i18n>labelTargetPrice}" visible="{= !!${targetPrice} }" />
-              <Text text="{parts: ['targetPrice', 'currency'], formatter: 'formatter.formatMoney'}" visible="{= !!${targetPrice} }" />
-              <Label text="{i18n>labelUrl}" visible="{= !!${url} }" />
-              <Link text="{url}" href="{url}" target="_blank" visible="{= !!${url} }" />
+              <Label text="{i18n>labelNotifyEmail}" visible="{= !!${notifyEmail} }" />
+              <Text text="{notifyEmail}" visible="{= !!${notifyEmail} }" />
               <Label text="{i18n>labelFrequency}" />
               <Text text="{path: 'frequency', formatter: 'formatter.frequencyText'}" />
               <Label text="{i18n>labelLastChecked}" visible="{= !!${lastCheckedAt} }" />
@@ -74,61 +68,18 @@
           </form:SimpleForm>
         </VBox>
 
-        <!-- ── Tabla Comparativa de Precios (PRODUCT) ── -->
-        <VBox class="watchCard sapUiSmallMarginBottom" visible="{= ${type} === 'PRODUCT' }">
-          <Table
-            id="offersTable"
-            headerText="{i18n>detailSectionOffers}"
-            noDataText="{i18n>emptyOffers}"
-            items="{
-              path: 'offers',
-              sorter: { path: 'price', descending: false }
-            }">
-            <columns>
-              <Column><Text text="{i18n>colStore}" /></Column>
-              <Column><Text text="{i18n>colProductTitle}" /></Column>
-              <Column hAlign="End"><Text text="{i18n>colCurrentPrice}" /></Column>
-              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDealScore}" /></Column>
-              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colVerdict}" /></Column>
-              <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colLowestPrice}" /></Column>
-              <Column hAlign="End"><Text text="{i18n>colActions}" /></Column>
-            </columns>
-            <items>
-              <ColumnListItem vAlign="Middle">
-                <cells>
-                  <ObjectIdentifier title="{source}" />
-                  <Link text="{title}" href="{url}" target="_blank" />
-                  <ObjectNumber
-                    number="{parts: ['price', 'currency'], formatter: 'formatter.formatMoney'}"
-                    state="{= ${outlier} ? 'Warning' : 'Success' }" />
-                  <ObjectNumber
-                    number="{= (${dealScore} || 0) + '/100' }"
-                    unit="{= ${discountPct} > 0 ? '-' + ${discountPct} + '%' : '' }"
-                    state="{= ${dealScore} >= 75 ? 'Success' : (${dealScore} >= 55 ? 'Information' : 'None') }" />
-                  <ObjectStatus
-                    text="{path: 'recommendation', formatter: 'formatter.verdictText'}"
-                    icon="{path: 'recommendation', formatter: 'formatter.verdictIcon'}"
-                    state="{path: 'recommendation', formatter: 'formatter.verdictState'}" />
-                  <Text text="{parts: ['lowestPrice', 'currency'], formatter: 'formatter.formatMoney'}" />
-                  <Button
-                    icon="sap-icon://line-chart-time-axis"
-                    tooltip="{i18n>tooltipPriceHistory}"
-                    type="Transparent"
-                    press="onShowPriceHistory" />
-                </cells>
-              </ColumnListItem>
-            </items>
-          </Table>
-        </VBox>
-
-        <!-- ── Tabla de Ofertas de Empleo & Job Tracker (JOB) ── -->
-        <VBox class="watchCard sapUiSmallMarginBottom" visible="{= ${type} === 'JOB' }">
+        <!-- ── Tabla de Vacantes & Seguimiento de Postulaciones ── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
           <Table
             id="jobsTable"
             headerText="{i18n>detailSectionJobs}"
             noDataText="{i18n>emptyJobs}"
             items="{
               path: 'jobs',
+              filters: [
+                { path: 'linkStatus', operator: 'NE', value1: 'EXPIRED' },
+                { path: 'linkStatus', operator: 'NE', value1: 'INVALID_LINK' }
+              ],
               sorter: { path: 'firstSeenAt', descending: true }
             }">
             <columns>
@@ -137,12 +88,26 @@
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colLocation}" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colSalary}" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colAppStatus}" /></Column>
-              <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colStore}" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End"><Text text="{i18n>colJobSource}" /></Column>
             </columns>
             <items>
               <ColumnListItem vAlign="Middle">
                 <cells>
-                  <Link text="{title}" href="{url}" target="_blank" />
+                  <VBox>
+                    <Link
+                      visible="{= !!${url} }"
+                      text="{title}"
+                      href="{url}"
+                      target="_blank" />
+                    <Text
+                      visible="{= !${url} }"
+                      text="{title}" />
+                    <ObjectStatus
+                      text="{path: 'linkStatus', formatter: 'formatter.linkStatusText'}"
+                      icon="{path: 'linkStatus', formatter: 'formatter.linkStatusIcon'}"
+                      state="{path: 'linkStatus', formatter: 'formatter.linkStatusState'}"
+                      class="sapUiTinyMarginTop" />
+                  </VBox>
                   <Text text="{company}" />
                   <Text text="{location}" />
                   <Text text="{= ${salary} || '—' }" />
@@ -164,7 +129,14 @@
                       <core:Item key="DISCARDED"    text="{i18n>appStatus.DISCARDED}" />
                     </Select>
                   </HBox>
-                  <ObjectStatus text="{source}" state="Information" />
+                  <HBox justifyContent="End" alignItems="Center">
+                    <ObjectStatus text="{source}" state="Information" class="sapUiTinyMarginEnd" />
+                    <Button
+                      icon="sap-icon://detail-view"
+                      tooltip="{i18n>tooltipJobPreview}"
+                      type="Transparent"
+                      press="onOpenJobPreview" />
+                  </HBox>
                 </cells>
               </ColumnListItem>
             </items>
@@ -223,7 +195,6 @@
           expandable="true"
           expanded="false"
           headerText="{i18n>detailSectionRuns}"
-          visible="{= ${type} === 'JOB' || ${type} === 'PRODUCT' }"
           class="watchCard sapUiSmallMarginBottom">
           <content>
             <Table
@@ -284,7 +255,6 @@
           icon="sap-icon://synchronize"
           text="{i18n>btnCheckNow}"
           type="Emphasized"
-          visible="{= ${type} === 'JOB' || ${type} === 'PRODUCT' }"
           press="onCheckNow" />
         <Button
           id="btnDetailDuplicate"

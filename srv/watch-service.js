@@ -25,6 +25,15 @@ module.exports = function WatchService() {
 
   // ── Helpers ────────────────────────────────────────────
 
+  function ownerOf(req) {
+    return (req && req.user && req.user.id) || 'anonymous';
+  }
+
+  async function ownedWatchIds(ownerId) {
+    const rows = await SELECT.from(Watches).columns('ID').where({ createdBy: ownerId });
+    return rows.map((r) => r.ID);
+  }
+
   function validateUrl(url) {
     if (!url || url.trim().length === 0) {
       return 'La URL del Watch es obligatoria.';
@@ -168,8 +177,8 @@ module.exports = function WatchService() {
     normalizeStrings(req.data);
     if (req.errors) return;
 
-    const current = await SELECT.one.from(Watches).where({ ID: req.data.ID });
-    if (!current) return; // CAP responde 404
+    const current = await SELECT.one.from(Watches).where({ ID: req.data.ID, createdBy: ownerOf(req) });
+    if (!current) return; // CAP responde 404 por @restrict o inexistencia
     validateByType(req, { ...current, ...req.data });
 
     // Guardar qué cambió para el after-handler
@@ -207,7 +216,7 @@ module.exports = function WatchService() {
   this.on('checkNow', 'Watches', async (req) => {
     const key = req.params[0];
     const id = typeof key === 'object' ? key.ID : key;
-    const exists = await SELECT.one.from(Watches).columns('ID', 'type').where({ ID: id });
+    const exists = await SELECT.one.from(Watches).columns('ID', 'type').where({ ID: id, createdBy: ownerOf(req) });
     if (!exists) return req.reject(404, 'Watch no encontrado.');
     if (!SEARCH_TYPES.includes(exists.type)) {
       return req.reject(400, 'Solo los Watches de empleo (JOB) o producto (PRODUCT) admiten búsqueda inmediata por ahora.');
@@ -218,7 +227,8 @@ module.exports = function WatchService() {
   this.on('duplicate', 'Watches', async (req) => {
     const key = req.params[0];
     const id = typeof key === 'object' ? key.ID : key;
-    const src = await SELECT.one.from(Watches).where({ ID: id });
+    const ownerId = ownerOf(req);
+    const src = await SELECT.one.from(Watches).where({ ID: id, createdBy: ownerId });
     if (!src) return req.reject(404, 'Watch no encontrado.');
 
     const copyId = cds.utils.uuid();
@@ -237,15 +247,21 @@ module.exports = function WatchService() {
       condition: src.condition || null,
       frequency: src.frequency || 'DAILY',
       status: 'ACTIVE',
-      resultCount: 0
+      resultCount: 0,
+      createdBy: ownerId,
+      modifiedBy: ownerId
     });
-    return SELECT.one.from(Watches).where({ ID: copyId });
+    return SELECT.one.from(Watches).where({ ID: copyId, createdBy: ownerId });
   });
 
-  this.on('checkAllNow', async () => {
+  this.on('checkAllNow', async (req) => {
     const rows = await SELECT.from(Watches)
       .columns('ID')
-      .where({ status: { in: ['ACTIVE', 'TRIGGERED'] }, type: { in: engine.SEARCH_TYPES } });
+      .where({
+        createdBy: ownerOf(req),
+        status: { in: ['ACTIVE', 'TRIGGERED'] },
+        type: { in: engine.SEARCH_TYPES }
+      });
 
     let succeeded = 0;
     let failed = 0;
@@ -267,10 +283,22 @@ module.exports = function WatchService() {
   });
 
   this.on('markAllNotificationsRead', async (req) => {
-    const { watchId } = req.data;
-    const where = watchId ? { isRead: false, watch_ID: watchId } : { isRead: false };
-    const count = await UPDATE(Notifications).set({ isRead: true }).where(where);
-    await resetTriggered(watchId);
+    const ownerId = ownerOf(req);
+    const { watchId } = req.data || {};
+    let targetIds;
+    if (watchId) {
+      const owned = await SELECT.one.from(Watches).columns('ID').where({ ID: watchId, createdBy: ownerId });
+      if (!owned) return 0;
+      targetIds = [watchId];
+    } else {
+      targetIds = await ownedWatchIds(ownerId);
+    }
+    if (!targetIds.length) return 0;
+
+    const count = await UPDATE(Notifications)
+      .set({ isRead: true })
+      .where({ isRead: false, watch_ID: { in: targetIds } });
+    await resetTriggered(watchId || null, ownerId);
     return count;
   });
 
@@ -291,12 +319,12 @@ module.exports = function WatchService() {
   this.on('installPack', async (req) => {
     const pack = catalog.getPack(req.data && req.data.packId);
     if (!pack) return req.reject(404, 'Starter Pack no encontrado.');
-    return importBatch(pack.watches);
+    return importBatch(pack.watches, ownerOf(req));
   });
 
-  this.on('exportWatches', async () => {
+  this.on('exportWatches', async (req) => {
     const rows = await SELECT.from(Watches)
-      .where({ status: { '!=': 'ARCHIVED' } })
+      .where({ createdBy: ownerOf(req), status: { '!=': 'ARCHIVED' } })
       .orderBy('createdAt desc');
     return rows.map((w) => ({
       name: w.name,
@@ -314,10 +342,10 @@ module.exports = function WatchService() {
     }));
   });
 
-  this.on('importWatches', async (req) => importBatch((req.data && req.data.items) || []));
+  this.on('importWatches', async (req) => importBatch((req.data && req.data.items) || [], ownerOf(req)));
 
-  async function importBatch(rawItems) {
-    const existing = await SELECT.from(Watches).columns('name', 'type');
+  async function importBatch(rawItems, ownerId) {
+    const existing = await SELECT.from(Watches).columns('name', 'type').where({ createdBy: ownerId });
     const seenKeys = new Set(existing.map((w) => `${normalize(w.name).trim()}|${w.type}`));
     let created = 0;
     let skipped = 0;
@@ -330,7 +358,7 @@ module.exports = function WatchService() {
       const itemErrs = [];
       if (!item.name) itemErrs.push('El nombre del Watch es obligatorio.');
 
-      const type = item.type || 'PRODUCT';
+      const type = item.type || 'JOB';
       if (!VALID_TYPES.includes(type)) itemErrs.push(`Tipo inválido: ${type}.`);
 
       const frequency = item.frequency || 'DAILY';
@@ -387,7 +415,9 @@ module.exports = function WatchService() {
         condition: item.condition || null,
         frequency,
         status: 'ACTIVE',
-        resultCount: 0
+        resultCount: 0,
+        createdBy: ownerId,
+        modifiedBy: ownerId
       });
 
       seenKeys.add(key);
@@ -398,12 +428,26 @@ module.exports = function WatchService() {
     return { created, skipped, errors };
   }
 
-  this.on('insights', async () => {
-    const unread = await SELECT.from(Notifications).columns('ID').where({ isRead: false });
+  this.on('insights', async (req) => {
+    const watchIds = await ownedWatchIds(ownerOf(req));
+    if (!watchIds.length) {
+      return {
+        unreadNotifications: 0,
+        totalSavingsCop: 0,
+        buyNowDeals: 0,
+        totalJobMatches: 0,
+        appliedJobs: 0,
+        savedJobs: 0
+      };
+    }
+
+    const unread = await SELECT.from(Notifications).columns('ID')
+      .where({ isRead: false, watch_ID: { in: watchIds } });
     const offers = await SELECT.from(Offers)
       .columns('price', 'originalPrice', 'recommendation', 'outlier')
-      .where({ available: true });
-    const jobs = await SELECT.from(JobPostings).columns('applicationStatus', 'isSaved');
+      .where({ available: true, watch_ID: { in: watchIds } });
+    const jobs = await SELECT.from(JobPostings).columns('applicationStatus', 'isSaved')
+      .where({ watch_ID: { in: watchIds } });
 
     let totalSavingsCop = 0;
     let buyNowDeals = 0;
@@ -447,19 +491,21 @@ module.exports = function WatchService() {
     if (invalid.length) req.error(400, `Solo se puede modificar 'isRead' de una notificación (recibido: ${invalid.join(', ')}).`);
   });
 
-  this.after('UPDATE', 'Notifications', async (data) => {
+  this.after('UPDATE', 'Notifications', async (data, req) => {
     if (data && data.isRead) {
       const n = await SELECT.one.from(Notifications).columns('watch_ID').where({ ID: data.ID });
-      if (n) await resetTriggered(n.watch_ID);
+      if (n) await resetTriggered(n.watch_ID, ownerOf(req));
     }
   });
 
   /**
    * Un Watch TRIGGERED vuelve a ACTIVE cuando no le quedan notificaciones sin leer.
    */
-  async function resetTriggered(watchId) {
-    const triggered = await SELECT.from(Watches).columns('ID')
-      .where(watchId ? { ID: watchId, status: 'TRIGGERED' } : { status: 'TRIGGERED' });
+  async function resetTriggered(watchId, ownerId) {
+    const where = watchId
+      ? { ID: watchId, status: 'TRIGGERED', ...(ownerId ? { createdBy: ownerId } : {}) }
+      : { status: 'TRIGGERED', ...(ownerId ? { createdBy: ownerId } : {}) };
+    const triggered = await SELECT.from(Watches).columns('ID').where(where);
     for (const w of triggered) {
       const unread = await SELECT.one.from(Notifications).columns('ID')
         .where({ watch_ID: w.ID, isRead: false });

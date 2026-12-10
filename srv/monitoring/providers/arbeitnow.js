@@ -28,6 +28,7 @@ module.exports = {
           location: j.location || (j.remote ? 'Remote' : ''),
           remote: Boolean(j.remote),
           salary: null,
+          description: j.description ? String(j.description).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null,
           url: j.url,
           publishedAt: j.created_at ? new Date(j.created_at * 1000).toISOString() : null,
           tags: [...(j.tags || []), ...(j.job_types || [])]

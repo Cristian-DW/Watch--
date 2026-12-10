@@ -18,11 +18,23 @@
  * Configuración por provider en package.json → cds.watch.providers.<name>:
  *   { "enabled": true|false, "apiKey": "...", "cacheMinutes": 60, ... }
  */
-const { providerConfig } = require('../config');
+const { getConfig, providerConfig } = require('../config');
+
+/**
+ * Proveedores comerciales legacy (aislados y deshabilitados por defecto;
+ * fuera del alcance del trabajo de grado en empleabilidad).
+ */
+const LEGACY_PRODUCT_PROVIDERS = new Set([
+  'mercadolibre',
+  'serpapi-google-shopping',
+  'mock-shop'
+]);
 
 const BUILTIN = [
   require('./remotive'),
   require('./arbeitnow'),
+  require('./jobicy'),
+  require('./themuse'),
   require('./serpapi-google-jobs'),
   require('./jsearch'),
   require('./mercadolibre'),
@@ -43,6 +55,13 @@ function unregister(name) {
 }
 
 function availability(provider) {
+  const globalCfg = getConfig();
+  if (LEGACY_PRODUCT_PROVIDERS.has(provider.name) && !(globalCfg.legacyProducts && globalCfg.legacyProducts.enabled)) {
+    return { enabled: false, reason: 'Funcionalidad legacy de productos deshabilitada (fuera de alcance)' };
+  }
+  if (provider.name === 'mock-jobs') {
+    return { enabled: false, reason: 'Proveedor simulado desactivado en la aplicación (uso exclusivo en pruebas unitarias).' };
+  }
   const cfg = providerConfig(provider.name);
   const enabled = cfg.enabled ?? provider.defaultEnabled ?? true;
   if (!enabled) return { enabled: false, reason: 'Deshabilitado por configuración' };

@@ -4,15 +4,15 @@ sap.ui.define([
   "sap/m/MessageToast",
   "sap/ui/model/json/JSONModel",
   "sap/ui/core/Fragment",
-  "watch/watches/model/formatter"
-], function (Controller, MessageBox, MessageToast, JSONModel, Fragment, formatter) {
+  "watch/watches/model/api"
+], function (Controller, MessageBox, MessageToast, JSONModel, Fragment, api) {
   "use strict";
 
   return Controller.extend("watch.watches.controller.WatchDetail", {
 
     onInit: function () {
       this.getView().setModel(new JSONModel({
-        priceHistory: { title: "", source: "", items: [] }
+        selectedJob: null
       }), "detailUi");
 
       this.getOwnerComponent().getRouter()
@@ -33,13 +33,6 @@ sap.ui.define([
       this.getOwnerComponent().getRouter().navTo("WatchList", {}, true);
     },
 
-    onOpenUrl: function () {
-      var sUrl = this.getView().getBindingContext().getProperty("url");
-      if (sUrl) {
-        window.open(sUrl, "_blank", "noopener");
-      }
-    },
-
     onCheckNow: function () {
       var that = this;
       var oContext = this.getView().getBindingContext();
@@ -47,9 +40,8 @@ sap.ui.define([
       var oModel = this.getOwnerComponent().getModel();
 
       MessageToast.show(this._t("msgCheckStarted"));
-      fetch(oModel.getServiceUrl() + "Watches(" + sId + ")/WatchService.checkNow", {
+      api.request(oModel, "Watches(" + sId + ")/WatchService.checkNow", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: "{}"
       })
         .then(function (r) { return r.json(); })
@@ -68,9 +60,8 @@ sap.ui.define([
       var sId = oContext.getProperty("ID");
       var oModel = this.getOwnerComponent().getModel();
 
-      fetch(oModel.getServiceUrl() + "Watches(" + sId + ")/WatchService.duplicate", {
+      api.request(oModel, "Watches(" + sId + ")/WatchService.duplicate", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: "{}"
       })
         .then(function (r) {
@@ -88,100 +79,14 @@ sap.ui.define([
         });
     },
 
-    onShowPriceHistory: function (oEvent) {
-      var that = this;
-      var oView = this.getView();
-      var oCtx = oEvent.getSource().getBindingContext();
-      var sOfferId = oCtx.getProperty("ID");
-      var sTitle = oCtx.getProperty("title") || "";
-      var sSource = oCtx.getProperty("source") || "";
-      var sCurrency = oCtx.getProperty("currency") || "COP";
-      var oModel = this.getOwnerComponent().getModel();
-      var oDetailUi = oView.getModel("detailUi");
-
-      oDetailUi.setProperty("/priceHistory", { title: sTitle, source: sSource, items: [] });
-
-      if (!this._pPriceHistoryDialog) {
-        this._pPriceHistoryDialog = Fragment.load({
-          id: oView.getId(),
-          name: "watch.watches.view.PriceHistoryDialog",
-          controller: this
-        }).then(function (oDialog) {
-          oView.addDependent(oDialog);
-          return oDialog;
-        });
-      }
-
-      fetch(oModel.getServiceUrl() + "Offers(" + sOfferId + ")/history?$orderby=capturedAt asc", {
-        headers: { Accept: "application/json" }
-      })
-        .then(function (r) {
-          if (!r.ok) {
-            throw new Error("HTTP " + r.status);
-          }
-          return r.json();
-        })
-        .then(function (oData) {
-          var aRows = (oData && oData.value) || [];
-          var aItems = [];
-          var nPrev = null;
-
-          aRows.forEach(function (oSnap) {
-            var nPrice = Number(oSnap.price);
-            var sDeltaText = that._t("priceChangeInitial");
-            var sDeltaState = "None";
-
-            if (nPrev !== null && nPrev > 0) {
-              var nPct = Math.round(((nPrice - nPrev) / nPrev) * 100);
-              if (nPrice < nPrev) {
-                sDeltaText = nPct + "%";
-                sDeltaState = "Success";
-              } else if (nPrice > nPrev) {
-                sDeltaText = "+" + nPct + "%";
-                sDeltaState = "Error";
-              } else {
-                sDeltaText = "0%";
-              }
-            }
-            nPrev = nPrice;
-
-            aItems.push({
-              capturedAtFormatted: oSnap.capturedAt ? new Date(oSnap.capturedAt).toLocaleString("es-CO") : "—",
-              priceFormatted: formatter.formatMoney(nPrice, sCurrency),
-              deltaText: sDeltaText,
-              deltaState: sDeltaState
-            });
-          });
-
-          aItems.reverse();
-          oDetailUi.setProperty("/priceHistory/items", aItems);
-          return that._pPriceHistoryDialog;
-        })
-        .then(function (oDialog) {
-          oDialog.open();
-        })
-        .catch(function (oError) {
-          MessageBox.error(that._t("errPriceHistory", [oError.message]));
-        });
-    },
-
-    onClosePriceHistory: function () {
-      if (this._pPriceHistoryDialog) {
-        this._pPriceHistoryDialog.then(function (oDialog) {
-          oDialog.close();
-        });
-      }
-    },
-
     onMarkWatchNotificationsRead: function () {
       var that = this;
       var oContext = this.getView().getBindingContext();
       var sId = oContext.getProperty("ID");
       var oModel = this.getOwnerComponent().getModel();
 
-      fetch(oModel.getServiceUrl() + "markAllNotificationsRead", {
+      api.request(oModel, "markAllNotificationsRead", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ watchId: sId })
       })
         .then(function () {
@@ -189,6 +94,46 @@ sap.ui.define([
           MessageToast.show(that._t("msgNotificationsRead"));
         })
         .catch(function () {});
+    },
+
+    onOpenJobPreview: function (oEvent) {
+      var oView = this.getView();
+      var oCtx = oEvent.getSource().getBindingContext();
+      if (!oCtx) {
+        return;
+      }
+      var oJob = oCtx.getObject();
+      oView.getModel("detailUi").setProperty("/selectedJob", oJob);
+
+      if (!this._pJobPreviewDialog) {
+        this._pJobPreviewDialog = Fragment.load({
+          id: oView.getId(),
+          name: "watch.watches.view.JobPreviewDialog",
+          controller: this
+        }).then(function (oDialog) {
+          oView.addDependent(oDialog);
+          return oDialog;
+        });
+      }
+
+      this._pJobPreviewDialog.then(function (oDialog) {
+        oDialog.open();
+      });
+    },
+
+    onOpenSelectedJobExternal: function () {
+      var oJob = this.getView().getModel("detailUi").getProperty("/selectedJob");
+      if (oJob && oJob.url) {
+        window.open(oJob.url, "_blank", "noopener,noreferrer");
+      }
+    },
+
+    onCloseJobPreview: function () {
+      if (this._pJobPreviewDialog) {
+        this._pJobPreviewDialog.then(function (oDialog) {
+          oDialog.close();
+        });
+      }
     },
 
     onToggleJobSaved: function (oEvent) {

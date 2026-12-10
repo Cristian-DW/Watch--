@@ -24,6 +24,15 @@ const SYNONYM_GROUPS = [
   ['manager', 'gerente', 'lead', 'lider', 'jefe'],
   ['senior', 'sr'],
   ['junior', 'jr'],
+  ['analyst', 'analista'],
+  ['finance', 'financial', 'finanzas', 'financiero', 'financiera', 'accounting', 'contabilidad', 'contador', 'accountant'],
+  ['marketing', 'mercadeo'],
+  ['sales', 'ventas', 'comercial'],
+  ['logistics', 'logistica', 'operations', 'operaciones', 'supply'],
+  ['health', 'healthcare', 'salud', 'medical', 'clinico', 'clinical', 'nurse', 'enfermeria'],
+  ['education', 'educacion', 'teacher', 'docente', 'instructional', 'instruccional', 'training'],
+  ['data', 'datos'],
+  ['specialist', 'especialista', 'coordinator', 'coordinador', 'coordinadora'],
   ['tenis', 'zapatillas', 'sneakers', 'sneaker', 'shoes', 'zapatos', 'calzado'],
   ['celular', 'smartphone', 'telefono', 'phone'],
   ['portatil', 'laptop', 'notebook']
@@ -111,5 +120,19 @@ function matchLocation(desired, jobLocation, isRemote) {
   return tokenize(want).some((t) => have.includes(t));
 }
 
-module.exports = { normalize, tokenize, parseQuery, matchText, matchLocation };
+/**
+ * Traduce términos básicos ES -> EN usando los grupos de sinónimos para mejorar
+ * el recall de APIs internacionales indexadas en inglés (Remotive, Jobicy, The Muse).
+ */
+function toEnglishSearchQuery(query) {
+  const tokens = tokenize(query).filter((t) => !STOPWORDS.has(t));
+  if (!tokens.length) return String(query || '').trim();
+  const translated = tokens.map((tok) => {
+    const group = SYNONYMS.get(tok);
+    return group ? group[0] : tok;
+  });
+  return [...new Set(translated)].join(' ');
+}
+
+module.exports = { normalize, tokenize, parseQuery, matchText, matchLocation, toEnglishSearchQuery };
 

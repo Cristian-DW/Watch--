@@ -1,7 +1,7 @@
 {
   "name": "watch",
   "version": "0.1.0",
-  "description": "WATCH — Plataforma de monitoreo de información de Internet",
+  "description": "WATCH — Plataforma inteligente de empleabilidad con IA explicable",
   "repository": "",
   "license": "UNLICENSED",
   "private": true,
@@ -39,6 +39,9 @@
     "watch": {
       "currency": "COP",
       "checkOnCreate": true,
+      "legacyProducts": {
+        "enabled": false
+      },
       "scheduler": {
         "enabled": true,
         "tickSeconds": 60,
@@ -61,6 +64,12 @@
         "arbeitnow": {
           "enabled": true
         },
+        "jobicy": {
+          "enabled": true
+        },
+        "themuse": {
+          "enabled": true
+        },
         "serpapi-google-jobs": {
           "enabled": true,
           "hl": "es"
@@ -70,11 +79,11 @@
           "datePosted": "week"
         },
         "mercadolibre": {
-          "enabled": true,
+          "enabled": false,
           "site": "MCO"
         },
         "serpapi-google-shopping": {
-          "enabled": true,
+          "enabled": false,
           "gl": "co",
           "hl": "es"
         },
@@ -85,20 +94,11 @@
           "enabled": false
         }
       },
-      "[development]": {
-        "providers": {
-          "mock-jobs": {
-            "enabled": true,
-            "newEveryMinutes": 15
-          },
-          "mock-shop": {
-            "enabled": true,
-            "repriceMinutes": 30
-          }
-        }
-      },
       "[test]": {
         "checkOnCreate": false,
+        "linkVerification": {
+          "enabled": false
+        },
         "scheduler": {
           "enabled": false
         },
@@ -107,6 +107,12 @@
             "enabled": false
           },
           "arbeitnow": {
+            "enabled": false
+          },
+          "jobicy": {
+            "enabled": false
+          },
+          "themuse": {
             "enabled": false
           },
           "serpapi-google-jobs": {

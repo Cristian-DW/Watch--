@@ -10,6 +10,14 @@ const cds = require('@sap/cds');
 const DEFAULTS = {
   currency: 'COP',
   checkOnCreate: true,
+  legacyProducts: { enabled: false },
+  linkVerification: {
+    enabled: true,
+    timeoutMs: 3500,
+    cacheTtlMinutes: 180,
+    maxAgeDays: 60,
+    concurrency: 5
+  },
   scheduler: { enabled: true, tickSeconds: 60, maxWatchesPerTick: 10 },
   engine: { providerTimeoutMs: 15000, maxRunsKept: 20, maxPerNotificationBatch: 5 },
   matching: { minScore: 0.75, outlierRatio: 0.35 },

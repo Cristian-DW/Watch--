@@ -66,8 +66,14 @@ entity JobPostings : cuid {
   location    : String(255);
   remote      : Boolean default false;
   salary      : String(255);
+  description : LargeString;
   url         : String(2048);
+  isSimulated : Boolean default false;
+  /** Estado de validación del enlace de la vacante (ACTIVE, EXPIRED, INVALID_LINK, UNVERIFIED, SIMULATED). */
+  linkStatus  : LinkStatus default 'UNVERIFIED';
   publishedAt : Timestamp;
+  expiresAt   : Timestamp;
+  verifiedAt  : Timestamp;
   firstSeenAt : Timestamp;
   /** Estado del candidato en su embudo de postulación (Job Application Tracker). */
   applicationStatus : ApplicationStatus default 'NEW';
@@ -76,8 +82,9 @@ entity JobPostings : cuid {
 }
 
 /**
- * Offers — Publicaciones de un producto en distintas plataformas
- * (Watch de tipo PRODUCT). Una fila por publicación, con su precio vigente.
+ * Offers — [LEGACY / FUERA DE ALCANCE] Publicaciones comerciales de productos.
+ * Conservada temporalmente por compatibilidad de esquema y pruebas de regresión;
+ * oculta en la interfaz de empleabilidad.
  */
 entity Offers : cuid {
   watch         : Association to Watches;
@@ -110,7 +117,7 @@ entity Offers : cuid {
 }
 
 /**
- * PriceSnapshots — Histórico de precios de una oferta (solo cuando cambia).
+ * PriceSnapshots — [LEGACY / FUERA DE ALCANCE] Histórico de precios de ofertas comerciales.
  */
 entity PriceSnapshots : cuid {
   offer      : Association to Offers;
@@ -198,17 +205,26 @@ type RunStatus : String enum {
 }
 
 /**
- * Categorías de empleabilidad (JOB) y tipos de producto (PRODUCT / URL).
+ * Categorías de empleabilidad multisectorial (JOB) y tipos legacy de producto (ocultos en UI).
  */
 type WatchCategory : String enum {
-  // Áreas de empleabilidad (JOB)
+  // Áreas de empleabilidad — Sector Piloto 1: Software / TI
   JOB_SAP_ERP;
   JOB_SOFTWARE_DEV;
   JOB_CLOUD_DEVOPS;
   JOB_DATA_AI;
   JOB_CYBERSECURITY;
   JOB_PRODUCT_AGILE;
-  // Tipos de producto (PRODUCT / PRICE / STOCK)
+  // Áreas de empleabilidad — Sectores Piloto 2 a 5 y extensibilidad multisectorial
+  JOB_BUSINESS_FINANCE;
+  JOB_ADMIN_HR;
+  JOB_MARKETING_SALES;
+  JOB_OPERATIONS_LOGISTICS;
+  JOB_ENGINEERING_INDUSTRIAL;
+  JOB_EDUCATION_LEGAL;
+  JOB_HEALTH_SCIENCE;
+  JOB_DESIGN_CREATIVE;
+  // Legacy: tipos de producto (fuera de alcance del trabajo de grado; ocultos en UI)
   PROD_FOOTWEAR;
   PROD_TECH;
   PROD_GAMING;
@@ -239,6 +255,17 @@ type ApplicationStatus : String enum {
   INTERVIEWING;
   OFFER;
   DISCARDED;
+}
+
+/**
+ * Estado de validez y vigencia del enlace externo de una vacante.
+ */
+type LinkStatus : String enum {
+  ACTIVE;
+  EXPIRED;
+  INVALID_LINK;
+  UNVERIFIED;
+  SIMULATED;
 }
 
 

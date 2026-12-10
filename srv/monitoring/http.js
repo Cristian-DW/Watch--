@@ -21,6 +21,12 @@ async function getJson(url, { headers = {}, timeoutMs = DEFAULT_TIMEOUT } = {}) 
     });
     if (!res.ok) {
       const body = await res.text().catch(() => '');
+      const isHtmlOrAntiBot = res.status === 403
+        || res.status === 429
+        || /<!doctype|<html|just a moment/i.test(body);
+      if (isHtmlOrAntiBot) {
+        throw new ProviderError(`HTTP ${res.status} (bloqueo anti-bot o límite de tasa en el proveedor)`, res.status);
+      }
       throw new ProviderError(`HTTP ${res.status} ${res.statusText} ${body.slice(0, 160)}`.trim(), res.status);
     }
     return await res.json();

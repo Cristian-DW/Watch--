@@ -19,7 +19,7 @@ let ticking = false;
 async function dueWatches(now = Date.now()) {
   const { Watches } = cds.entities('watch');
   const rows = await SELECT.from(Watches)
-    .columns('ID', 'frequency', 'lastCheckedAt')
+    .columns('ID', 'frequency', 'lastCheckedAt', 'createdBy')
     .where({ status: { in: ['ACTIVE', 'TRIGGERED'] }, type: { in: engine.SEARCH_TYPES } });
 
   return rows

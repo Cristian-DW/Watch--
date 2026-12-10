@@ -14,6 +14,8 @@
 const cds = require('@sap/cds');
 const { getConfig } = require('./config');
 const { parseQuery, matchText, matchLocation, normalize } = require('./matching');
+const { hasMinimumJobInfo } = require('./url-validator');
+const { verifyJobPosting, mapWithConcurrency } = require('./link-verifier');
 const providers = require('./providers');
 const notifier = require('./notifier');
 
@@ -140,9 +142,37 @@ async function collect(watch, cfg) {
   const minScore = cfg.matching.minScore;
 
   if (watch.type === 'JOB') {
-    items = items.filter((j) => j.title && j.url
-      && matchText(spec, `${j.title} ${(j.tags || []).join(' ')}`, minScore).matched
-      && matchLocation(watch.location, j.location, j.remote));
+    const candidates = [];
+    for (const j of items) {
+      if (j.isSimulated || !hasMinimumJobInfo(j)) continue;
+      if (!matchText(spec, `${j.title} ${(j.tags || []).join(' ')}`, minScore).matched) continue;
+      if (!matchLocation(watch.location, j.location, j.remote)) continue;
+      candidates.push(j);
+    }
+
+    const verifCfg = cfg.linkVerification || {};
+    const verified = await mapWithConcurrency(
+      candidates,
+      verifCfg.concurrency || 5,
+      async (j) => ({ job: j, verification: await verifyJobPosting(j, verifCfg) })
+    );
+
+    const normalizedJobs = [];
+    for (const { job: j, verification } of verified) {
+      if (!verification.keep || !verification.url) {
+        LOG.debug(`Vacante descartada (${j.provider} · ${verification.linkStatus}): ${j.url} — ${verification.reason}`);
+        continue;
+      }
+      normalizedJobs.push({
+        ...j,
+        url: verification.url,
+        isSimulated: false,
+        linkStatus: verification.linkStatus,
+        verifiedAt: verification.verifiedAt || null,
+        expiresAt: j.expiresAt || null
+      });
+    }
+    items = normalizedJobs;
   } else {
     items = items.filter((o) => o.title && Number(o.price) > 0
       && matchText(spec, o.title, minScore).matched);
@@ -155,6 +185,7 @@ async function collect(watch, cfg) {
 
 async function persistJobs(watch, items, now, cfg) {
   const { JobPostings } = cds.entities('watch');
+  // Deduplicación estrictamente acotada al Watch (y por ende al mismo propietario watch.createdBy)
   const existing = await SELECT.from(JobPostings)
     .columns('externalId', 'title', 'company')
     .where({ watch_ID: watch.ID });
@@ -181,8 +212,13 @@ async function persistJobs(watch, items, now, cfg) {
       location: truncate(j.location, 255),
       remote: Boolean(j.remote),
       salary: j.salary ? truncate(j.salary, 255) : null,
+      description: j.description ? truncate(j.description, 8000) : null,
       url: truncate(j.url, 2048),
+      isSimulated: false,
+      linkStatus: j.linkStatus || 'UNVERIFIED',
       publishedAt: j.publishedAt || null,
+      expiresAt: j.expiresAt || null,
+      verifiedAt: j.verifiedAt || null,
       firstSeenAt: now
     });
   }
@@ -402,6 +438,7 @@ async function runWatch(watchId, { trigger = 'MANUAL', useCurrentTx = false } = 
           : await persistOffers(watch, items, okProviders, now, cfg);
       }
 
+      const ownerId = watch.createdBy || 'system';
       const created = res.notifications.map((n) => ({
         ID: cds.utils.uuid(),
         watch_ID: watch.ID,
@@ -410,7 +447,9 @@ async function runWatch(watchId, { trigger = 'MANUAL', useCurrentTx = false } = 
         message: truncate(n.message, 2048),
         url: n.url ? truncate(n.url, 2048) : null,
         isRead: false,
-        emailStatus: 'SKIPPED'
+        emailStatus: 'SKIPPED',
+        createdBy: ownerId,
+        modifiedBy: ownerId
       }));
       if (created.length) await INSERT.into(Notifications).entries(created);
 
