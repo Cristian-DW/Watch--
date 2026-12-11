@@ -1,6 +1,12 @@
 namespace watch;
 
 using {cuid,managed} from '@sap/cds/common';
+using {
+  watch.CandidateProfiles,
+  watch.WorkMode,
+  watch.SeniorityLevel,
+  watch.RankingMode
+} from './employability';
 
 /**
  * Watches — Entidades que el usuario desea monitorear.
@@ -32,6 +38,10 @@ entity Watches : cuid, managed {
   query           : String(255);
   /** Ubicación deseada para empleos (vacío = global). Ej: Colombia, Remote */
   location        : String(255);
+  workMode        : WorkMode;
+  seniority       : SeniorityLevel;
+  rankingMode     : RankingMode default 'HYBRID';
+  profile         : Association to CandidateProfiles;
   /** Precio objetivo: se notifica cuando una oferta lo iguala o lo mejora. */
   targetPrice     : Decimal(15, 2);
   currency        : String(3)     default 'COP';
@@ -65,12 +75,23 @@ entity JobPostings : cuid {
   company     : String(255);
   location    : String(255);
   remote      : Boolean default false;
+  workMode    : WorkMode;
+  seniority   : SeniorityLevel;
   salary      : String(255);
   description : LargeString;
   url         : String(2048);
   isSimulated : Boolean default false;
   /** Estado de validación del enlace de la vacante (ACTIVE, EXPIRED, INVALID_LINK, UNVERIFIED, SIMULATED). */
   linkStatus  : LinkStatus default 'UNVERIFIED';
+  canonicalHash        : String(64);
+  isDuplicateOf        : Association to JobPostings;
+  extractedSkillsJson  : LargeString;
+  baselineScore        : Decimal(5, 4);
+  semanticScore        : Decimal(5, 4);
+  profileFitScore      : Decimal(5, 4);
+  hybridScore          : Decimal(5, 4);
+  scoreExplanationJson : LargeString;
+  postedAt    : Timestamp;
   publishedAt : Timestamp;
   expiresAt   : Timestamp;
   verifiedAt  : Timestamp;
@@ -79,6 +100,8 @@ entity JobPostings : cuid {
   applicationStatus : ApplicationStatus default 'NEW';
   /** Favorito / guardado para revisar después. */
   isSaved           : Boolean default false;
+  appliedAt         : Timestamp;
+  userNotes         : String(1000);
 }
 
 /**
