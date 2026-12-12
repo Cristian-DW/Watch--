@@ -1,0 +1,325 @@
+<mvc:View
+  controllerName="watch.watches.controller.ProfileResume"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form"
+  xmlns="sap.m"
+  core:require="{ formatter: 'watch/watches/model/formatter' }">
+
+  <Page
+    id="profileResumePage"
+    class="watchPage"
+    showHeader="false"
+    enableScrolling="true">
+
+    <content>
+
+      <!-- ── Hero ─────────────────────────────────── -->
+      <FlexBox
+        class="watchHero"
+        justifyContent="SpaceBetween"
+        alignItems="Center"
+        wrap="Wrap">
+        <HBox class="watchHeroBrand" alignItems="Center">
+          <core:Icon src="sap-icon://person-placeholder" class="watchHeroLogo" />
+          <VBox>
+            <Title text="{i18n>profileTitle}" level="H1" titleStyle="H1" class="watchHeroTitle" />
+            <Text text="{i18n>profileSubtitle}" class="watchHeroSubtitle" />
+          </VBox>
+        </HBox>
+        <HBox alignItems="Center" wrap="Wrap">
+          <Button
+            id="btnNavJobs"
+            icon="sap-icon://employee-lookup"
+            text="{i18n>navJobs}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToJobs" />
+          <Button
+            id="btnSaveProfileTop"
+            icon="sap-icon://save"
+            text="{i18n>btnSaveProfile}"
+            type="Emphasized"
+            press="onSaveProfilePress" />
+        </HBox>
+      </FlexBox>
+
+      <VBox class="watchBody">
+
+        <!-- ── Completitud y Estado de Ranking ────── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <VBox class="sapUiSmallMargin">
+            <FlexBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+              <Title text="{i18n>profileCompletenessTitle}" level="H4" />
+              <ObjectStatus
+                text="{path: 'profileUi>/completeness/coldStartMode', formatter: 'formatter.coldStartText'}"
+                state="{path: 'profileUi>/completeness/coldStartMode', formatter: 'formatter.coldStartState'}" />
+            </FlexBox>
+            <ProgressIndicator
+              percentValue="{profileUi>/completeness/completenessPct}"
+              displayValue="{profileUi>/completeness/completenessPct}%"
+              state="{= ${profileUi>/completeness/completenessPct} >= 80 ? 'Success' : (${profileUi>/completeness/completenessPct} >= 40 ? 'Warning' : 'Information') }"
+              class="sapUiTinyMarginBottom" />
+            <Text
+              visible="{= !!${profileUi>/missingSectionsText} }"
+              text="{i18n>profileMissingLabel}: {profileUi>/missingSectionsText}"
+              wrapping="true"
+              class="sapUiTinyMarginBottom" />
+            <MessageStrip
+              text="{profileUi>/disclaimer}"
+              type="Information"
+              showIcon="true" />
+          </VBox>
+        </VBox>
+
+        <!-- ── Perfil General y Preferencias ──────── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <form:SimpleForm
+            id="profileGeneralForm"
+            editable="true"
+            layout="ResponsiveGridLayout"
+            title="{i18n>profileSectionGeneral}"
+            labelSpanXL="3" labelSpanL="3" labelSpanM="4" labelSpanS="12"
+            columnsXL="1" columnsL="1" columnsM="1">
+            <form:content>
+              <Label text="{i18n>labelHeadline}" />
+              <Input id="inputProfileHeadline" value="{profileUi>/form/headline}" placeholder="{i18n>placeholderHeadline}" />
+
+              <Label text="{i18n>labelSummary}" />
+              <TextArea id="inputProfileSummary" value="{profileUi>/form/summary}" rows="3" placeholder="{i18n>placeholderSummary}" growing="true" />
+
+              <Label text="{i18n>labelTargetRoles}" />
+              <Input id="inputProfileTargetRoles" value="{profileUi>/form/targetRoles}" placeholder="{i18n>placeholderTargetRoles}" />
+
+              <Label text="{i18n>labelTargetSector}" />
+              <Select id="selectProfileSector" selectedKey="{profileUi>/form/targetSector}">
+                <core:Item key=""                          text="{i18n>selectOptional}" />
+                <core:Item key="JOB_SOFTWARE_DEV"          text="{i18n>category.JOB_SOFTWARE_DEV}" />
+                <core:Item key="JOB_SAP_ERP"               text="{i18n>category.JOB_SAP_ERP}" />
+                <core:Item key="JOB_CLOUD_DEVOPS"          text="{i18n>category.JOB_CLOUD_DEVOPS}" />
+                <core:Item key="JOB_DATA_AI"               text="{i18n>category.JOB_DATA_AI}" />
+                <core:Item key="JOB_CYBERSECURITY"         text="{i18n>category.JOB_CYBERSECURITY}" />
+                <core:Item key="JOB_PRODUCT_AGILE"         text="{i18n>category.JOB_PRODUCT_AGILE}" />
+                <core:Item key="JOB_BUSINESS_FINANCE"      text="{i18n>category.JOB_BUSINESS_FINANCE}" />
+                <core:Item key="JOB_ADMIN_HR"              text="{i18n>category.JOB_ADMIN_HR}" />
+                <core:Item key="JOB_MARKETING_SALES"       text="{i18n>category.JOB_MARKETING_SALES}" />
+                <core:Item key="JOB_OPERATIONS_LOGISTICS"  text="{i18n>category.JOB_OPERATIONS_LOGISTICS}" />
+                <core:Item key="JOB_ENGINEERING_INDUSTRIAL" text="{i18n>category.JOB_ENGINEERING_INDUSTRIAL}" />
+                <core:Item key="JOB_EDUCATION_LEGAL"       text="{i18n>category.JOB_EDUCATION_LEGAL}" />
+                <core:Item key="JOB_HEALTH_SCIENCE"        text="{i18n>category.JOB_HEALTH_SCIENCE}" />
+                <core:Item key="JOB_DESIGN_CREATIVE"       text="{i18n>category.JOB_DESIGN_CREATIVE}" />
+                <core:Item key="OTHER"                     text="{i18n>category.OTHER}" />
+              </Select>
+
+              <Label text="{i18n>labelSeniority}" />
+              <Select id="selectProfileSeniority" selectedKey="{profileUi>/form/seniority}">
+                <core:Item key=""          text="{i18n>selectOptional}" />
+                <core:Item key="INTERN"    text="{i18n>seniority.INTERN}" />
+                <core:Item key="JUNIOR"    text="{i18n>seniority.JUNIOR}" />
+                <core:Item key="MID"       text="{i18n>seniority.MID}" />
+                <core:Item key="SENIOR"    text="{i18n>seniority.SENIOR}" />
+                <core:Item key="LEAD"      text="{i18n>seniority.LEAD}" />
+                <core:Item key="EXECUTIVE" text="{i18n>seniority.EXECUTIVE}" />
+              </Select>
+
+              <Label text="{i18n>labelWorkMode}" />
+              <Select id="selectProfileWorkMode" selectedKey="{profileUi>/form/preferredWorkMode}">
+                <core:Item key="ANY"    text="{i18n>workMode.ANY}" />
+                <core:Item key="REMOTE" text="{i18n>workMode.REMOTE}" />
+                <core:Item key="HYBRID" text="{i18n>workMode.HYBRID}" />
+                <core:Item key="ONSITE" text="{i18n>workMode.ONSITE}" />
+              </Select>
+
+              <Label text="{i18n>labelPreferredLocations}" />
+              <Input id="inputProfileLocations" value="{profileUi>/form/preferredLocations}" placeholder="{i18n>placeholderLocations}" />
+
+              <Label text="{i18n>labelLanguages}" />
+              <Input id="inputProfileLanguages" value="{profileUi>/form/languagesText}" placeholder="{i18n>placeholderLanguages}" />
+
+              <Label text="{i18n>labelCertifications}" />
+              <Input id="inputProfileCertifications" value="{profileUi>/form/certificationsText}" placeholder="{i18n>placeholderCertifications}" />
+            </form:content>
+          </form:SimpleForm>
+          <HBox justifyContent="End" class="sapUiSmallMarginBeginEnd sapUiSmallMarginBottom">
+            <Button
+              id="btnSaveProfile"
+              icon="sap-icon://save"
+              text="{i18n>btnSaveProfile}"
+              type="Emphasized"
+              press="onSaveProfilePress" />
+          </HBox>
+        </VBox>
+
+        <!-- ── Habilidades (ProfileSkills) ────────── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <Table
+            id="skillsTable"
+            noDataText="{i18n>emptySkills}"
+            items="{profileUi>/skills}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>profileSectionSkills}" />
+                <ToolbarSpacer />
+                <Button
+                  id="btnAddSkill"
+                  icon="sap-icon://add"
+                  text="{i18n>btnAddSkill}"
+                  type="Transparent"
+                  press="onOpenAddSkill" />
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colSkillName}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colSkillCategory}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colSkillLevel}" /></Column>
+              <Column hAlign="End"><Text text="{i18n>colSkillYears}" /></Column>
+              <Column hAlign="End"><Text text="{i18n>colActions}" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem vAlign="Middle">
+                <cells>
+                  <ObjectIdentifier title="{profileUi>name}" text="{profileUi>normalizedName}" />
+                  <Text text="{path: 'profileUi>category', formatter: 'formatter.skillCategoryText'}" />
+                  <ObjectStatus text="{path: 'profileUi>level', formatter: 'formatter.skillLevelText'}" state="Information" />
+                  <Text text="{= ${profileUi>years} !== null &amp;&amp; ${profileUi>years} !== undefined ? ${profileUi>years} + ' ' + ${i18n>yearsShort} : '—' }" />
+                  <HBox justifyContent="End">
+                    <Button icon="sap-icon://edit" tooltip="{i18n>tooltipEdit}" type="Transparent" press="onOpenEditSkill" />
+                    <Button icon="sap-icon://delete" tooltip="{i18n>tooltipDelete}" type="Transparent" press="onDeleteSkill" />
+                  </HBox>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+
+        <!-- ── Experiencia Laboral ────────────────── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <Table
+            id="experiencesTable"
+            noDataText="{i18n>emptyExperiences}"
+            items="{profileUi>/experiences}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>profileSectionExperiences}" />
+                <ToolbarSpacer />
+                <Button
+                  id="btnAddExperience"
+                  icon="sap-icon://add"
+                  text="{i18n>btnAddExperience}"
+                  type="Transparent"
+                  press="onOpenAddExperience" />
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colExpRole}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colExpPeriod}" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colExpAchievements}" /></Column>
+              <Column hAlign="End"><Text text="{i18n>colActions}" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem vAlign="Middle">
+                <cells>
+                  <ObjectIdentifier title="{profileUi>roleTitle}" text="{= (${profileUi>organization} || '') + (${profileUi>sector} ? ' · ' + ${profileUi>sector} : '') }" />
+                  <Text text="{= (${profileUi>startDate} || '—') + ' → ' + (${profileUi>isCurrent} ? ${i18n>expCurrent} : (${profileUi>endDate} || '—')) }" />
+                  <Text text="{= ${profileUi>achievements} || ${profileUi>responsibilities} || '—' }" wrapping="true" />
+                  <HBox justifyContent="End">
+                    <Button icon="sap-icon://edit" tooltip="{i18n>tooltipEdit}" type="Transparent" press="onOpenEditExperience" />
+                    <Button icon="sap-icon://delete" tooltip="{i18n>tooltipDelete}" type="Transparent" press="onDeleteExperience" />
+                  </HBox>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+
+        <!-- ── Educación ──────────────────────────── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <Table
+            id="educationsTable"
+            noDataText="{i18n>emptyEducations}"
+            items="{profileUi>/educations}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>profileSectionEducations}" />
+                <ToolbarSpacer />
+                <Button
+                  id="btnAddEducation"
+                  icon="sap-icon://add"
+                  text="{i18n>btnAddEducation}"
+                  type="Transparent"
+                  press="onOpenAddEducation" />
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colEduInstitution}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colEduField}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" hAlign="End"><Text text="{i18n>colEduYears}" /></Column>
+              <Column hAlign="End"><Text text="{i18n>colActions}" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem vAlign="Middle">
+                <cells>
+                  <ObjectIdentifier title="{profileUi>degree}" text="{profileUi>institution}" />
+                  <Text text="{= ${profileUi>fieldOfStudy} || '—' }" />
+                  <Text text="{= (${profileUi>startYear} || '—') + ' - ' + (${profileUi>endYear} || '—') }" />
+                  <HBox justifyContent="End">
+                    <Button icon="sap-icon://edit" tooltip="{i18n>tooltipEdit}" type="Transparent" press="onOpenEditEducation" />
+                    <Button icon="sap-icon://delete" tooltip="{i18n>tooltipDelete}" type="Transparent" press="onDeleteEducation" />
+                  </HBox>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+
+        <!-- ── Privacidad y Control de Datos (Ley 1581) ── -->
+        <VBox class="watchCard">
+          <VBox class="sapUiSmallMargin">
+            <Title text="{i18n>privacySectionTitle}" level="H4" class="sapUiTinyMarginBottom" />
+            <MessageStrip
+              text="{i18n>privacySensitiveNotice}"
+              type="Success"
+              showIcon="true"
+              class="sapUiSmallMarginBottom" />
+            <CheckBox
+              id="chkPrivacyConsent"
+              text="{i18n>privacyConsentCheckbox}"
+              selected="{profileUi>/privacy/accepted}"
+              class="sapUiTinyMarginBottom" />
+            <Text
+              visible="{= !!${profileUi>/privacy/privacyConsentAt} }"
+              text="{i18n>privacyConsentRecorded}: {path: 'profileUi>/privacy/privacyConsentAt', type: 'sap.ui.model.type.DateTime', formatOptions: { style: 'medium' }}"
+              class="sapUiSmallMarginBottom" />
+            <HBox alignItems="Center" wrap="Wrap" class="sapUiSmallMarginBottom">
+              <Label text="{i18n>privacyRetentionLabel}" labelFor="inputRetentionDays" class="sapUiSmallMarginEnd" />
+              <Input
+                id="inputRetentionDays"
+                type="Number"
+                width="8rem"
+                value="{profileUi>/privacy/retentionDays}"
+                class="sapUiSmallMarginEnd" />
+              <Button
+                id="btnSavePrivacy"
+                text="{i18n>btnSavePrivacy}"
+                icon="sap-icon://shield"
+                type="Emphasized"
+                press="onSavePrivacyPress" />
+            </HBox>
+            <Toolbar>
+              <ToolbarSpacer />
+              <Button
+                id="btnDeleteAllProfile"
+                text="{i18n>btnDeleteAllProfile}"
+                icon="sap-icon://delete"
+                type="Reject"
+                enabled="{profileUi>/exists}"
+                press="onDeleteAllProfilePress" />
+            </Toolbar>
+          </VBox>
+        </VBox>
+
+      </VBox>
+    </content>
+
+  </Page>
+
+</mvc:View>

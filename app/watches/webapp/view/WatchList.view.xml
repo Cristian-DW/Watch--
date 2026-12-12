@@ -28,6 +28,13 @@
         </HBox>
         <HBox alignItems="Center" wrap="Wrap">
           <Button
+            id="btnNavProfile"
+            icon="sap-icon://person-placeholder"
+            text="{i18n>navProfile}"
+            tooltip="{i18n>tooltipNavProfile}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToProfile" />
+          <Button
             id="btnStarterPacks"
             icon="sap-icon://collections-insight"
             text="{i18n>btnStarterPacks}"

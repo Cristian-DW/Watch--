@@ -1,0 +1,39 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form">
+
+  <Dialog
+    id="educationDialog"
+    title="{= ${profileUi>/eduDialog/isEdit} ? ${i18n>dialogEditEduTitle} : ${i18n>dialogAddEduTitle} }"
+    contentWidth="480px"
+    type="Message">
+    <content>
+      <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4">
+        <form:content>
+          <Label text="{i18n>colEduInstitution}" required="true" />
+          <Input value="{profileUi>/eduDialog/institution}" placeholder="{i18n>placeholderEduInstitution}" />
+
+          <Label text="{i18n>labelEduDegree}" />
+          <Input value="{profileUi>/eduDialog/degree}" placeholder="{i18n>placeholderEduDegree}" />
+
+          <Label text="{i18n>colEduField}" />
+          <Input value="{profileUi>/eduDialog/fieldOfStudy}" />
+
+          <Label text="{i18n>labelStartYear}" />
+          <Input type="Number" value="{profileUi>/eduDialog/startYear}" placeholder="2018" />
+
+          <Label text="{i18n>labelEndYear}" />
+          <Input type="Number" value="{profileUi>/eduDialog/endYear}" placeholder="2023" />
+        </form:content>
+      </form:SimpleForm>
+    </content>
+    <beginButton>
+      <Button text="{i18n>btnSave}" type="Emphasized" press=".onSaveEducationDialog" />
+    </beginButton>
+    <endButton>
+      <Button text="{i18n>btnCancel}" press=".onCloseEducationDialog" />
+    </endButton>
+  </Dialog>
+
+</core:FragmentDefinition>

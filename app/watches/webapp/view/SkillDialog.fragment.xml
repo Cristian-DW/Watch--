@@ -1,0 +1,47 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form">
+
+  <Dialog
+    id="skillDialog"
+    title="{= ${profileUi>/skillDialog/isEdit} ? ${i18n>dialogEditSkillTitle} : ${i18n>dialogAddSkillTitle} }"
+    contentWidth="440px"
+    type="Message">
+    <content>
+      <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4">
+        <form:content>
+          <Label text="{i18n>colSkillName}" required="true" />
+          <Input id="inputSkillName" value="{profileUi>/skillDialog/name}" placeholder="{i18n>placeholderSkillName}" />
+
+          <Label text="{i18n>colSkillCategory}" />
+          <Select id="selectSkillCategory" selectedKey="{profileUi>/skillDialog/category}">
+            <core:Item key="TECHNICAL" text="{i18n>skillCategory.TECHNICAL}" />
+            <core:Item key="DOMAIN"    text="{i18n>skillCategory.DOMAIN}" />
+            <core:Item key="TOOL"      text="{i18n>skillCategory.TOOL}" />
+            <core:Item key="SOFT"      text="{i18n>skillCategory.SOFT}" />
+            <core:Item key="LANGUAGE"  text="{i18n>skillCategory.LANGUAGE}" />
+          </Select>
+
+          <Label text="{i18n>colSkillLevel}" />
+          <Select id="selectSkillLevel" selectedKey="{profileUi>/skillDialog/level}">
+            <core:Item key="BASIC"        text="{i18n>skillLevel.BASIC}" />
+            <core:Item key="INTERMEDIATE" text="{i18n>skillLevel.INTERMEDIATE}" />
+            <core:Item key="ADVANCED"     text="{i18n>skillLevel.ADVANCED}" />
+            <core:Item key="EXPERT"       text="{i18n>skillLevel.EXPERT}" />
+          </Select>
+
+          <Label text="{i18n>colSkillYears}" />
+          <Input id="inputSkillYears" type="Number" value="{profileUi>/skillDialog/years}" placeholder="3" />
+        </form:content>
+      </form:SimpleForm>
+    </content>
+    <beginButton>
+      <Button text="{i18n>btnSave}" type="Emphasized" press=".onSaveSkillDialog" />
+    </beginButton>
+    <endButton>
+      <Button text="{i18n>btnCancel}" press=".onCloseSkillDialog" />
+    </endButton>
+  </Dialog>
+
+</core:FragmentDefinition>
