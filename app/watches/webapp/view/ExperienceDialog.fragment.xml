@@ -1,0 +1,48 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form">
+
+  <Dialog
+    id="experienceDialog"
+    title="{= ${profileUi>/expDialog/isEdit} ? ${i18n>dialogEditExpTitle} : ${i18n>dialogAddExpTitle} }"
+    contentWidth="520px"
+    type="Message">
+    <content>
+      <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="4">
+        <form:content>
+          <Label text="{i18n>colExpRole}" required="true" />
+          <Input value="{profileUi>/expDialog/roleTitle}" placeholder="{i18n>placeholderExpRole}" />
+
+          <Label text="{i18n>labelExpOrganization}" />
+          <Input value="{profileUi>/expDialog/organization}" />
+
+          <Label text="{i18n>labelExpSector}" />
+          <Input value="{profileUi>/expDialog/sector}" />
+
+          <Label text="{i18n>labelStartDate}" />
+          <Input value="{profileUi>/expDialog/startDate}" placeholder="2023-01-15" />
+
+          <Label text="{i18n>expCurrent}" />
+          <CheckBox selected="{profileUi>/expDialog/isCurrent}" />
+
+          <Label text="{i18n>labelEndDate}" visible="{= !${profileUi>/expDialog/isCurrent} }" />
+          <Input value="{profileUi>/expDialog/endDate}" placeholder="2025-11-30" visible="{= !${profileUi>/expDialog/isCurrent} }" />
+
+          <Label text="{i18n>labelExpResponsibilities}" />
+          <TextArea value="{profileUi>/expDialog/responsibilities}" rows="2" growing="true" />
+
+          <Label text="{i18n>colExpAchievements}" />
+          <TextArea value="{profileUi>/expDialog/achievements}" rows="2" growing="true" placeholder="{i18n>placeholderExpAchievements}" />
+        </form:content>
+      </form:SimpleForm>
+    </content>
+    <beginButton>
+      <Button text="{i18n>btnSave}" type="Emphasized" press=".onSaveExperienceDialog" />
+    </beginButton>
+    <endButton>
+      <Button text="{i18n>btnCancel}" press=".onCloseExperienceDialog" />
+    </endButton>
+  </Dialog>
+
+</core:FragmentDefinition>

@@ -233,6 +233,10 @@ sap.ui.define([
 
     // ── Navegación ────────────────────────────────────
 
+    onNavToProfile: function () {
+      this.getOwnerComponent().getRouter().navTo("ProfileResume");
+    },
+
     onWatchPress: function (oEvent) {
       var oContext = oEvent.getSource().getBindingContext();
       this.getOwnerComponent().getRouter().navTo("WatchDetail", {

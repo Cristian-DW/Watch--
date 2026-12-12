@@ -102,6 +102,11 @@
           "name": "WatchDetail",
           "pattern": "watch/{id}",
           "target": "WatchDetail"
+        },
+        {
+          "name": "ProfileResume",
+          "pattern": "profile",
+          "target": "ProfileResume"
         }
       ],
       "targets": {
@@ -112,6 +117,10 @@
         "WatchDetail": {
           "viewName": "WatchDetail",
           "viewLevel": 2
+        },
+        "ProfileResume": {
+          "viewName": "ProfileResume",
+          "viewLevel": 1
         }
       }
     },

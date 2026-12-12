@@ -107,6 +107,12 @@ sap.ui.define([], function () {
     SIMULATED: "sap-icon://lab"
   };
 
+  var COLD_START_STATES = {
+    QUERY_ONLY: "Warning",
+    PARTIAL_PROFILE: "Information",
+    FULL_PROFILE: "Success"
+  };
+
   return {
     setBundle: function (oResourceBundle) {
       oBundle = oResourceBundle;
@@ -139,6 +145,12 @@ sap.ui.define([], function () {
     linkStatusText: function (s) { return s ? text("linkStatus." + s) : text("linkStatus.UNVERIFIED"); },
     linkStatusState: function (s) { return LINK_STATUS_STATES[s] || "Information"; },
     linkStatusIcon: function (s) { return LINK_STATUS_ICONS[s] || "sap-icon://hint"; },
+    coldStartText: function (s) { return s ? text("coldStart." + s) : text("coldStart.QUERY_ONLY"); },
+    coldStartState: function (s) { return COLD_START_STATES[s] || "Warning"; },
+    skillCategoryText: function (s) { return s ? text("skillCategory." + s) : ""; },
+    skillLevelText: function (s) { return s ? text("skillLevel." + s) : ""; },
+    seniorityText: function (s) { return s ? text("seniority." + s) : ""; },
+    workModeText: function (s) { return s ? text("workMode." + s) : ""; },
 
     isSearchType: function (s) {
       return s === "JOB" || s === "PRODUCT";
