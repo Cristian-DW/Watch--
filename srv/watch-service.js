@@ -4,6 +4,7 @@ const providers = require('./monitoring/providers');
 const catalog = require('./monitoring/catalog');
 const { normalize } = require('./monitoring/matching');
 const { getConfig } = require('./monitoring/config');
+const { registerProfileHandlers } = require('./profile/profile-service');
 
 const LOG = cds.log('watch-service');
 
@@ -21,12 +22,29 @@ module.exports = function WatchService() {
   const CURRENCY_REGEX = /^[A-Z]{3}$/;
 
   // Entidades de persistencia (las escrituras técnicas no pasan por las restricciones del servicio)
-  const { Watches, Notifications, Offers, JobPostings } = cds.entities('watch');
+  const { Watches, Notifications, Offers, JobPostings, CandidateProfiles } = cds.entities('watch');
 
   // ── Helpers ────────────────────────────────────────────
 
   function ownerOf(req) {
     return (req && req.user && req.user.id) || 'anonymous';
+  }
+
+  async function resolveWatchProfileId(req, explicitProfileId, ownerId) {
+    if (explicitProfileId) {
+      const owned = await SELECT.one.from(CandidateProfiles)
+        .columns('ID')
+        .where({ ID: explicitProfileId, ownerId });
+      if (!owned) {
+        req.error(403, 'El perfil profesional indicado no pertenece al usuario autenticado.', 'profile_ID');
+        return null;
+      }
+      return owned.ID;
+    }
+    const existing = await SELECT.one.from(CandidateProfiles)
+      .columns('ID')
+      .where({ ownerId });
+    return existing ? existing.ID : null;
   }
 
   async function ownedWatchIds(ownerId) {
@@ -119,7 +137,7 @@ module.exports = function WatchService() {
 
   // ── Before CREATE ──────────────────────────────────────
 
-  this.before('CREATE', 'Watches', (req) => {
+  this.before('CREATE', 'Watches', async (req) => {
     const { name, type, frequency, status } = req.data;
 
     const nameErr = validateName(name);
@@ -141,6 +159,10 @@ module.exports = function WatchService() {
       if (!req.data.category) {
         req.data.category = catalog.inferCategory(req.data);
       }
+    }
+    if (!req.errors) {
+      const resolvedProfileId = await resolveWatchProfileId(req, req.data.profile_ID, ownerOf(req));
+      if (resolvedProfileId) req.data.profile_ID = resolvedProfileId;
     }
   });
 
@@ -177,9 +199,17 @@ module.exports = function WatchService() {
     normalizeStrings(req.data);
     if (req.errors) return;
 
-    const current = await SELECT.one.from(Watches).where({ ID: req.data.ID, createdBy: ownerOf(req) });
+    const ownerId = ownerOf(req);
+    const current = await SELECT.one.from(Watches).where({ ID: req.data.ID, createdBy: ownerId });
     if (!current) return; // CAP responde 404 por @restrict o inexistencia
     validateByType(req, { ...current, ...req.data });
+
+    if ('profile_ID' in req.data && req.data.profile_ID !== null) {
+      await resolveWatchProfileId(req, req.data.profile_ID, ownerId);
+    } else if (!current.profile_ID && !('profile_ID' in req.data)) {
+      const autoId = await resolveWatchProfileId(req, null, ownerId);
+      if (autoId) req.data.profile_ID = autoId;
+    }
 
     // Guardar qué cambió para el after-handler
     req._watchChanges = {
@@ -232,6 +262,7 @@ module.exports = function WatchService() {
     if (!src) return req.reject(404, 'Watch no encontrado.');
 
     const copyId = cds.utils.uuid();
+    const profileId = src.profile_ID || await resolveWatchProfileId(req, null, ownerId);
     await INSERT.into(Watches).entries({
       ID: copyId,
       name: `${src.name} (copia)`.slice(0, 255),
@@ -241,6 +272,10 @@ module.exports = function WatchService() {
       subcategory: src.subcategory || null,
       query: src.query || null,
       location: src.location || null,
+      workMode: src.workMode || null,
+      seniority: src.seniority || null,
+      rankingMode: src.rankingMode || 'HYBRID',
+      profile_ID: profileId,
       targetPrice: src.targetPrice ?? null,
       currency: src.currency || 'COP',
       notifyEmail: src.notifyEmail || null,
@@ -346,6 +381,8 @@ module.exports = function WatchService() {
 
   async function importBatch(rawItems, ownerId) {
     const existing = await SELECT.from(Watches).columns('name', 'type').where({ createdBy: ownerId });
+    const ownerProfile = await SELECT.one.from(CandidateProfiles).columns('ID').where({ ownerId });
+    const ownerProfileId = ownerProfile ? ownerProfile.ID : null;
     const seenKeys = new Set(existing.map((w) => `${normalize(w.name).trim()}|${w.type}`));
     let created = 0;
     let skipped = 0;
@@ -409,6 +446,7 @@ module.exports = function WatchService() {
         subcategory: item.subcategory || null,
         query: SEARCH_TYPES.includes(type) ? query : null,
         location: type === 'JOB' ? (item.location || null) : null,
+        profile_ID: ownerProfileId,
         targetPrice: (type === 'PRODUCT' || type === 'PRICE') && item.targetPrice ? Number(item.targetPrice) : null,
         currency,
         notifyEmail: item.notifyEmail || null,
@@ -512,5 +550,8 @@ module.exports = function WatchService() {
       if (!unread) await UPDATE(Watches, w.ID).set({ status: 'ACTIVE' });
     }
   }
+
+  // ── Perfil profesional, preferencias y privacidad ──────
+  registerProfileHandlers(this, { ownerOf });
 
 };
