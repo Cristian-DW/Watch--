@@ -1,4 +1,5 @@
 using watch from '../db/schema';
+using from '../db/employability';
 
 /**
  * WatchService — Servicio OData v4 para gestionar Watches.
@@ -85,6 +86,54 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   /** Importa una lista de Watches validando y evitando duplicados. */
   action importWatches(items : array of WatchBackupItem) returns ImportResult;
 
+  // ── Perfil profesional, preferencias y privacidad (Iteración 3.1) ──
+
+  @(restrict: [
+    { grant: 'CREATE', to: 'WatchUser' },
+    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'ownerId = $user or createdBy = $user' }
+  ])
+  entity CandidateProfiles as projection on watch.CandidateProfiles;
+
+  @(restrict: [
+    { grant: 'CREATE', to: 'WatchUser' },
+    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'profile.ownerId = $user or profile.createdBy = $user' }
+  ])
+  entity ProfileExperiences as projection on watch.ProfileExperiences;
+
+  @(restrict: [
+    { grant: 'CREATE', to: 'WatchUser' },
+    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'profile.ownerId = $user or profile.createdBy = $user' }
+  ])
+  entity ProfileEducations as projection on watch.ProfileEducations;
+
+  @(restrict: [
+    { grant: 'CREATE', to: 'WatchUser' },
+    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'profile.ownerId = $user or profile.createdBy = $user' }
+  ])
+  entity ProfileSkills as projection on watch.ProfileSkills;
+
+  /** Devuelve el perfil profesional completo, composiciones y resumen de completitud del usuario autenticado. */
+  function myProfile() returns ProfilePayload;
+
+  /** Inicializa o recupera el perfil único del usuario autenticado con preferencias y consentimiento opcional. */
+  action initMyProfile(
+    headline             : String,
+    summary              : String,
+    targetRoles          : String,
+    targetSector         : String,
+    seniority            : String,
+    preferredWorkMode    : String,
+    preferredLocations   : String,
+    acceptPrivacyConsent : Boolean,
+    retentionDays        : Integer
+  ) returns ProfilePayload;
+
+  /** Registra o actualiza consentimiento de privacidad (Ley 1581 de 2012) y días de retención (30-365). */
+  action updatePrivacyConsent(accepted : Boolean, retentionDays : Integer) returns PrivacyConsentStatus;
+
+  /** Borrado integral bajo demanda de perfil y composiciones en cascada, desvinculando Watches del usuario. */
+  action deleteMyProfileData() returns DeleteProfileResult;
+
   type RunResult {
     status   : String;
     found    : Integer;
@@ -167,5 +216,86 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     created : Integer;
     skipped : Integer;
     errors  : array of String;
+  }
+
+  type ProfileCompleteness {
+    completenessPct : Integer;
+    coldStartMode   : String;
+    missingSections : array of String;
+    experienceCount : Integer;
+    educationCount  : Integer;
+    skillCount      : Integer;
+  }
+
+  type CandidateProfileData {
+    ID                 : UUID;
+    ownerId            : String;
+    headline           : String;
+    summary            : String;
+    targetRoles        : String;
+    targetSector       : String;
+    seniority          : String;
+    preferredWorkMode  : String;
+    preferredLocations : String;
+    languagesJson      : String;
+    certificationsJson : String;
+    privacyConsentAt   : Timestamp;
+    retentionDays      : Integer;
+    createdAt          : Timestamp;
+    modifiedAt         : Timestamp;
+  }
+
+  type ExperienceItem {
+    ID               : UUID;
+    profile_ID       : UUID;
+    roleTitle        : String;
+    organization     : String;
+    sector           : String;
+    startDate        : Date;
+    endDate          : Date;
+    isCurrent        : Boolean;
+    responsibilities : String;
+    achievements     : String;
+  }
+
+  type EducationItem {
+    ID           : UUID;
+    profile_ID   : UUID;
+    institution  : String;
+    degree       : String;
+    fieldOfStudy : String;
+    startYear    : Integer;
+    endYear      : Integer;
+  }
+
+  type SkillItem {
+    ID             : UUID;
+    profile_ID     : UUID;
+    name           : String;
+    normalizedName : String;
+    category       : String;
+    level          : String;
+    years          : Decimal(4, 1);
+  }
+
+  type ProfilePayload {
+    ![exists]    : Boolean;
+    profile      : CandidateProfileData;
+    experiences  : array of ExperienceItem;
+    educations   : array of EducationItem;
+    skills       : array of SkillItem;
+    completeness : ProfileCompleteness;
+    disclaimer   : String;
+  }
+
+  type PrivacyConsentStatus {
+    hasConsent       : Boolean;
+    privacyConsentAt : Timestamp;
+    retentionDays    : Integer;
+  }
+
+  type DeleteProfileResult {
+    deleted         : Boolean;
+    unlinkedWatches : Integer;
   }
 }
