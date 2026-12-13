@@ -10,6 +10,7 @@
  */
 const cds = require('@sap/cds');
 const catalog = require('../monitoring/catalog');
+const { normalizeSkillName } = require('../ai/skills-taxonomy');
 const {
   CAREER_SUPPORT_DISCLAIMER,
   findForbiddenSensitiveKeys,
@@ -27,18 +28,6 @@ const VALID_JOB_SECTORS = catalog.CATEGORIES
 const MIN_RETENTION_DAYS = 30;
 const MAX_RETENTION_DAYS = 365;
 const DEFAULT_RETENTION_DAYS = 180;
-
-/**
- * Normaliza el nombre de una habilidad (minúsculas, sin tildes ni espacios extra).
- */
-function normalizeSkillName(name) {
-  return String(name || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 /**
  * Calcula la completitud del perfil (0-100) y el modo de arranque en frío (ADR-004 Tabla 2).

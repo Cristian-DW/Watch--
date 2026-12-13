@@ -13,9 +13,11 @@
  */
 const cds = require('@sap/cds');
 const { getConfig } = require('./config');
-const { parseQuery, matchText, matchLocation, normalize } = require('./matching');
+const { parseQuery, matchText, matchLocation } = require('./matching');
 const { hasMinimumJobInfo } = require('./url-validator');
 const { verifyJobPosting, mapWithConcurrency } = require('./link-verifier');
+const { enrichJobPosting } = require('./job-enricher');
+const { computeCanonicalHash } = require('./deduplicator');
 const providers = require('./providers');
 const notifier = require('./notifier');
 
@@ -163,13 +165,16 @@ async function collect(watch, cfg) {
         LOG.debug(`Vacante descartada (${j.provider} · ${verification.linkStatus}): ${j.url} — ${verification.reason}`);
         continue;
       }
-      normalizedJobs.push({
+      const enriched = enrichJobPosting({
         ...j,
         url: verification.url,
-        isSimulated: false,
-        linkStatus: verification.linkStatus,
         verifiedAt: verification.verifiedAt || null,
         expiresAt: j.expiresAt || null
+      });
+      normalizedJobs.push({
+        ...enriched,
+        isSimulated: false,
+        linkStatus: verification.linkStatus
       });
     }
     items = normalizedJobs;
@@ -184,25 +189,57 @@ async function collect(watch, cfg) {
 // ── 3 + 4. Persistencia y reglas: empleos ────────────────
 
 async function persistJobs(watch, items, now, cfg) {
-  const { JobPostings } = cds.entities('watch');
-  // Deduplicación estrictamente acotada al Watch (y por ende al mismo propietario watch.createdBy)
-  const existing = await SELECT.from(JobPostings)
-    .columns('externalId', 'title', 'company')
-    .where({ watch_ID: watch.ID });
+  const { JobPostings, Watches } = cds.entities('watch');
+  const ownerId = watch.createdBy || null;
 
-  const dedupeKey = (title, company) => `${normalize(title).trim()}|${normalize(company).trim()}`;
-  const seenIds = new Set(existing.map((e) => e.externalId));
-  const seenKeys = new Set(existing.map((e) => dedupeKey(e.title, e.company)));
-  const fresh = [];
+  // Ámbito estricto de deduplicación cross-fuente: solo Watches del mismo propietario
+  let scopedWatchIds = [watch.ID];
+  if (ownerId) {
+    const ownedWatches = await SELECT.from(Watches).columns('ID').where({ createdBy: ownerId });
+    if (ownedWatches.length) {
+      scopedWatchIds = ownedWatches.map((w) => w.ID);
+    }
+  }
+
+  const existingAll = await SELECT.from(JobPostings)
+    .columns('ID', 'watch_ID', 'externalId', 'canonicalHash', 'isDuplicateOf_ID', 'linkStatus', 'title', 'company', 'location', 'remote', 'workMode', 'firstSeenAt')
+    .where({ watch_ID: { in: scopedWatchIds } })
+    .orderBy('firstSeenAt asc');
+
+  const seenWatchExternalIds = new Set();
+  const canonicalByHash = new Map();
+  let existingWatchUniqueActiveCount = 0;
+
+  for (const e of existingAll) {
+    if (e.watch_ID === watch.ID) {
+      seenWatchExternalIds.add(e.externalId);
+      if (!e.isDuplicateOf_ID && e.linkStatus !== 'EXPIRED' && e.linkStatus !== 'INVALID_LINK') {
+        existingWatchUniqueActiveCount++;
+      }
+    }
+    if (!e.isDuplicateOf_ID) {
+      const hash = e.canonicalHash || computeCanonicalHash(e);
+      if (!canonicalByHash.has(hash)) {
+        canonicalByHash.set(hash, e.ID);
+      }
+    }
+  }
+
+  const toInsert = [];
+  const uniqueFresh = [];
 
   for (const j of items) {
+    const enriched = enrichJobPosting(j);
     const externalId = truncate(`${j.provider}:${j.id}`, 512);
-    const key = dedupeKey(j.title, j.company);
-    if (seenIds.has(externalId) || seenKeys.has(key)) continue;
-    seenIds.add(externalId);
-    seenKeys.add(key);
-    fresh.push({
-      ID: cds.utils.uuid(),
+    if (seenWatchExternalIds.has(externalId)) continue;
+    seenWatchExternalIds.add(externalId);
+
+    const canonicalHash = computeCanonicalHash(enriched);
+    const duplicateOfId = canonicalByHash.get(canonicalHash) || null;
+    const rowId = cds.utils.uuid();
+
+    const row = {
+      ID: rowId,
       watch_ID: watch.ID,
       externalId,
       provider: j.provider,
@@ -210,42 +247,54 @@ async function persistJobs(watch, items, now, cfg) {
       title: truncate(j.title, 512),
       company: truncate(j.company, 255),
       location: truncate(j.location, 255),
-      remote: Boolean(j.remote),
+      remote: Boolean(enriched.remote),
+      workMode: enriched.workMode,
+      seniority: enriched.seniority,
       salary: j.salary ? truncate(j.salary, 255) : null,
       description: j.description ? truncate(j.description, 8000) : null,
       url: truncate(j.url, 2048),
       isSimulated: false,
       linkStatus: j.linkStatus || 'UNVERIFIED',
-      publishedAt: j.publishedAt || null,
+      canonicalHash,
+      isDuplicateOf_ID: duplicateOfId,
+      extractedSkillsJson: enriched.extractedSkillsJson || null,
+      postedAt: enriched.postedAt || null,
+      publishedAt: enriched.publishedAt || null,
       expiresAt: j.expiresAt || null,
-      verifiedAt: j.verifiedAt || null,
+      verifiedAt: enriched.verifiedAt || null,
       firstSeenAt: now
-    });
+    };
+
+    toInsert.push(row);
+    if (!duplicateOfId) {
+      canonicalByHash.set(canonicalHash, rowId);
+      uniqueFresh.push(row);
+    }
   }
 
-  if (fresh.length) await INSERT.into(JobPostings).entries(fresh);
+  if (toInsert.length) await INSERT.into(JobPostings).entries(toInsert);
 
-  fresh.sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')));
+  uniqueFresh.sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')));
   const notifications = [];
   const label = watch.query || watch.name;
   const line = (j) => `${j.title} · ${j.company || 'Empresa confidencial'} · ${j.location || ''}`.trim();
 
-  if (fresh.length && existing.length === 0) {
+  if (uniqueFresh.length && existingWatchUniqueActiveCount === 0) {
     notifications.push({
       kind: 'JOBS_BASELINE',
-      title: `${fresh.length} ofertas activas para "${label}"`,
-      message: fresh.slice(0, 3).map(line).join('\n') + (fresh.length > 3 ? `\n… y ${fresh.length - 3} más.` : ''),
-      url: fresh[0].url
+      title: `${uniqueFresh.length} ofertas activas para "${label}"`,
+      message: uniqueFresh.slice(0, 3).map(line).join('\n') + (uniqueFresh.length > 3 ? `\n… y ${uniqueFresh.length - 3} más.` : ''),
+      url: uniqueFresh[0].url
     });
-  } else if (fresh.length > cfg.engine.maxPerNotificationBatch) {
+  } else if (uniqueFresh.length > cfg.engine.maxPerNotificationBatch) {
     notifications.push({
       kind: 'NEW_JOB',
-      title: `${fresh.length} nuevas ofertas para "${label}"`,
-      message: fresh.slice(0, 5).map(line).join('\n') + `\n… y ${fresh.length - 5} más.`,
-      url: fresh[0].url
+      title: `${uniqueFresh.length} nuevas ofertas para "${label}"`,
+      message: uniqueFresh.slice(0, 5).map(line).join('\n') + `\n… y ${uniqueFresh.length - 5} más.`,
+      url: uniqueFresh[0].url
     });
   } else {
-    for (const j of fresh) {
+    for (const j of uniqueFresh) {
       notifications.push({
         kind: 'NEW_JOB',
         title: truncate(`Nueva oferta: ${j.title}`, 255),
@@ -257,9 +306,9 @@ async function persistJobs(watch, items, now, cfg) {
   }
 
   return {
-    newItems: fresh.length,
+    newItems: uniqueFresh.length,
     notifications,
-    watchUpdate: { resultCount: existing.length + fresh.length }
+    watchUpdate: { resultCount: existingWatchUniqueActiveCount + uniqueFresh.length }
   };
 }
 

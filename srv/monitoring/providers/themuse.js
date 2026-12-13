@@ -5,6 +5,7 @@
  */
 const { getJson, qs } = require('../http');
 const { toEnglishSearchQuery } = require('../matching');
+const { enrichJobPosting } = require('../job-enricher');
 
 const CATEGORY_MAP = [
   { keywords: ['software', 'developer', 'engineer', 'sap', 'abap', 'cloud', 'devops'], category: 'Software Engineering' },
@@ -35,6 +36,8 @@ module.exports = {
   name: 'themuse',
   kind: 'JOB',
   label: 'The Muse (multisectorial)',
+  defaultEnabled: false,
+  disabledReason: 'Deshabilitado por defecto debido a bloqueo anti-bot Cloudflare observado en 1.2b (ver ADR-003 y pruebas de resiliencia PI4).',
   defaultCacheMinutes: 60,
 
   async search({ query }, { apiKey, timeoutMs, config = {} }) {
@@ -51,7 +54,8 @@ module.exports = {
 
     return (data.results || []).map((j) => {
       const locationText = (j.locations || []).map((l) => l.name).filter(Boolean).join(', ') || 'Flexible / Remote';
-      return {
+      const publishedAt = j.publication_date ? new Date(j.publication_date).toISOString() : null;
+      return enrichJobPosting({
         id: String(j.id),
         source: 'The Muse',
         title: j.name,
@@ -61,12 +65,14 @@ module.exports = {
         salary: null,
         description: stripHtml(j.contents) || null,
         url: j.refs && j.refs.landing_page,
-        publishedAt: j.publication_date ? new Date(j.publication_date).toISOString() : null,
+        publishedAt,
+        postedAt: publishedAt,
+        jobLevel: (j.levels || []).map((l) => l.name).filter(Boolean).join(' '),
         tags: [
           ...(j.categories || []).map((c) => c.name),
           ...(j.levels || []).map((l) => l.name)
         ].filter(Boolean)
-      };
+      });
     });
   }
 };

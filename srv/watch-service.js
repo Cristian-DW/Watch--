@@ -4,6 +4,7 @@ const providers = require('./monitoring/providers');
 const catalog = require('./monitoring/catalog');
 const { normalize } = require('./monitoring/matching');
 const { getConfig } = require('./monitoring/config');
+const { sanitizeSensitiveText } = require('./ai/guardrails');
 const { registerProfileHandlers } = require('./profile/profile-service');
 
 const LOG = cds.log('watch-service');
@@ -484,8 +485,12 @@ module.exports = function WatchService() {
     const offers = await SELECT.from(Offers)
       .columns('price', 'originalPrice', 'recommendation', 'outlier')
       .where({ available: true, watch_ID: { in: watchIds } });
-    const jobs = await SELECT.from(JobPostings).columns('applicationStatus', 'isSaved')
+    const jobs = await SELECT.from(JobPostings)
+      .columns('applicationStatus', 'isSaved', 'linkStatus', 'isDuplicateOf_ID')
       .where({ watch_ID: { in: watchIds } });
+    const activeUniqueJobs = jobs.filter((j) => !j.isDuplicateOf_ID
+      && j.linkStatus !== 'EXPIRED'
+      && j.linkStatus !== 'INVALID_LINK');
 
     let totalSavingsCop = 0;
     let buyNowDeals = 0;
@@ -501,24 +506,74 @@ module.exports = function WatchService() {
       unreadNotifications: unread.length,
       totalSavingsCop,
       buyNowDeals,
-      totalJobMatches: jobs.length,
+      totalJobMatches: activeUniqueJobs.length,
       appliedJobs: jobs.filter((j) => ['APPLIED', 'INTERVIEWING', 'OFFER'].includes(j.applicationStatus)).length,
       savedJobs: jobs.filter((j) => j.isSaved || j.applicationStatus === 'SAVED').length
     };
   });
 
-  // ── Job Application Tracker ────────────────────────────
+  // ── Job Application Tracker & Reporte de Vigencia ──────
 
-  this.before('UPDATE', 'JobPostings', (req) => {
-    const allowed = ['ID', 'applicationStatus', 'isSaved'];
+  this.before('UPDATE', 'JobPostings', async (req) => {
+    const allowed = ['ID', 'applicationStatus', 'isSaved', 'userNotes'];
     const invalid = Object.keys(req.data).filter((k) => !allowed.includes(k));
     if (invalid.length) {
-      req.error(400, `Solo se puede modificar 'applicationStatus' o 'isSaved' de una vacante (recibido: ${invalid.join(', ')}).`);
+      req.error(400, `Solo se puede modificar 'applicationStatus', 'isSaved' o 'userNotes' de una vacante (recibido: ${invalid.join(', ')}).`);
+      return;
     }
     if (req.data.applicationStatus) {
       const appErr = validateEnum(req.data.applicationStatus, VALID_APP_STATUSES, 'applicationStatus');
       if (appErr) req.error(400, appErr);
     }
+    if ('userNotes' in req.data) {
+      if (req.data.userNotes === null || req.data.userNotes === undefined) {
+        req.data.userNotes = null;
+      } else {
+        const cleanNotes = sanitizeSensitiveText(String(req.data.userNotes)).text;
+        req.data.userNotes = cleanNotes ? cleanNotes.slice(0, 1000) : null;
+      }
+    }
+    if (req.data.applicationStatus === 'APPLIED' && req.data.ID) {
+      const current = await SELECT.one.from(JobPostings).columns('appliedAt').where({ ID: req.data.ID });
+      if (current && !current.appliedAt) {
+        req.data.appliedAt = new Date().toISOString();
+      }
+    }
+  });
+
+  this.on('reportClosed', 'JobPostings', async (req) => {
+    const key = req.params[0];
+    const jobId = typeof key === 'object' ? key.ID : key;
+    const ownerId = ownerOf(req);
+    const job = await SELECT.one.from(JobPostings).where({ ID: jobId });
+    if (!job) return req.reject(404, 'Vacante no encontrada.');
+
+    const watch = await SELECT.one.from(Watches).columns('ID', 'createdBy').where({ ID: job.watch_ID });
+    if (!watch || watch.createdBy !== ownerId) {
+      return req.reject(403, 'No tienes permisos para reportar esta vacante.');
+    }
+
+    const rawReason = req.data && typeof req.data.reason === 'string' ? req.data.reason.trim() : '';
+    const sanitizedReason = rawReason ? sanitizeSensitiveText(rawReason).text : '';
+    const noteText = sanitizedReason || job.userNotes || 'Reportada manualmente como cerrada o enlace roto.';
+    const finalNotes = String(noteText).slice(0, 1000);
+    const now = new Date().toISOString();
+
+    await UPDATE(JobPostings, jobId).set({
+      linkStatus: 'EXPIRED',
+      verifiedAt: now,
+      userNotes: finalNotes
+    });
+
+    const siblings = await SELECT.from(JobPostings)
+      .columns('ID', 'linkStatus', 'isDuplicateOf_ID')
+      .where({ watch_ID: job.watch_ID });
+    const activeCount = siblings.filter((s) => !s.isDuplicateOf_ID
+      && s.linkStatus !== 'EXPIRED'
+      && s.linkStatus !== 'INVALID_LINK').length;
+    await UPDATE(Watches, job.watch_ID).set({ resultCount: activeCount });
+
+    return SELECT.one.from(JobPostings).where({ ID: jobId });
   });
 
   // ── Notificaciones ─────────────────────────────────────

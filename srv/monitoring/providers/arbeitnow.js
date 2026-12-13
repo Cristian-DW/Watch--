@@ -4,6 +4,7 @@
  * https://www.arbeitnow.com/api/job-board-api
  */
 const { getJson, qs } = require('../http');
+const { enrichJobPosting } = require('../job-enricher');
 
 module.exports = {
   name: 'arbeitnow',
@@ -20,7 +21,8 @@ module.exports = {
         { timeoutMs }
       );
       for (const j of data.data || []) {
-        out.push({
+        const publishedAt = j.created_at ? new Date(j.created_at * 1000).toISOString() : null;
+        out.push(enrichJobPosting({
           id: j.slug,
           source: 'Arbeitnow',
           title: j.title,
@@ -30,9 +32,10 @@ module.exports = {
           salary: null,
           description: j.description ? String(j.description).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null,
           url: j.url,
-          publishedAt: j.created_at ? new Date(j.created_at * 1000).toISOString() : null,
-          tags: [...(j.tags || []), ...(j.job_types || [])]
-        });
+          publishedAt,
+          postedAt: publishedAt,
+          tags: [...(j.tags || []), ...(j.job_types || [])].filter(Boolean)
+        }));
       }
       if (!data.links || !data.links.next) break;
     }

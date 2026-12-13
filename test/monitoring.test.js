@@ -246,7 +246,7 @@ describe('Monitoreo de búsquedas', () => {
 
   it('no permite modificar el contenido de una notificación', async () => {
     const { data: w } = await POST('/api/Watches', { name: 'Inmutable', type: 'JOB', query: 'SAP Architect BTP' });
-    fakeJobs.items = [job('i1', 'SAP BTP Architect')];
+    fakeJobs.items = [job('i1', 'SAP BTP Architect', { company: 'Inmutable Corp' })];
     await checkNow(w.ID);
     const [n] = await notificationsOf(w.ID);
     await expect(PATCH(`/api/Notifications(${n.ID})`, { title: 'hack' }))
