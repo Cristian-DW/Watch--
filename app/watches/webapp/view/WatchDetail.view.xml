@@ -72,16 +72,35 @@
         <VBox class="watchCard sapUiSmallMarginBottom">
           <Table
             id="jobsTable"
-            headerText="{i18n>detailSectionJobs}"
             noDataText="{i18n>emptyJobs}"
             items="{
               path: 'jobs',
               filters: [
                 { path: 'linkStatus', operator: 'NE', value1: 'EXPIRED' },
-                { path: 'linkStatus', operator: 'NE', value1: 'INVALID_LINK' }
+                { path: 'linkStatus', operator: 'NE', value1: 'INVALID_LINK' },
+                { path: 'isDuplicateOf_ID', operator: 'EQ', value1: null }
               ],
               sorter: { path: 'firstSeenAt', descending: true }
             }">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>detailSectionJobs}" level="H5" />
+                <ObjectStatus
+                  id="objDuplicateCountBadge"
+                  visible="{= ${detailUi>/duplicateCount} > 0 }"
+                  text="{detailUi>/duplicateCountLabel}"
+                  icon="sap-icon://duplicate"
+                  state="Warning"
+                  class="sapUiSmallMarginBegin" />
+                <ToolbarSpacer />
+                <CheckBox
+                  id="chkShowDuplicates"
+                  visible="{= ${detailUi>/duplicateCount} > 0 }"
+                  text="{i18n>toggleShowDuplicates}"
+                  selected="{detailUi>/showDuplicates}"
+                  select="onToggleShowDuplicates" />
+              </OverflowToolbar>
+            </headerToolbar>
             <columns>
               <Column><Text text="{i18n>colJobTitle}" /></Column>
               <Column><Text text="{i18n>colCompany}" /></Column>
@@ -102,11 +121,32 @@
                     <Text
                       visible="{= !${url} }"
                       text="{title}" />
-                    <ObjectStatus
-                      text="{path: 'linkStatus', formatter: 'formatter.linkStatusText'}"
-                      icon="{path: 'linkStatus', formatter: 'formatter.linkStatusIcon'}"
-                      state="{path: 'linkStatus', formatter: 'formatter.linkStatusState'}"
-                      class="sapUiTinyMarginTop" />
+                    <HBox wrap="Wrap" alignItems="Center" class="sapUiTinyMarginTop">
+                      <ObjectStatus
+                        text="{path: 'linkStatus', formatter: 'formatter.linkStatusText'}"
+                        icon="{path: 'linkStatus', formatter: 'formatter.linkStatusIcon'}"
+                        state="{path: 'linkStatus', formatter: 'formatter.linkStatusState'}"
+                        class="sapUiSmallMarginEnd" />
+                      <ObjectStatus
+                        visible="{= !!${workMode} &amp;&amp; ${workMode} !== 'ANY' }"
+                        text="{path: 'workMode', formatter: 'formatter.workModeText'}"
+                        state="{path: 'workMode', formatter: 'formatter.workModeState'}"
+                        class="sapUiSmallMarginEnd" />
+                      <ObjectStatus
+                        visible="{= !!${seniority} }"
+                        text="{path: 'seniority', formatter: 'formatter.seniorityText'}"
+                        state="None"
+                        class="sapUiSmallMarginEnd" />
+                      <ObjectStatus
+                        visible="{= !!${isDuplicateOf_ID} }"
+                        text="{i18n>badgeGroupedDuplicate}"
+                        icon="sap-icon://duplicate"
+                        state="Warning" />
+                    </HBox>
+                    <Text
+                      visible="{path: 'extractedSkillsJson', formatter: 'formatter.hasSkills'}"
+                      text="{path: 'extractedSkillsJson', formatter: 'formatter.formatTopSkills'}"
+                      class="watchSkillsLine sapUiTinyMarginTop" />
                   </VBox>
                   <Text text="{company}" />
                   <Text text="{location}" />
@@ -136,6 +176,12 @@
                       tooltip="{i18n>tooltipJobPreview}"
                       type="Transparent"
                       press="onOpenJobPreview" />
+                    <Button
+                      icon="sap-icon://broken-link"
+                      tooltip="{i18n>tooltipReportClosed}"
+                      type="Transparent"
+                      visible="{= ${linkStatus} !== 'EXPIRED' }"
+                      press="onReportJobClosed" />
                   </HBox>
                 </cells>
               </ColumnListItem>
