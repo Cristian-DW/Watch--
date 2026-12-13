@@ -5,6 +5,7 @@
  */
 const { getJson, qs } = require('../http');
 const { validateJobUrl } = require('../url-validator');
+const { enrichJobPosting } = require('../job-enricher');
 
 function toIsoFromRelative(text) {
   // "hace 3 días" / "3 days ago" → fecha aproximada
@@ -43,7 +44,8 @@ module.exports = {
         j.share_link
       ].filter(Boolean);
       const firstDirect = candidateUrls.find((u) => validateJobUrl(u).valid) || candidateUrls[0] || null;
-      return {
+      const publishedAt = toIsoFromRelative(ext.posted_at);
+      return enrichJobPosting({
         id: j.job_id || `${j.title}|${j.company_name}`,
         source: j.via ? String(j.via).replace(/^(via|a través de)\s+/i, '') : 'Google Jobs',
         title: j.title,
@@ -54,9 +56,10 @@ module.exports = {
         description: j.description || null,
         url: firstDirect,
         candidateUrls,
-        publishedAt: toIsoFromRelative(ext.posted_at),
-        tags: []
-      };
+        publishedAt,
+        postedAt: publishedAt,
+        tags: [ext.schedule_type].filter(Boolean)
+      });
     });
   }
 };

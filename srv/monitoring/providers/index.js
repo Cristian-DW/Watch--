@@ -64,7 +64,12 @@ function availability(provider) {
   }
   const cfg = providerConfig(provider.name);
   const enabled = cfg.enabled ?? provider.defaultEnabled ?? true;
-  if (!enabled) return { enabled: false, reason: 'Deshabilitado por configuración' };
+  if (!enabled) {
+    return {
+      enabled: false,
+      reason: cfg.disabledReason || provider.disabledReason || 'Deshabilitado por configuración'
+    };
+  }
   if (provider.requiresEnv && !(cfg.apiKey || process.env[provider.requiresEnv])) {
     return { enabled: false, reason: `Requiere la variable de entorno ${provider.requiresEnv}` };
   }

@@ -68,7 +68,8 @@
           "enabled": true
         },
         "themuse": {
-          "enabled": true
+          "enabled": false,
+          "disabledReason": "Deshabilitado por defecto debido a bloqueo anti-bot Cloudflare (ver ADR-003 y pruebas de resiliencia PI4)."
         },
         "serpapi-google-jobs": {
           "enabled": true,

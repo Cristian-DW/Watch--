@@ -7,6 +7,7 @@
  */
 const { getJson, qs } = require('../http');
 const { toEnglishSearchQuery } = require('../matching');
+const { enrichJobPosting } = require('../job-enricher');
 
 let feedCache = { at: 0, jobs: [] };
 
@@ -22,20 +23,24 @@ function normalizeJobicyItem(j) {
   const salary = hasSalary
     ? `${j.annualSalaryMin} - ${j.annualSalaryMax} ${j.salaryCurrency || 'USD'}/año`
     : null;
-  return {
+  const publishedAt = j.pubDate ? new Date(j.pubDate).toISOString() : null;
+  return enrichJobPosting({
     id: String(j.id),
     source: 'Jobicy',
     title: j.jobTitle,
     company: j.companyName,
     location: j.jobGeo || 'Remote',
     remote: true,
+    workMode: 'REMOTE',
     salary,
     description: stripHtml(j.jobDescription || j.jobExcerpt) || null,
     url: j.url,
-    publishedAt: j.pubDate ? new Date(j.pubDate).toISOString() : null,
+    publishedAt,
+    postedAt: publishedAt,
     expiresAt: j.expiryDate ? new Date(j.expiryDate).toISOString() : null,
+    jobLevel: j.jobLevel || null,
     tags: [...(j.jobIndustry || []), ...(j.jobType || []), j.jobLevel].filter(Boolean)
-  };
+  });
 }
 
 module.exports = {

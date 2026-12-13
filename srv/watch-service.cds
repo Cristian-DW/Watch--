@@ -25,14 +25,17 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   };
 
   @(restrict: [
-    { grant: ['READ', 'UPDATE'], to: 'WatchUser', where: 'watch.createdBy = $user' }
+    { grant: ['READ', 'UPDATE', 'reportClosed'], to: 'WatchUser', where: 'watch.createdBy = $user' }
   ])
   @(Capabilities: {
     InsertRestrictions.Insertable: false,
     UpdateRestrictions.Updatable : true,
     DeleteRestrictions.Deletable : false
   })
-  entity JobPostings    as projection on watch.JobPostings;
+  entity JobPostings as projection on watch.JobPostings actions {
+    /** Marca manualmente una vacante como cerrada o con enlace roto. */
+    action reportClosed(reason : String) returns JobPostings;
+  };
 
   @(restrict: [{ grant: 'READ', to: 'WatchUser', where: 'watch.createdBy = $user' }])
   @readonly entity Offers         as projection on watch.Offers;

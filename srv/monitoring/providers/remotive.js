@@ -7,6 +7,7 @@
  */
 const { getJson, qs } = require('../http');
 const { toEnglishSearchQuery } = require('../matching');
+const { enrichJobPosting } = require('../job-enricher');
 
 module.exports = {
   name: 'remotive',
@@ -20,19 +21,24 @@ module.exports = {
       `https://remotive.com/api/remote-jobs?${qs({ search: searchQuery, limit })}`,
       { timeoutMs }
     );
-    return (data.jobs || []).map((j) => ({
-      id: String(j.id),
-      source: 'Remotive',
-      title: j.title,
-      company: j.company_name,
-      location: j.candidate_required_location || 'Remote',
-      remote: true,
-      salary: j.salary || null,
-      description: j.description ? String(j.description).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null,
-      url: j.url,
-      publishedAt: j.publication_date ? new Date(j.publication_date).toISOString() : null,
-      tags: j.tags || []
-    }));
+    return (data.jobs || []).map((j) => {
+      const publishedAt = j.publication_date ? new Date(j.publication_date).toISOString() : null;
+      return enrichJobPosting({
+        id: String(j.id),
+        source: 'Remotive',
+        title: j.title,
+        company: j.company_name,
+        location: j.candidate_required_location || 'Remote',
+        remote: true,
+        workMode: 'REMOTE',
+        salary: j.salary || null,
+        description: j.description ? String(j.description).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null,
+        url: j.url,
+        publishedAt,
+        postedAt: publishedAt,
+        tags: [...(j.tags || []), j.job_type, j.category].filter(Boolean)
+      });
+    });
   }
 };
 
