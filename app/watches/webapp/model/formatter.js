@@ -151,6 +151,43 @@ sap.ui.define([], function () {
     skillLevelText: function (s) { return s ? text("skillLevel." + s) : ""; },
     seniorityText: function (s) { return s ? text("seniority." + s) : ""; },
     workModeText: function (s) { return s ? text("workMode." + s) : ""; },
+    workModeState: function (s) {
+      if (s === "REMOTE") { return "Success"; }
+      if (s === "HYBRID") { return "Information"; }
+      return "None";
+    },
+
+    parseSkillsList: function (sJson) {
+      if (!sJson) { return []; }
+      try {
+        var aParsed = typeof sJson === "string" ? JSON.parse(sJson) : sJson;
+        if (!Array.isArray(aParsed)) { return []; }
+        return aParsed
+          .map(function (item) {
+            return typeof item === "string"
+              ? { name: item, category: "TECHNICAL" }
+              : { name: item && item.name ? String(item.name) : "", category: (item && item.category) || "TECHNICAL" };
+          })
+          .filter(function (item) { return Boolean(item.name); });
+      } catch (e) {
+        return [];
+      }
+    },
+
+    hasSkills: function (sJson) {
+      return this.parseSkillsList(sJson).length > 0;
+    },
+
+    formatTopSkills: function (sJson, iMax) {
+      var aList = this.parseSkillsList(sJson);
+      if (!aList.length) { return ""; }
+      var iLimit = iMax || 4;
+      var aNames = aList.slice(0, iLimit).map(function (s) { return s.name; });
+      if (aList.length > iLimit) {
+        aNames.push("+" + (aList.length - iLimit));
+      }
+      return aNames.join(" · ");
+    },
 
     isSearchType: function (s) {
       return s === "JOB" || s === "PRODUCT";

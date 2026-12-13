@@ -2,17 +2,45 @@ sap.ui.define([
   "sap/ui/core/mvc/Controller",
   "sap/m/MessageBox",
   "sap/m/MessageToast",
+  "sap/m/Dialog",
+  "sap/m/Button",
+  "sap/m/Input",
+  "sap/m/Label",
+  "sap/m/Text",
+  "sap/m/VBox",
   "sap/ui/model/json/JSONModel",
+  "sap/ui/model/Filter",
+  "sap/ui/model/FilterOperator",
   "sap/ui/core/Fragment",
-  "watch/watches/model/api"
-], function (Controller, MessageBox, MessageToast, JSONModel, Fragment, api) {
+  "watch/watches/model/api",
+  "watch/watches/model/formatter"
+], function (
+  Controller,
+  MessageBox,
+  MessageToast,
+  Dialog,
+  Button,
+  Input,
+  Label,
+  Text,
+  VBox,
+  JSONModel,
+  Filter,
+  FilterOperator,
+  Fragment,
+  api,
+  formatter
+) {
   "use strict";
 
   return Controller.extend("watch.watches.controller.WatchDetail", {
 
     onInit: function () {
       this.getView().setModel(new JSONModel({
-        selectedJob: null
+        selectedJob: null,
+        showDuplicates: false,
+        duplicateCount: 0,
+        duplicateCountLabel: ""
       }), "detailUi");
 
       this.getOwnerComponent().getRouter()
@@ -26,7 +54,63 @@ sap.ui.define([
 
     _onRouteMatched: function (oEvent) {
       var sId = oEvent.getParameter("arguments").id;
+      var oUiModel = this.getView().getModel("detailUi");
+      oUiModel.setProperty("/showDuplicates", false);
+      oUiModel.setProperty("/duplicateCount", 0);
+      oUiModel.setProperty("/duplicateCountLabel", "");
+
       this.getView().bindElement({ path: "/Watches(" + sId + ")" });
+      this._applyJobsFilter(false);
+      this._loadDuplicateCount(sId);
+    },
+
+    _loadDuplicateCount: function (sWatchId) {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      if (!sWatchId || !oModel) {
+        return;
+      }
+      var sFilter = "watch_ID eq " + sWatchId
+        + " and isDuplicateOf_ID ne null"
+        + " and linkStatus ne 'EXPIRED'"
+        + " and linkStatus ne 'INVALID_LINK'";
+      api.request(oModel, "JobPostings/$count?$filter=" + encodeURIComponent(sFilter), {
+        method: "GET",
+        headers: { Accept: "text/plain" }
+      })
+        .then(function (r) { return r.ok ? r.text() : "0"; })
+        .then(function (sCount) {
+          var iCount = parseInt(sCount, 10) || 0;
+          var oUiModel = that.getView().getModel("detailUi");
+          oUiModel.setProperty("/duplicateCount", iCount);
+          oUiModel.setProperty("/duplicateCountLabel", iCount > 0 ? that._t("badgeDuplicateCount", [iCount]) : "");
+        })
+        .catch(function () {});
+    },
+
+    _applyJobsFilter: function (bShowDuplicates) {
+      var oTable = this.byId("jobsTable");
+      if (!oTable) {
+        return;
+      }
+      var oBinding = oTable.getBinding("items");
+      if (!oBinding) {
+        return;
+      }
+      var aFilters = [
+        new Filter("linkStatus", FilterOperator.NE, "EXPIRED"),
+        new Filter("linkStatus", FilterOperator.NE, "INVALID_LINK")
+      ];
+      if (!bShowDuplicates) {
+        aFilters.push(new Filter("isDuplicateOf_ID", FilterOperator.EQ, null));
+      }
+      oBinding.filter(aFilters);
+    },
+
+    onToggleShowDuplicates: function (oEvent) {
+      var bSelected = Boolean(oEvent.getParameter("selected"));
+      this.getView().getModel("detailUi").setProperty("/showDuplicates", bSelected);
+      this._applyJobsFilter(bSelected);
     },
 
     onNavBack: function () {
@@ -47,6 +131,7 @@ sap.ui.define([
         .then(function (r) { return r.json(); })
         .then(function (oRes) {
           oContext.refresh();
+          that._loadDuplicateCount(sId);
           MessageToast.show(that._t("msgCheckDone", [oRes.found || 0, oRes.newItems || 0, oRes.notified || 0]));
         })
         .catch(function (oError) {
@@ -102,7 +187,8 @@ sap.ui.define([
       if (!oCtx) {
         return;
       }
-      var oJob = oCtx.getObject();
+      var oJob = Object.assign({}, oCtx.getObject());
+      oJob.skillsList = formatter.parseSkillsList(oJob.extractedSkillsJson);
       oView.getModel("detailUi").setProperty("/selectedJob", oJob);
 
       if (!this._pJobPreviewDialog) {
@@ -134,6 +220,107 @@ sap.ui.define([
           oDialog.close();
         });
       }
+    },
+
+    onReportJobClosed: function (oEvent) {
+      var oCtx = oEvent.getSource().getBindingContext();
+      if (!oCtx) {
+        return;
+      }
+      this._openReportClosedDialog(oCtx.getObject(), false);
+    },
+
+    onReportSelectedJobClosed: function () {
+      var oJob = this.getView().getModel("detailUi").getProperty("/selectedJob");
+      if (!oJob || !oJob.ID) {
+        return;
+      }
+      this._openReportClosedDialog(oJob, true);
+    },
+
+    _openReportClosedDialog: function (oJob, bFromPreviewDialog) {
+      var that = this;
+      var oReasonInput = new Input({
+        width: "100%",
+        placeholder: this._t("placeholderReportReason")
+      });
+
+      var oDialog = new Dialog({
+        title: this._t("dialogReportClosedTitle"),
+        type: "Message",
+        state: "Warning",
+        content: [
+          new VBox({
+            items: [
+              new Text({ text: this._t("confirmReportClosed", [oJob.title]) }),
+              new Label({ text: this._t("labelReportReason"), labelFor: oReasonInput }).addStyleClass("sapUiSmallMarginTop"),
+              oReasonInput
+            ]
+          }).addStyleClass("sapUiSmallMargin")
+        ],
+        beginButton: new Button({
+          text: this._t("btnConfirmReportClosed"),
+          type: "Reject",
+          press: function () {
+            var sReason = oReasonInput.getValue().trim();
+            oDialog.setBusy(true);
+            that._executeReportClosed(oJob.ID, sReason)
+              .then(function () {
+                oDialog.close();
+                if (bFromPreviewDialog) {
+                  that.onCloseJobPreview();
+                }
+              })
+              .catch(function (oError) {
+                oDialog.setBusy(false);
+                MessageBox.error(that._t("errReportClosed", [oError.message]));
+              });
+          }
+        }),
+        endButton: new Button({
+          text: this._t("btnCancel"),
+          press: function () {
+            oDialog.close();
+          }
+        }),
+        afterClose: function () {
+          oDialog.destroy();
+        }
+      });
+
+      this.getView().addDependent(oDialog);
+      oDialog.open();
+    },
+
+    _executeReportClosed: function (sJobId, sReason) {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      var oViewContext = this.getView().getBindingContext();
+      var sWatchId = oViewContext && oViewContext.getProperty("ID");
+
+      return api.request(oModel, "JobPostings(" + sJobId + ")/WatchService.reportClosed", {
+        method: "POST",
+        body: JSON.stringify({ reason: sReason || null })
+      })
+        .then(function (r) {
+          if (!r.ok) {
+            throw new Error("HTTP " + r.status);
+          }
+          return r.json();
+        })
+        .then(function () {
+          if (oViewContext) {
+            oViewContext.refresh();
+          }
+          var oTable = that.byId("jobsTable");
+          if (oTable && oTable.getBinding("items")) {
+            oTable.getBinding("items").refresh();
+          }
+          if (sWatchId) {
+            that._loadDuplicateCount(sWatchId);
+          }
+          MessageToast.show(that._t("msgJobReportedClosed"));
+        });
     },
 
     onToggleJobSaved: function (oEvent) {

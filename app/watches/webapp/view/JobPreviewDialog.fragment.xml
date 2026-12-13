@@ -24,6 +24,14 @@
           </statuses>
           <attributes>
             <ObjectAttribute title="{i18n>colLocation}" text="{detailUi>/selectedJob/location}" />
+            <ObjectAttribute
+              title="{i18n>labelJobWorkMode}"
+              visible="{= !!${detailUi>/selectedJob/workMode} &amp;&amp; ${detailUi>/selectedJob/workMode} !== 'ANY' }"
+              text="{path: 'detailUi>/selectedJob/workMode', formatter: 'formatter.workModeText'}" />
+            <ObjectAttribute
+              title="{i18n>labelJobSeniority}"
+              visible="{= !!${detailUi>/selectedJob/seniority} }"
+              text="{path: 'detailUi>/selectedJob/seniority', formatter: 'formatter.seniorityText'}" />
             <ObjectAttribute title="{i18n>colSalary}" text="{= ${detailUi>/selectedJob/salary} || '—' }" />
             <ObjectAttribute title="{i18n>colJobSource}" text="{detailUi>/selectedJob/source}" />
             <ObjectAttribute
@@ -32,6 +40,22 @@
               text="{path: 'detailUi>/selectedJob/verifiedAt', type: 'sap.ui.model.type.DateTime', formatOptions: { style: 'medium' }}" />
           </attributes>
         </ObjectHeader>
+
+        <VBox
+          visible="{= (${detailUi>/selectedJob/skillsList} || []).length > 0 }"
+          class="sapUiSmallMarginTop">
+          <Label text="{i18n>labelDetectedSkills}" />
+          <HBox
+            wrap="Wrap"
+            items="{detailUi>/selectedJob/skillsList}"
+            class="sapUiTinyMarginTop">
+            <ObjectStatus
+              text="{detailUi>name}"
+              state="Information"
+              icon="sap-icon://tag"
+              class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+          </HBox>
+        </VBox>
 
         <form:SimpleForm editable="false" layout="ResponsiveGridLayout" class="sapUiSmallMarginTop">
           <form:content>
@@ -42,21 +66,25 @@
       </VBox>
     </content>
 
-    <beginButton>
+    <buttons>
       <Button
         visible="{= !!${detailUi>/selectedJob/url} }"
         text="{i18n>btnOpenExternalJob}"
         icon="sap-icon://action"
         type="Emphasized"
         press=".onOpenSelectedJobExternal" />
-    </beginButton>
-
-    <endButton>
+      <Button
+        id="btnReportSelectedJobClosed"
+        visible="{= ${detailUi>/selectedJob/linkStatus} !== 'EXPIRED' }"
+        text="{i18n>btnReportClosed}"
+        icon="sap-icon://broken-link"
+        type="Reject"
+        press=".onReportSelectedJobClosed" />
       <Button
         id="btnCloseJobPreview"
         text="{i18n>btnClose}"
         press=".onCloseJobPreview" />
-    </endButton>
+    </buttons>
 
   </Dialog>
 

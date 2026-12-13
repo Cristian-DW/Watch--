@@ -94,6 +94,11 @@
   max-width: 22rem;
 }
 
+.watchSkillsLine {
+  font-size: 0.78rem;
+  color: #5b738b;
+}
+
 @media (max-width: 600px) {
   .watchHero { padding: 1rem; }
   .watchBody { padding: 1rem; }
