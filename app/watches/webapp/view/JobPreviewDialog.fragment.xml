@@ -7,7 +7,7 @@
   <Dialog
     id="jobPreviewDialog"
     title="{i18n>jobPreviewTitle}"
-    contentWidth="600px"
+    contentWidth="680px"
     type="Message">
 
     <content>
@@ -15,12 +15,18 @@
         <ObjectHeader
           title="{detailUi>/selectedJob/title}"
           intro="{detailUi>/selectedJob/company}"
+          number="{detailUi>/selectedJob/explanation/finalScorePct}"
+          numberUnit="{i18n>colMatchScore}"
           responsive="true">
           <statuses>
             <ObjectStatus
               text="{path: 'detailUi>/selectedJob/linkStatus', formatter: 'formatter.linkStatusText'}"
               icon="{path: 'detailUi>/selectedJob/linkStatus', formatter: 'formatter.linkStatusIcon'}"
               state="{path: 'detailUi>/selectedJob/linkStatus', formatter: 'formatter.linkStatusState'}" />
+            <ObjectStatus
+              visible="{= !!${detailUi>/selectedJob/explanation/rankingBackend} }"
+              text="{path: 'detailUi>/selectedJob/explanation/rankingBackend', formatter: 'formatter.rankingBackendText'}"
+              state="Information" />
           </statuses>
           <attributes>
             <ObjectAttribute title="{i18n>colLocation}" text="{detailUi>/selectedJob/location}" />
@@ -40,6 +46,70 @@
               text="{path: 'detailUi>/selectedJob/verifiedAt', type: 'sap.ui.model.type.DateTime', formatOptions: { style: 'medium' }}" />
           </attributes>
         </ObjectHeader>
+
+        <Panel
+          headerText="{i18n>sectionScoreExplanation}"
+          visible="{= !!${detailUi>/selectedJob/explanation} }"
+          expandable="true"
+          expanded="true"
+          class="sapUiSmallMarginTop">
+          <content>
+            <VBox class="sapUiTinyMargin">
+              <HBox wrap="Wrap" alignItems="Center" class="sapUiTinyMarginBottom">
+                <ObjectStatus
+                  text="{path: 'detailUi>/selectedJob/explanation/rankingModeCode', formatter: 'formatter.rankingModeText'}"
+                  state="Information"
+                  class="sapUiSmallMarginEnd" />
+                <ObjectStatus
+                  text="{path: 'detailUi>/selectedJob/explanation/coldStartMode', formatter: 'formatter.coldStartText'}"
+                  state="{path: 'detailUi>/selectedJob/explanation/coldStartMode', formatter: 'formatter.coldStartState'}" />
+              </HBox>
+              <Text
+                text="{detailUi>/selectedJob/explanation/humanSummary}"
+                wrapping="true"
+                class="sapUiTinyMarginBottom" />
+
+              <VBox items="{detailUi>/selectedJob/explanation/signalRows}" class="sapUiTinyMarginTop">
+                <VBox class="sapUiTinyMarginBottom">
+                  <Label text="{detailUi>label}" />
+                  <ProgressIndicator
+                    percentValue="{detailUi>scorePct}"
+                    displayValue="{detailUi>displayValue}"
+                    state="{detailUi>state}"
+                    height="1.25rem" />
+                </VBox>
+              </VBox>
+
+              <VBox visible="{= (${detailUi>/selectedJob/explanation/matchedSkills} || []).length > 0 }" class="sapUiTinyMarginTop">
+                <Label text="{i18n>labelMatchedSkills}" />
+                <HBox wrap="Wrap" items="{detailUi>/selectedJob/explanation/matchedSkills}" class="sapUiTinyMarginTop">
+                  <ObjectStatus text="{detailUi>}" state="Success" icon="sap-icon://accept" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+                </HBox>
+              </VBox>
+
+              <VBox visible="{= (${detailUi>/selectedJob/explanation/missingSkills} || []).length > 0 }" class="sapUiTinyMarginTop">
+                <Label text="{i18n>labelMissingSkills}" />
+                <HBox wrap="Wrap" items="{detailUi>/selectedJob/explanation/missingSkills}" class="sapUiTinyMarginTop">
+                  <ObjectStatus text="{detailUi>}" state="Warning" icon="sap-icon://hint" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+                </HBox>
+              </VBox>
+
+              <VBox visible="{= (${detailUi>/selectedJob/explanation/preferenceNotes} || []).length > 0 }" class="sapUiTinyMarginTop">
+                <Label text="{i18n>labelPreferenceNotes}" />
+                <List items="{detailUi>/selectedJob/explanation/preferenceNotes}" showSeparators="None">
+                  <StandardListItem title="{detailUi>}" />
+                </List>
+              </VBox>
+
+              <MessageStrip
+                type="Information"
+                showIcon="true"
+                visible="{= !!${detailUi>/selectedJob/explanation/disclaimer} }"
+                text="{detailUi>/selectedJob/explanation/disclaimer}"
+                class="sapUiTinyMarginTop" />
+            </VBox>
+          </content>
+        </Panel>
 
         <VBox
           visible="{= (${detailUi>/selectedJob/skillsList} || []).length > 0 }"

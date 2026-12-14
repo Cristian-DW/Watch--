@@ -189,6 +189,7 @@ sap.ui.define([
       }
       var oJob = Object.assign({}, oCtx.getObject());
       oJob.skillsList = formatter.parseSkillsList(oJob.extractedSkillsJson);
+      oJob.explanation = formatter.parseScoreExplanation(oJob.scoreExplanationJson);
       oView.getModel("detailUi").setProperty("/selectedJob", oJob);
 
       if (!this._pJobPreviewDialog) {
@@ -220,6 +221,49 @@ sap.ui.define([
           oDialog.close();
         });
       }
+    },
+
+    onRankingModeChange: function (oEvent) {
+      var sMode = oEvent.getParameter("selectedItem").getKey();
+      this._executeRerank(sMode);
+    },
+
+    onRerankNow: function () {
+      var oContext = this.getView().getBindingContext();
+      var sMode = (oContext && oContext.getProperty("rankingMode")) || "HYBRID";
+      this._executeRerank(sMode);
+    },
+
+    _executeRerank: function (sMode) {
+      var that = this;
+      var oContext = this.getView().getBindingContext();
+      if (!oContext) {
+        return;
+      }
+      var sId = oContext.getProperty("ID");
+      var oModel = this.getOwnerComponent().getModel();
+
+      api.request(oModel, "Watches(" + sId + ")/WatchService.rerank", {
+        method: "POST",
+        body: JSON.stringify({ rankingMode: sMode })
+      })
+        .then(function (r) {
+          if (!r.ok) {
+            throw new Error("HTTP " + r.status);
+          }
+          return r.json();
+        })
+        .then(function (oRes) {
+          oContext.refresh();
+          var oTable = that.byId("jobsTable");
+          if (oTable && oTable.getBinding("items")) {
+            oTable.getBinding("items").refresh();
+          }
+          MessageToast.show(that._t("msgReranked", [that._t("rankingMode." + oRes.rankingMode), oRes.rerankedCount || 0]));
+        })
+        .catch(function (oError) {
+          MessageBox.error(that._t("errRerank", [oError.message]));
+        });
     },
 
     onReportJobClosed: function (oEvent) {

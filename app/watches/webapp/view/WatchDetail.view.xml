@@ -80,7 +80,10 @@
                 { path: 'linkStatus', operator: 'NE', value1: 'INVALID_LINK' },
                 { path: 'isDuplicateOf_ID', operator: 'EQ', value1: null }
               ],
-              sorter: { path: 'firstSeenAt', descending: true }
+              sorter: [
+                { path: 'hybridScore', descending: true },
+                { path: 'firstSeenAt', descending: true }
+              ]
             }">
             <headerToolbar>
               <OverflowToolbar>
@@ -93,6 +96,22 @@
                   state="Warning"
                   class="sapUiSmallMarginBegin" />
                 <ToolbarSpacer />
+                <Label text="{i18n>labelRankingMode}" labelFor="selRankingMode" class="sapUiSmallMarginEnd" />
+                <Select
+                  id="selRankingMode"
+                  selectedKey="{= ${rankingMode} || 'HYBRID' }"
+                  change="onRankingModeChange">
+                  <core:Item key="HYBRID"       text="{i18n>rankingMode.HYBRID}" />
+                  <core:Item key="HYBRID_TFIDF" text="{i18n>rankingMode.HYBRID_TFIDF}" />
+                  <core:Item key="PROFILE_B1"   text="{i18n>rankingMode.PROFILE_B1}" />
+                  <core:Item key="BASELINE_B0"  text="{i18n>rankingMode.BASELINE_B0}" />
+                </Select>
+                <Button
+                  id="btnRerank"
+                  icon="sap-icon://refresh"
+                  tooltip="{i18n>tooltipRerank}"
+                  type="Transparent"
+                  press="onRerankNow" />
                 <CheckBox
                   id="chkShowDuplicates"
                   visible="{= ${detailUi>/duplicateCount} > 0 }"
@@ -103,6 +122,7 @@
             </headerToolbar>
             <columns>
               <Column><Text text="{i18n>colJobTitle}" /></Column>
+              <Column width="7rem" hAlign="Center"><Text text="{i18n>colMatchScore}" /></Column>
               <Column><Text text="{i18n>colCompany}" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colLocation}" /></Column>
               <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colSalary}" /></Column>
@@ -148,6 +168,10 @@
                       text="{path: 'extractedSkillsJson', formatter: 'formatter.formatTopSkills'}"
                       class="watchSkillsLine sapUiTinyMarginTop" />
                   </VBox>
+                  <ObjectStatus
+                    text="{path: 'hybridScore', formatter: 'formatter.formatScorePct'}"
+                    state="{path: 'hybridScore', formatter: 'formatter.scoreState'}"
+                    icon="sap-icon://target-group" />
                   <Text text="{company}" />
                   <Text text="{location}" />
                   <Text text="{= ${salary} || '—' }" />
