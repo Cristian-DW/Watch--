@@ -15,13 +15,15 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
 
   @(restrict: [
     { grant: 'CREATE', to: 'WatchUser' },
-    { grant: ['READ', 'UPDATE', 'DELETE', 'checkNow', 'duplicate'], to: 'WatchUser', where: 'createdBy = $user' }
+    { grant: ['READ', 'UPDATE', 'DELETE', 'checkNow', 'duplicate', 'rerank'], to: 'WatchUser', where: 'createdBy = $user' }
   ])
   entity Watches as projection on watch.Watches actions {
     /** Ejecuta el monitoreo inmediatamente (búsqueda en todos los providers). */
     action checkNow() returns RunResult;
     /** Crea una copia activa del Watch para monitorear una variante. */
     action duplicate() returns Watches;
+    /** Recalcula puntajes y explicabilidad de las vacantes activas sin consultar fuentes externas. */
+    action rerank(rankingMode : watch.RankingMode) returns RerankResult;
   };
 
   @(restrict: [
@@ -143,6 +145,15 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     newItems : Integer;
     notified : Integer;
     errors   : String;
+  }
+
+  type RerankResult {
+    watchId        : UUID;
+    rankingMode    : String;
+    rankingBackend : String;
+    coldStartMode  : String;
+    rerankedCount  : Integer;
+    avgScore       : Decimal(5, 4);
   }
 
   type BulkRunResult {
