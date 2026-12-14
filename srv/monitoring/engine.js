@@ -18,6 +18,7 @@ const { hasMinimumJobInfo } = require('./url-validator');
 const { verifyJobPosting, mapWithConcurrency } = require('./link-verifier');
 const { enrichJobPosting } = require('./job-enricher');
 const { computeCanonicalHash } = require('./deduplicator');
+const { rankJobs, loadRankingContextForWatch } = require('../ai/hybrid-ranker');
 const providers = require('./providers');
 const notifier = require('./notifier');
 
@@ -272,9 +273,30 @@ async function persistJobs(watch, items, now, cfg) {
     }
   }
 
-  if (toInsert.length) await INSERT.into(JobPostings).entries(toInsert);
+  if (toInsert.length) {
+    const rankingContext = await loadRankingContextForWatch(watch);
+    const rankRes = await rankJobs(toInsert, rankingContext, {
+      mode: watch.rankingMode || 'HYBRID'
+    });
+    const byId = new Map(rankRes.ranked.map((r) => [r.job.ID, r]));
+    for (const row of toInsert) {
+      const scored = byId.get(row.ID);
+      if (scored) {
+        row.baselineScore = scored.baselineScore;
+        row.semanticScore = scored.semanticScore;
+        row.profileFitScore = scored.profileFitScore;
+        row.hybridScore = scored.hybridScore;
+        row.scoreExplanationJson = scored.scoreExplanationJson;
+      }
+    }
+    await INSERT.into(JobPostings).entries(toInsert);
+  }
 
-  uniqueFresh.sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')));
+  uniqueFresh.sort((a, b) => {
+    const diff = (Number(b.hybridScore) || 0) - (Number(a.hybridScore) || 0);
+    if (Math.abs(diff) >= 1e-4) return diff;
+    return String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''));
+  });
   const notifications = [];
   const label = watch.query || watch.name;
   const line = (j) => `${j.title} · ${j.company || 'Empresa confidencial'} · ${j.location || ''}`.trim();

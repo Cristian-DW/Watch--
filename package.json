@@ -51,6 +51,11 @@
         "minScore": 0.75,
         "outlierRatio": 0.35
       },
+      "embeddings": {
+        "provider": "auto",
+        "modelId": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+        "lruMaxEntries": 500
+      },
       "notifications": {
         "email": {
           "enabled": true,
@@ -97,6 +102,9 @@
       },
       "[test]": {
         "checkOnCreate": false,
+        "embeddings": {
+          "provider": "tfidf"
+        },
         "linkVerification": {
           "enabled": false
         },
@@ -140,5 +148,8 @@
   },
   "sapux": [
     "app/watches"
-  ]
+  ],
+  "optionalDependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  }
 }

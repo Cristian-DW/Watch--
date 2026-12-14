@@ -21,6 +21,12 @@ const DEFAULTS = {
   scheduler: { enabled: true, tickSeconds: 60, maxWatchesPerTick: 10 },
   engine: { providerTimeoutMs: 15000, maxRunsKept: 20, maxPerNotificationBatch: 5 },
   matching: { minScore: 0.75, outlierRatio: 0.35 },
+  embeddings: {
+    provider: 'auto',
+    modelId: 'Xenova/paraphrase-multilingual-MiniLM-L12-v2',
+    lruMaxEntries: 500,
+    maxRssMb: null
+  },
   notifications: { email: { enabled: true, from: 'WATCH <no-reply@watch.local>' } },
   providers: {}
 };

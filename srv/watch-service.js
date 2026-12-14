@@ -5,6 +5,7 @@ const catalog = require('./monitoring/catalog');
 const { normalize } = require('./monitoring/matching');
 const { getConfig } = require('./monitoring/config');
 const { sanitizeSensitiveText } = require('./ai/guardrails');
+const { rankJobs, loadRankingContextForWatch, RANKING_MODES } = require('./ai/hybrid-ranker');
 const { registerProfileHandlers } = require('./profile/profile-service');
 
 const LOG = cds.log('watch-service');
@@ -153,6 +154,9 @@ module.exports = function WatchService() {
     const statusErr = validateEnum(status, VALID_STATUSES, 'status');
     if (statusErr) req.error(400, statusErr);
 
+    const rankModeErr = validateEnum(req.data.rankingMode, RANKING_MODES, 'rankingMode');
+    if (rankModeErr) req.error(400, rankModeErr);
+
     // Normalizar strings (URL, nombre, query...)
     normalizeStrings(req.data);
     if (!typeErr) {
@@ -195,6 +199,11 @@ module.exports = function WatchService() {
     if (status !== undefined) {
       const statusErr = validateEnum(status, VALID_STATUSES, 'status');
       if (statusErr) req.error(400, statusErr);
+    }
+
+    if (req.data.rankingMode !== undefined) {
+      const rankModeErr = validateEnum(req.data.rankingMode, RANKING_MODES, 'rankingMode');
+      if (rankModeErr) req.error(400, rankModeErr);
     }
 
     normalizeStrings(req.data);
@@ -288,6 +297,61 @@ module.exports = function WatchService() {
       modifiedBy: ownerId
     });
     return SELECT.one.from(Watches).where({ ID: copyId, createdBy: ownerId });
+  });
+
+  this.on('rerank', 'Watches', async (req) => {
+    const key = req.params[0];
+    const id = typeof key === 'object' ? key.ID : key;
+    const ownerId = ownerOf(req);
+    const watch = await SELECT.one.from(Watches).where({ ID: id, createdBy: ownerId });
+    if (!watch) return req.reject(404, 'Watch no encontrado.');
+    if (watch.type !== 'JOB') {
+      return req.reject(400, 'El re-ranking híbrido solo aplica a alertas de empleo (JOB).');
+    }
+
+    const requestedMode = req.data && req.data.rankingMode ? String(req.data.rankingMode).trim() : null;
+    if (requestedMode) {
+      const modeErr = validateEnum(requestedMode, RANKING_MODES, 'rankingMode');
+      if (modeErr) return req.reject(400, modeErr);
+    }
+
+    const mode = requestedMode || watch.rankingMode || 'HYBRID';
+    if (requestedMode && requestedMode !== watch.rankingMode) {
+      await UPDATE(Watches, id).set({ rankingMode: mode });
+    }
+
+    const allPostings = await SELECT.from(JobPostings).where({ watch_ID: id });
+    const postings = allPostings.filter((p) => p.linkStatus !== 'EXPIRED' && p.linkStatus !== 'INVALID_LINK');
+
+    const effectiveWatch = { ...watch, rankingMode: mode };
+    const rankingContext = await loadRankingContextForWatch(effectiveWatch);
+    const rankRes = await rankJobs(postings, rankingContext, { mode });
+
+    for (const item of rankRes.ranked) {
+      await UPDATE(JobPostings, item.job.ID).set({
+        baselineScore: item.baselineScore,
+        semanticScore: item.semanticScore,
+        profileFitScore: item.profileFitScore,
+        hybridScore: item.hybridScore,
+        scoreExplanationJson: item.scoreExplanationJson
+      });
+    }
+
+    const primaryScores = rankRes.ranked
+      .filter((r) => !r.job.isDuplicateOf_ID)
+      .map((r) => Number(r.hybridScore || 0));
+    const avgScore = primaryScores.length
+      ? Number((primaryScores.reduce((acc, v) => acc + v, 0) / primaryScores.length).toFixed(4))
+      : 0;
+
+    return {
+      watchId: id,
+      rankingMode: mode,
+      rankingBackend: rankRes.rankingBackend,
+      coldStartMode: rankRes.coldStartMode,
+      rerankedCount: rankRes.ranked.length,
+      avgScore
+    };
   });
 
   this.on('checkAllNow', async (req) => {
