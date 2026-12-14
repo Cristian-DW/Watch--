@@ -151,6 +151,75 @@ sap.ui.define([], function () {
     skillLevelText: function (s) { return s ? text("skillLevel." + s) : ""; },
     seniorityText: function (s) { return s ? text("seniority." + s) : ""; },
     workModeText: function (s) { return s ? text("workMode." + s) : ""; },
+    rankingModeText: function (s) { return s ? text("rankingMode." + s) : ""; },
+    rankingBackendText: function (s) { return s ? text("rankingBackend." + s) : ""; },
+
+    formatScorePct: function (vScore) {
+      if (vScore === null || vScore === undefined || vScore === "") { return "—"; }
+      var n = Number(vScore);
+      if (isNaN(n)) { return "—"; }
+      return Math.round(n * 100) + " %";
+    },
+
+    scoreState: function (vScore) {
+      if (vScore === null || vScore === undefined || vScore === "") { return "None"; }
+      var n = Number(vScore);
+      if (isNaN(n)) { return "None"; }
+      if (n >= 0.75) { return "Success"; }
+      if (n >= 0.50) { return "Information"; }
+      if (n >= 0.30) { return "Warning"; }
+      return "None";
+    },
+
+    parseScoreExplanation: function (sJson) {
+      if (!sJson) { return null; }
+      try {
+        var oExp = typeof sJson === "string" ? JSON.parse(sJson) : sJson;
+        if (!oExp || !oExp.signals) { return null; }
+        var oSignals = oExp.signals || {};
+        var oWeights = oExp.weights || {};
+        var aDefs = [
+          { key: "lexical",     wKey: "w1", labelKey: "signal.lexical" },
+          { key: "semantic",    wKey: "w2", labelKey: "signal.semantic" },
+          { key: "skills",      wKey: "w3", labelKey: "signal.skills" },
+          { key: "preferences", wKey: "w4", labelKey: "signal.preferences" }
+        ];
+        var aRows = aDefs.map(function (d) {
+          var nSig = Number(oSignals[d.key] || 0);
+          var nWeight = Number(oWeights[d.wKey] || 0);
+          var iSigPct = Math.round(nSig * 100);
+          var iWeightPct = Math.round(nWeight * 100);
+          var sState = iSigPct >= 75 ? "Success" : (iSigPct >= 45 ? "Information" : "Warning");
+          return {
+            key: d.key,
+            label: text(d.labelKey),
+            scorePct: iSigPct,
+            weightPct: iWeightPct,
+            displayValue: iSigPct + " % (peso " + iWeightPct + " %)",
+            state: iWeightPct === 0 ? "None" : sState
+          };
+        });
+        return {
+          rankingMode: oExp.rankingMode,
+          rankingModeCode: oExp.rankingModeCode,
+          rankingBackend: oExp.rankingBackend,
+          modelId: oExp.modelId,
+          fallbackReason: oExp.fallbackReason,
+          coldStartMode: oExp.coldStartMode,
+          finalScore: Number(oExp.finalScore || 0),
+          finalScorePct: Math.round(Number(oExp.finalScore || 0) * 100) + " %",
+          matchedSkills: Array.isArray(oExp.matchedSkills) ? oExp.matchedSkills : [],
+          missingSkills: Array.isArray(oExp.missingSkills) ? oExp.missingSkills : [],
+          preferenceNotes: Array.isArray(oExp.preferenceNotes) ? oExp.preferenceNotes : [],
+          humanSummary: oExp.humanSummary || "",
+          disclaimer: oExp.disclaimer || "",
+          signalRows: aRows
+        };
+      } catch (e) {
+        return null;
+      }
+    },
+
     workModeState: function (s) {
       if (s === "REMOTE") { return "Success"; }
       if (s === "HYBRID") { return "Information"; }
