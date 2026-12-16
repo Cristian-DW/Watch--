@@ -1,0 +1,66 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form">
+
+  <Dialog
+    id="resumeDialog"
+    title="{= ${profileUi>/resumeDialog/isEdit} ? ${i18n>dialogEditResumeTitle} : ${i18n>dialogAddResumeTitle} }"
+    contentWidth="640px">
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <MessageStrip
+          text="{i18n>resumePrivacyNotice}"
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <form:SimpleForm editable="true" layout="ResponsiveGridLayout">
+          <form:content>
+            <Label text="{i18n>labelResumeTitle}" required="true" />
+            <Input
+              id="inputResumeTitle"
+              value="{profileUi>/resumeDialog/title}"
+              placeholder="{i18n>placeholderResumeTitle}" />
+
+            <Label text="{i18n>labelResumeFormat}" />
+            <Select id="selectResumeFormat" selectedKey="{profileUi>/resumeDialog/sourceFormat}">
+              <core:Item key="PLAIN_TEXT" text="{i18n>resumeFormat.PLAIN_TEXT}" />
+              <core:Item key="MARKDOWN"   text="{i18n>resumeFormat.MARKDOWN}" />
+              <core:Item key="STRUCTURED" text="{i18n>resumeFormat.STRUCTURED}" />
+            </Select>
+
+            <Label text="{i18n>labelResumePrimary}" />
+            <CheckBox
+              id="chkResumePrimary"
+              text="{i18n>chkResumePrimaryText}"
+              selected="{profileUi>/resumeDialog/isPrimary}" />
+
+            <Label text="{i18n>labelResumeContent}" required="true" />
+            <TextArea
+              id="inputResumeRawText"
+              value="{profileUi>/resumeDialog/rawText}"
+              rows="12"
+              width="100%"
+              placeholder="{i18n>placeholderResumeContent}"
+              growing="true" />
+          </form:content>
+        </form:SimpleForm>
+      </VBox>
+    </content>
+
+    <buttons>
+      <Button
+        id="btnSaveResumeDialog"
+        text="{i18n>btnSave}"
+        type="Emphasized"
+        press=".onSaveResumeDialog" />
+      <Button
+        text="{i18n>btnCancel}"
+        press=".onCloseResumeDialog" />
+    </buttons>
+
+  </Dialog>
+
+</core:FragmentDefinition>

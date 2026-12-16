@@ -40,7 +40,12 @@ sap.ui.define([
         selectedJob: null,
         showDuplicates: false,
         duplicateCount: 0,
-        duplicateCountLabel: ""
+        duplicateCountLabel: "",
+        resumes: [],
+        selectedResumeId: "",
+        resumeAnalysisJob: null,
+        resumeAnalysis: null,
+        analysisLoading: false
       }), "detailUi");
 
       this.getOwnerComponent().getRouter()
@@ -264,6 +269,142 @@ sap.ui.define([
         .catch(function (oError) {
           MessageBox.error(that._t("errRerank", [oError.message]));
         });
+    },
+
+    onOpenResumeAnalysis: function (oEvent) {
+      var oCtx = oEvent.getSource().getBindingContext();
+      if (!oCtx) {
+        return;
+      }
+      this._openResumeAnalysisModal(oCtx.getObject());
+    },
+
+    onOpenResumeAnalysisFromPreview: function () {
+      var oJob = this.getView().getModel("detailUi").getProperty("/selectedJob");
+      if (!oJob || !oJob.ID) {
+        return;
+      }
+      this.onCloseJobPreview();
+      this._openResumeAnalysisModal(oJob);
+    },
+
+    _openResumeAnalysisModal: function (oJob) {
+      var that = this;
+      var oView = this.getView();
+      var oUi = oView.getModel("detailUi");
+      oUi.setProperty("/resumeAnalysisJob", oJob);
+      oUi.setProperty("/resumeAnalysis", null);
+      oUi.setProperty("/analysisLoading", false);
+
+      this._loadUserResumesForDialog()
+        .then(function () {
+          if (!that._pResumeAnalysisDialog) {
+            that._pResumeAnalysisDialog = Fragment.load({
+              id: oView.getId(),
+              name: "watch.watches.view.ResumeAnalysisDialog",
+              controller: that
+            }).then(function (oDialog) {
+              oView.addDependent(oDialog);
+              return oDialog;
+            });
+          }
+          return that._pResumeAnalysisDialog;
+        })
+        .then(function (oDialog) {
+          oDialog.open();
+        });
+    },
+
+    _loadUserResumesForDialog: function () {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      return fetch(oModel.getServiceUrl() + "myResumes()", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : { resumes: [] }; })
+        .then(function (oPayload) {
+          var aResumes = (oPayload && oPayload.resumes) || [];
+          var oPrimary = aResumes.find(function (r) { return r.isPrimary; }) || aResumes[0];
+          var oUi = that.getView().getModel("detailUi");
+          oUi.setProperty("/resumes", aResumes);
+          oUi.setProperty("/selectedResumeId", oPrimary ? oPrimary.ID : "");
+        })
+        .catch(function () {});
+    },
+
+    onRunResumeAnalysis: function () {
+      var that = this;
+      var oView = this.getView();
+      var oUi = oView.getModel("detailUi");
+      var oJob = oUi.getProperty("/resumeAnalysisJob");
+      var sResumeId = oUi.getProperty("/selectedResumeId");
+      var oModel = this.getOwnerComponent().getModel();
+
+      if (!oJob || !oJob.ID) {
+        return;
+      }
+      oUi.setProperty("/analysisLoading", true);
+      api.request(oModel, "analyzeResumeForJob", {
+        method: "POST",
+        body: JSON.stringify({
+          resumeId: sResumeId || null,
+          jobPostingId: oJob.ID
+        })
+      })
+        .then(function (r) {
+          if (!r.ok) {
+            return r.json().catch(function () { return null; }).then(function (oErr) {
+              throw new Error((oErr && oErr.error && oErr.error.message) || ("HTTP " + r.status));
+            });
+          }
+          return r.json();
+        })
+        .then(function (oResult) {
+          oUi.setProperty("/resumeAnalysis", oResult);
+          oUi.setProperty("/analysisLoading", false);
+        })
+        .catch(function (oError) {
+          oUi.setProperty("/analysisLoading", false);
+          MessageBox.error(that._t("errResumeAnalysis", [oError.message]));
+        });
+    },
+
+    onGenerateResumeInAnalysis: function () {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      api.request(oModel, "generateResumeFromProfile", {
+        method: "POST",
+        body: "{}"
+      })
+        .then(function (r) {
+          if (!r.ok) {
+            return r.json().catch(function () { return null; }).then(function (oErr) {
+              throw new Error((oErr && oErr.error && oErr.error.message) || ("HTTP " + r.status));
+            });
+          }
+          return r.json();
+        })
+        .then(function (oRes) {
+          MessageToast.show(that._t("msgResumeGenerated", [oRes.qualityScore || 0]));
+          return that._loadUserResumesForDialog();
+        })
+        .then(function () {
+          that.onRunResumeAnalysis();
+        })
+        .catch(function (oError) {
+          MessageBox.error(oError.message);
+        });
+    },
+
+    onNavToProfileFromAnalysis: function () {
+      this.onCloseResumeAnalysis();
+      this.getOwnerComponent().getRouter().navTo("ProfileResume");
+    },
+
+    onCloseResumeAnalysis: function () {
+      if (this._pResumeAnalysisDialog) {
+        this._pResumeAnalysisDialog.then(function (oDialog) {
+          oDialog.close();
+        });
+      }
     },
 
     onReportJobClosed: function (oEvent) {

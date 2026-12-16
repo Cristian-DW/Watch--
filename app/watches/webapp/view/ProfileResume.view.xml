@@ -271,6 +271,131 @@
           </Table>
         </VBox>
 
+        <!-- ── Mis Hojas de Vida (CV) ─────────────── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <VBox class="sapUiTinyMargin">
+            <MessageStrip
+              text="{i18n>resumePrivacyNotice}"
+              type="Information"
+              showIcon="true"
+              class="sapUiSmallMarginBottom" />
+            <MessageStrip
+              visible="{= ${profileUi>/resumePrivacyAlertCount} > 0 }"
+              text="{i18n>resumePrivacyWarningBanner}"
+              type="Warning"
+              showIcon="true"
+              class="sapUiSmallMarginBottom" />
+          </VBox>
+          <Table
+            id="resumesTable"
+            noDataText="{i18n>emptyResumes}"
+            items="{profileUi>/resumes}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>profileSectionResumes}" />
+                <ToolbarSpacer />
+                <Button
+                  id="btnGenerateResume"
+                  icon="sap-icon://create-form"
+                  text="{i18n>btnGenerateResumeFromProfile}"
+                  type="Transparent"
+                  enabled="{profileUi>/exists}"
+                  press="onGenerateResumeFromProfile" />
+                <Button
+                  id="btnAddResume"
+                  icon="sap-icon://add"
+                  text="{i18n>btnAddResume}"
+                  type="Emphasized"
+                  press="onOpenAddResume" />
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colResumeTitle}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colResumeFormat}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" hAlign="Center"><Text text="{i18n>colResumeQuality}" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colResumeSkills}" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colResumeExpires}" /></Column>
+              <Column hAlign="End"><Text text="{i18n>colActions}" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem vAlign="Middle">
+                <cells>
+                  <VBox>
+                    <HBox alignItems="Center" wrap="Wrap">
+                      <ObjectIdentifier title="{profileUi>title}" text="v{profileUi>version}" class="sapUiSmallMarginEnd" />
+                      <ObjectStatus
+                        visible="{profileUi>isPrimary}"
+                        text="{i18n>badgePrimaryResume}"
+                        icon="sap-icon://favorite"
+                        state="Success" />
+                    </HBox>
+                    <ObjectStatus
+                      visible="{= (${profileUi>privacyWarnings} || []).length > 0 }"
+                      text="{i18n>badgePrivacyWarning}"
+                      icon="sap-icon://warning2"
+                      state="Warning"
+                      class="sapUiTinyMarginTop" />
+                  </VBox>
+                  <Text text="{path: 'profileUi>sourceFormat', formatter: 'formatter.resumeFormatText'}" />
+                  <ObjectStatus
+                    text="{profileUi>qualityScore}/100"
+                    state="{path: 'profileUi>qualityScore', formatter: 'formatter.fitScoreState'}" />
+                  <Text text="{path: 'profileUi>extractedSkillsJson', formatter: 'formatter.formatTopSkills'}" wrapping="true" />
+                  <Text text="{path: 'profileUi>expiresAt', type: 'sap.ui.model.type.Date', formatOptions: { style: 'medium' }}" />
+                  <HBox justifyContent="End" alignItems="Center">
+                    <Button
+                      icon="sap-icon://favorite"
+                      tooltip="{i18n>tooltipSetPrimaryResume}"
+                      type="Transparent"
+                      visible="{= !${profileUi>isPrimary} }"
+                      press="onSetPrimaryResume" />
+                    <Button icon="sap-icon://edit" tooltip="{i18n>tooltipEdit}" type="Transparent" press="onOpenEditResume" />
+                    <Button icon="sap-icon://delete" tooltip="{i18n>tooltipDelete}" type="Transparent" press="onDeleteResume" />
+                  </HBox>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+
+        <!-- ── Historial Reciente de Análisis CV vs. Vacante ── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <Table
+            id="resumeAnalysesTable"
+            noDataText="{i18n>emptyResumeAnalyses}"
+            items="{profileUi>/recentAnalyses}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>profileSectionResumeAnalyses}" />
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colJobTitle}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colResumeTitle}" /></Column>
+              <Column hAlign="Center"><Text text="{i18n>labelAdvisoryFit}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" hAlign="Center"><Text text="{i18n>labelSkillCoverage}" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAiMode}" /></Column>
+              <Column hAlign="End"><Text text="{i18n>colActions}" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem vAlign="Middle">
+                <cells>
+                  <ObjectIdentifier title="{profileUi>jobTitle}" text="{profileUi>jobCompany}" />
+                  <Text text="{profileUi>resumeTitle}" />
+                  <ObjectStatus
+                    text="{profileUi>overallFitScore} %"
+                    state="{path: 'profileUi>overallFitScore', formatter: 'formatter.fitScoreState'}" />
+                  <Text text="{profileUi>skillCoveragePct} %" />
+                  <Text text="{path: 'profileUi>aiMode', formatter: 'formatter.aiModeText'}" />
+                  <HBox justifyContent="End">
+                    <Button icon="sap-icon://delete" tooltip="{i18n>tooltipDelete}" type="Transparent" press="onDeleteResumeAnalysis" />
+                  </HBox>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+
         <!-- ── Privacidad y Control de Datos (Ley 1581) ── -->
         <VBox class="watchCard">
           <VBox class="sapUiSmallMargin">

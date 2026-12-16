@@ -1,0 +1,174 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  core:require="{ formatter: 'watch/watches/model/formatter' }">
+
+  <Dialog
+    id="resumeAnalysisDialog"
+    title="{i18n>resumeAnalysisDialogTitle}"
+    contentWidth="720px"
+    type="Message">
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <ObjectHeader
+          title="{detailUi>/resumeAnalysisJob/title}"
+          intro="{detailUi>/resumeAnalysisJob/company}"
+          responsive="true">
+          <attributes>
+            <ObjectAttribute title="{i18n>colLocation}" text="{detailUi>/resumeAnalysisJob/location}" />
+            <ObjectAttribute title="{i18n>colJobSource}" text="{detailUi>/resumeAnalysisJob/source}" />
+          </attributes>
+        </ObjectHeader>
+
+        <!-- Selector de CV -->
+        <VBox visible="{= (${detailUi>/resumes} || []).length > 0 }" class="sapUiSmallMarginTop">
+          <HBox alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+            <Label text="{i18n>labelSelectResume}" labelFor="selResumeVersion" class="sapUiSmallMarginEnd" />
+            <Select
+              id="selResumeVersion"
+              selectedKey="{detailUi>/selectedResumeId}"
+              items="{detailUi>/resumes}"
+              class="sapUiSmallMarginEnd">
+              <core:Item key="{detailUi>ID}" text="{= 'v' + ${detailUi>version} + ' · ' + ${detailUi>title} + (${detailUi>isPrimary} ? ' ★' : '') }" />
+            </Select>
+            <Button
+              id="btnRunResumeAnalysis"
+              text="{i18n>btnRunResumeAnalysis}"
+              icon="sap-icon://document-text"
+              type="Emphasized"
+              busy="{detailUi>/analysisLoading}"
+              press=".onRunResumeAnalysis" />
+          </HBox>
+        </VBox>
+
+        <!-- Estado vacío cuando aún no hay CV -->
+        <VBox visible="{= (${detailUi>/resumes} || []).length === 0 }" class="sapUiSmallMarginTop">
+          <MessageStrip
+            text="{i18n>emptyResumesForAnalysis}"
+            type="Warning"
+            showIcon="true"
+            class="sapUiSmallMarginBottom" />
+          <HBox wrap="Wrap">
+            <Button
+              text="{i18n>btnGenerateResumeFromProfile}"
+              icon="sap-icon://create-form"
+              type="Emphasized"
+              press=".onGenerateResumeInAnalysis"
+              class="sapUiSmallMarginEnd" />
+            <Button
+              text="{i18n>btnGoToProfileResumes}"
+              icon="sap-icon://person-placeholder"
+              press=".onNavToProfileFromAnalysis" />
+          </HBox>
+        </VBox>
+
+        <!-- Resultados del análisis -->
+        <VBox visible="{= !!${detailUi>/resumeAnalysis} }" class="sapUiSmallMarginTop">
+          <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiSmallMarginBottom">
+            <ObjectNumber
+              number="{detailUi>/resumeAnalysis/overallFitScore} %"
+              unit="{i18n>labelAdvisoryFit}"
+              state="{path: 'detailUi>/resumeAnalysis/overallFitScore', formatter: 'formatter.fitScoreState'}" />
+            <HBox wrap="Wrap">
+              <ObjectStatus
+                title="{i18n>labelSkillCoverage}"
+                text="{detailUi>/resumeAnalysis/skillCoveragePct} %"
+                state="Information"
+                class="sapUiSmallMarginEnd" />
+              <ObjectStatus
+                title="{i18n>colResumeQuality}"
+                text="{detailUi>/resumeAnalysis/qualityScore}/100"
+                state="{path: 'detailUi>/resumeAnalysis/qualityScore', formatter: 'formatter.fitScoreState'}"
+                class="sapUiSmallMarginEnd" />
+              <ObjectStatus
+                text="{path: 'detailUi>/resumeAnalysis/aiMode', formatter: 'formatter.aiModeText'}"
+                state="None" />
+            </HBox>
+          </HBox>
+
+          <Text
+            text="{detailUi>/resumeAnalysis/explanation}"
+            wrapping="true"
+            class="sapUiSmallMarginBottom" />
+
+          <VBox visible="{= (${detailUi>/resumeAnalysis/privacyWarnings} || []).length > 0 }" class="sapUiTinyMarginBottom">
+            <List items="{detailUi>/resumeAnalysis/privacyWarnings}" showSeparators="None">
+              <CustomListItem>
+                <MessageStrip text="{detailUi>message}" type="Warning" showIcon="true" class="sapUiTinyMarginBottom" />
+              </CustomListItem>
+            </List>
+          </VBox>
+
+          <VBox visible="{= (${detailUi>/resumeAnalysis/matchedSkills} || []).length > 0 }" class="sapUiTinyMarginTop">
+            <Label text="{i18n>labelMatchedSkills}" />
+            <HBox wrap="Wrap" items="{detailUi>/resumeAnalysis/matchedSkills}" class="sapUiTinyMarginTop">
+              <ObjectStatus text="{detailUi>}" state="Success" icon="sap-icon://accept" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+            </HBox>
+          </VBox>
+
+          <VBox visible="{= (${detailUi>/resumeAnalysis/missingInProfile} || []).length > 0 }" class="sapUiTinyMarginTop">
+            <Label text="{i18n>labelSkillsInProfileNotCv}" />
+            <HBox wrap="Wrap" items="{detailUi>/resumeAnalysis/missingInProfile}" class="sapUiTinyMarginTop">
+              <ObjectStatus text="{detailUi>}" state="Information" icon="sap-icon://synchronize" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+            </HBox>
+          </VBox>
+
+          <VBox visible="{= (${detailUi>/resumeAnalysis/realGaps} || []).length > 0 }" class="sapUiTinyMarginTop">
+            <Label text="{i18n>labelSkillsRealGaps}" />
+            <HBox wrap="Wrap" items="{detailUi>/resumeAnalysis/realGaps}" class="sapUiTinyMarginTop">
+              <ObjectStatus text="{detailUi>}" state="Warning" icon="sap-icon://hint" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+            </HBox>
+          </VBox>
+
+          <VBox visible="{= (${detailUi>/resumeAnalysis/keywordGaps} || []).length > 0 }" class="sapUiTinyMarginTop">
+            <Label text="{i18n>labelKeywordGaps}" />
+            <HBox wrap="Wrap" items="{detailUi>/resumeAnalysis/keywordGaps}" class="sapUiTinyMarginTop">
+              <ObjectStatus text="{detailUi>}" state="None" icon="sap-icon://tag" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+            </HBox>
+          </VBox>
+
+          <VBox visible="{= (${detailUi>/resumeAnalysis/suggestions} || []).length > 0 }" class="sapUiSmallMarginTop">
+            <Label text="{i18n>sectionResumeSuggestions}" />
+            <List items="{detailUi>/resumeAnalysis/suggestions}" showSeparators="Inner" class="sapUiTinyMarginTop">
+              <CustomListItem>
+                <VBox class="sapUiTinyMargin">
+                  <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap">
+                    <Title text="{detailUi>title}" level="H6" wrapping="true" />
+                    <HBox>
+                      <ObjectStatus
+                        text="{path: 'detailUi>priority', formatter: 'formatter.suggestionPriorityText'}"
+                        state="{path: 'detailUi>priority', formatter: 'formatter.suggestionPriorityState'}"
+                        class="sapUiTinyMarginEnd" />
+                      <ObjectStatus
+                        text="{path: 'detailUi>category', formatter: 'formatter.suggestionCategoryText'}"
+                        state="Information" />
+                    </HBox>
+                  </HBox>
+                  <Text text="{detailUi>rationale}" wrapping="true" class="sapUiTinyMarginTop" />
+                  <Text text="{i18n>labelSuggestionAction}: {detailUi>actionTip}" wrapping="true" class="sapUiTinyMarginTop" />
+                  <Text text="{i18n>labelSuggestionEvidence}: {detailUi>evidence}" wrapping="true" class="watchSkillsLine sapUiTinyMarginTop" />
+                </VBox>
+              </CustomListItem>
+            </List>
+          </VBox>
+
+          <MessageStrip
+            type="Information"
+            showIcon="true"
+            visible="{= !!${detailUi>/resumeAnalysis/disclaimer} }"
+            text="{detailUi>/resumeAnalysis/disclaimer}"
+            class="sapUiSmallMarginTop" />
+        </VBox>
+      </VBox>
+    </content>
+
+    <buttons>
+      <Button
+        text="{i18n>btnClose}"
+        press=".onCloseResumeAnalysis" />
+    </buttons>
+
+  </Dialog>
+
+</core:FragmentDefinition>
