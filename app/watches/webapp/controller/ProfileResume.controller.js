@@ -78,9 +78,13 @@ sap.ui.define([
         skills: [],
         experiences: [],
         educations: [],
+        resumes: [],
+        recentAnalyses: [],
+        resumePrivacyAlertCount: 0,
         skillDialog: { isEdit: false, ID: null, name: "", category: "TECHNICAL", level: "INTERMEDIATE", years: "" },
         expDialog: { isEdit: false, ID: null, roleTitle: "", organization: "", sector: "", startDate: "", endDate: "", isCurrent: false, responsibilities: "", achievements: "" },
-        eduDialog: { isEdit: false, ID: null, institution: "", degree: "", fieldOfStudy: "", startYear: "", endYear: "" }
+        eduDialog: { isEdit: false, ID: null, institution: "", degree: "", fieldOfStudy: "", startYear: "", endYear: "" },
+        resumeDialog: { isEdit: false, ID: null, title: "", sourceFormat: "PLAIN_TEXT", isPrimary: true, rawText: "" }
       }), "profileUi");
 
       this.getOwnerComponent().getRouter()
@@ -94,6 +98,7 @@ sap.ui.define([
 
     _onRouteMatched: function () {
       this._loadProfile();
+      this._loadResumes();
     },
 
     onNavToJobs: function () {
@@ -503,6 +508,183 @@ sap.ui.define([
         });
     },
 
+    _loadResumes: function () {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      return fetch(oModel.getServiceUrl() + "myResumes()", { headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (!r.ok) { return parseError(r); }
+          return r.json();
+        })
+        .then(function (oResPayload) {
+          var oUi = that.getView().getModel("profileUi");
+          var aResumes = (oResPayload && oResPayload.resumes) || [];
+          var iWarnCount = aResumes.filter(function (r) {
+            return (r.privacyWarnings || []).length > 0;
+          }).length;
+          oUi.setProperty("/resumes", aResumes);
+          oUi.setProperty("/recentAnalyses", (oResPayload && oResPayload.recentAnalyses) || []);
+          oUi.setProperty("/resumePrivacyAlertCount", iWarnCount);
+        })
+        .catch(function () {});
+    },
+
+    onOpenAddResume: function () {
+      var aCurrent = this.getView().getModel("profileUi").getProperty("/resumes") || [];
+      this.getView().getModel("profileUi").setProperty("/resumeDialog", {
+        isEdit: false,
+        ID: null,
+        title: "",
+        sourceFormat: "PLAIN_TEXT",
+        isPrimary: aCurrent.length === 0,
+        rawText: ""
+      });
+      this._openFragment("_pResumeDialog", "watch.watches.view.ResumeDialog");
+    },
+
+    onOpenEditResume: function (oEvent) {
+      var oRow = oEvent.getSource().getBindingContext("profileUi").getObject();
+      this.getView().getModel("profileUi").setProperty("/resumeDialog", {
+        isEdit: true,
+        ID: oRow.ID,
+        title: oRow.title || "",
+        sourceFormat: oRow.sourceFormat || "PLAIN_TEXT",
+        isPrimary: Boolean(oRow.isPrimary),
+        rawText: oRow.rawText || ""
+      });
+      this._openFragment("_pResumeDialog", "watch.watches.view.ResumeDialog");
+    },
+
+    onSaveResumeDialog: function () {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      var oDlg = this.getView().getModel("profileUi").getProperty("/resumeDialog");
+      var sTitle = String(oDlg.title || "").trim();
+      var sRawText = String(oDlg.rawText || "").trim();
+      if (!sTitle) {
+        MessageBox.error(this._t("errResumeTitleRequired"));
+        return;
+      }
+      if (sRawText.length < 20) {
+        MessageBox.error(this._t("errResumeTextTooShort"));
+        return;
+      }
+
+      this._ensureProfileId()
+        .then(function (sProfileId) {
+          var oPayload = {
+            title: sTitle,
+            sourceFormat: oDlg.sourceFormat || "PLAIN_TEXT",
+            isPrimary: Boolean(oDlg.isPrimary),
+            rawText: sRawText
+          };
+          if (oDlg.isEdit && oDlg.ID) {
+            return api.request(oModel, "Resumes(" + oDlg.ID + ")", {
+              method: "PATCH",
+              body: JSON.stringify(oPayload)
+            });
+          }
+          oPayload.profile_ID = sProfileId;
+          return api.request(oModel, "Resumes", {
+            method: "POST",
+            body: JSON.stringify(oPayload)
+          });
+        })
+        .then(function (r) {
+          if (!r.ok) { return parseError(r); }
+          return r.json();
+        })
+        .then(function () {
+          that.onCloseResumeDialog();
+          return Promise.all([that._loadProfile(), that._loadResumes()]);
+        })
+        .then(function () {
+          MessageToast.show(that._t("msgResumeSaved"));
+        })
+        .catch(function (oErr) {
+          MessageBox.error(oErr.message);
+        });
+    },
+
+    onCloseResumeDialog: function () {
+      this._closeFragment("_pResumeDialog");
+    },
+
+    onGenerateResumeFromProfile: function () {
+      var that = this;
+      var oModel = this.getOwnerComponent().getModel();
+      api.request(oModel, "generateResumeFromProfile", {
+        method: "POST",
+        body: "{}"
+      })
+        .then(function (r) {
+          if (!r.ok) { return parseError(r); }
+          return r.json();
+        })
+        .then(function (oRes) {
+          return that._loadResumes().then(function () {
+            MessageToast.show(that._t("msgResumeGenerated", [oRes.qualityScore || 0]));
+          });
+        })
+        .catch(function (oErr) {
+          MessageBox.error(oErr.message);
+        });
+    },
+
+    onSetPrimaryResume: function (oEvent) {
+      var that = this;
+      var oRow = oEvent.getSource().getBindingContext("profileUi").getObject();
+      var oModel = this.getOwnerComponent().getModel();
+      api.request(oModel, "Resumes(" + oRow.ID + ")/WatchService.setAsPrimary", {
+        method: "POST",
+        body: "{}"
+      })
+        .then(function (r) {
+          if (!r.ok) { return parseError(r); }
+          return that._loadResumes();
+        })
+        .then(function () {
+          MessageToast.show(that._t("msgResumeSetPrimary"));
+        })
+        .catch(function (oErr) {
+          MessageBox.error(oErr.message);
+        });
+    },
+
+    onDeleteResume: function (oEvent) {
+      var that = this;
+      var oRow = oEvent.getSource().getBindingContext("profileUi").getObject();
+      var oModel = this.getOwnerComponent().getModel();
+      api.request(oModel, "Resumes(" + oRow.ID + ")", { method: "DELETE" })
+        .then(function (r) {
+          if (!r.ok) { return parseError(r); }
+          return that._loadResumes();
+        })
+        .then(function () {
+          MessageToast.show(that._t("msgRecordDeleted"));
+        })
+        .catch(function (oErr) {
+          MessageBox.error(oErr.message);
+        });
+    },
+
+    onDeleteResumeAnalysis: function (oEvent) {
+      var that = this;
+      var oRow = oEvent.getSource().getBindingContext("profileUi").getObject();
+      var oModel = this.getOwnerComponent().getModel();
+      api.request(oModel, "ResumeAnalyses(" + oRow.ID + ")", { method: "DELETE" })
+        .then(function (r) {
+          if (!r.ok) { return parseError(r); }
+          return that._loadResumes();
+        })
+        .then(function () {
+          MessageToast.show(that._t("msgRecordDeleted"));
+        })
+        .catch(function (oErr) {
+          MessageBox.error(oErr.message);
+        });
+    },
+
     // ── Privacidad y Supresión (Ley 1581 de 2012) ────
 
     onSavePrivacyPress: function () {
@@ -559,7 +741,7 @@ sap.ui.define([
             })
             .then(function (oRes) {
               MessageToast.show(that._t("msgProfileDeletedAll", [oRes.unlinkedWatches || 0]));
-              return that._loadProfile();
+              return Promise.all([that._loadProfile(), that._loadResumes()]);
             })
             .catch(function (oErr) {
               MessageBox.error(oErr.message);

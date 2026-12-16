@@ -153,6 +153,27 @@ sap.ui.define([], function () {
     workModeText: function (s) { return s ? text("workMode." + s) : ""; },
     rankingModeText: function (s) { return s ? text("rankingMode." + s) : ""; },
     rankingBackendText: function (s) { return s ? text("rankingBackend." + s) : ""; },
+    resumeFormatText: function (s) { return s ? text("resumeFormat." + s) : ""; },
+    aiModeText: function (s) { return s ? text("aiMode." + s) : ""; },
+    suggestionCategoryText: function (s) { return s ? text("suggestionCategory." + s) : ""; },
+    suggestionPriorityText: function (iPrio) {
+      if (iPrio === 1) { return text("priority.1"); }
+      if (iPrio === 2) { return text("priority.2"); }
+      return text("priority.3");
+    },
+    suggestionPriorityState: function (iPrio) {
+      if (iPrio === 1) { return "Error"; }
+      if (iPrio === 2) { return "Warning"; }
+      return "Information";
+    },
+    fitScoreState: function (iScore) {
+      var n = Number(iScore);
+      if (isNaN(n)) { return "None"; }
+      if (n >= 75) { return "Success"; }
+      if (n >= 50) { return "Information"; }
+      if (n >= 30) { return "Warning"; }
+      return "None";
+    },
 
     formatScorePct: function (vScore) {
       if (vScore === null || vScore === undefined || vScore === "") { return "—"; }

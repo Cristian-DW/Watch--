@@ -144,6 +144,11 @@
         type="Emphasized"
         press=".onOpenSelectedJobExternal" />
       <Button
+        id="btnAnalyzeResumeFromPreview"
+        text="{i18n>btnAnalyzeResumeForJob}"
+        icon="sap-icon://document-text"
+        press=".onOpenResumeAnalysisFromPreview" />
+      <Button
         id="btnReportSelectedJobClosed"
         visible="{= ${detailUi>/selectedJob/linkStatus} !== 'EXPIRED' }"
         text="{i18n>btnReportClosed}"

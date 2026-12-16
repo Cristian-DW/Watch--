@@ -196,6 +196,11 @@
                   <HBox justifyContent="End" alignItems="Center">
                     <ObjectStatus text="{source}" state="Information" class="sapUiTinyMarginEnd" />
                     <Button
+                      icon="sap-icon://document-text"
+                      tooltip="{i18n>tooltipAnalyzeResume}"
+                      type="Transparent"
+                      press="onOpenResumeAnalysis" />
+                    <Button
                       icon="sap-icon://detail-view"
                       tooltip="{i18n>tooltipJobPreview}"
                       type="Transparent"
