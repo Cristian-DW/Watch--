@@ -7,6 +7,7 @@ const { getConfig } = require('./monitoring/config');
 const { sanitizeSensitiveText } = require('./ai/guardrails');
 const { rankJobs, loadRankingContextForWatch, RANKING_MODES } = require('./ai/hybrid-ranker');
 const { registerProfileHandlers } = require('./profile/profile-service');
+const { registerResumeHandlers } = require('./resume/resume-service');
 
 const LOG = cds.log('watch-service');
 
@@ -672,5 +673,8 @@ module.exports = function WatchService() {
 
   // ── Perfil profesional, preferencias y privacidad ──────
   registerProfileHandlers(this, { ownerOf });
+
+  // ── Hojas de vida y análisis comparativo frente a vacantes ─
+  registerResumeHandlers(this, { ownerOf });
 
 };

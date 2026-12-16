@@ -139,6 +139,36 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   /** Borrado integral bajo demanda de perfil y composiciones en cascada, desvinculando Watches del usuario. */
   action deleteMyProfileData() returns DeleteProfileResult;
 
+  // ── Hojas de vida y análisis comparativo frente a vacantes (Iteración 3.4) ──
+
+  @(restrict: [
+    { grant: 'CREATE', to: 'WatchUser' },
+    { grant: ['READ', 'UPDATE', 'DELETE', 'setAsPrimary'], to: 'WatchUser', where: 'profile.ownerId = $user or profile.createdBy = $user' }
+  ])
+  entity Resumes as projection on watch.Resumes actions {
+    /** Marca esta versión de hoja de vida como principal del candidato. */
+    action setAsPrimary() returns Resumes;
+  };
+
+  @(restrict: [
+    { grant: ['READ', 'DELETE'], to: 'WatchUser', where: 'profile.ownerId = $user or profile.createdBy = $user' }
+  ])
+  @(Capabilities: {
+    InsertRestrictions.Insertable: false,
+    UpdateRestrictions.Updatable : false,
+    DeleteRestrictions.Deletable : true
+  })
+  entity ResumeAnalyses as projection on watch.ResumeAnalyses;
+
+  /** Devuelve las versiones de CV del usuario, advertencias de privacidad e historial de análisis. */
+  function myResumes() returns ResumesOverviewPayload;
+
+  /** Genera automáticamente una versión estructurada de CV desde el perfil profesional actual. */
+  action generateResumeFromProfile(title : String) returns ResumeOperationResult;
+
+  /** Analiza una versión de CV (o la principal si se omite) frente a una vacante del usuario. */
+  action analyzeResumeForJob(resumeId : UUID, jobPostingId : UUID) returns ResumeAnalysisPayload;
+
   type RunResult {
     status   : String;
     found    : Integer;
@@ -311,5 +341,102 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   type DeleteProfileResult {
     deleted         : Boolean;
     unlinkedWatches : Integer;
+  }
+
+  type PrivacyWarningItem {
+    code    : String;
+    label   : String;
+    message : String;
+  }
+
+  type ResumeItem {
+    ID                  : UUID;
+    profile_ID          : UUID;
+    title               : String;
+    version             : Integer;
+    isPrimary           : Boolean;
+    sourceFormat        : String;
+    rawText             : String;
+    qualityScore        : Integer;
+    extractedSkillsJson : String;
+    privacyWarnings     : array of PrivacyWarningItem;
+    expiresAt           : Timestamp;
+    createdAt           : Timestamp;
+    modifiedAt          : Timestamp;
+  }
+
+  type ResumeSuggestionItem {
+    category  : String;
+    priority  : Integer;
+    title     : String;
+    rationale : String;
+    evidence  : String;
+    actionTip : String;
+  }
+
+  type MissingSkillDetail {
+    name           : String;
+    normalizedName : String;
+    status         : String;
+  }
+
+  type ResumeAnalysisItem {
+    ID               : UUID;
+    resume_ID        : UUID;
+    resumeTitle      : String;
+    jobPosting_ID    : UUID;
+    jobTitle         : String;
+    jobCompany       : String;
+    overallFitScore  : Integer;
+    skillCoveragePct : Decimal(5, 2);
+    matchedSkills    : array of String;
+    missingSkills    : array of String;
+    keywordGaps      : array of String;
+    suggestions      : array of ResumeSuggestionItem;
+    explanation      : String;
+    aiMode           : String;
+    sourceTrace      : String;
+    disclaimer       : String;
+    createdAt        : Timestamp;
+  }
+
+  type ResumesOverviewPayload {
+    hasProfile        : Boolean;
+    hasPrivacyConsent : Boolean;
+    retentionDays     : Integer;
+    resumes           : array of ResumeItem;
+    recentAnalyses    : array of ResumeAnalysisItem;
+    disclaimer        : String;
+  }
+
+  type ResumeOperationResult {
+    resume          : ResumeItem;
+    qualityScore    : Integer;
+    privacyWarnings : array of PrivacyWarningItem;
+  }
+
+  type ResumeAnalysisPayload {
+    analysisId            : UUID;
+    resumeId              : UUID;
+    resumeTitle           : String;
+    jobPostingId          : UUID;
+    jobTitle              : String;
+    jobCompany            : String;
+    overallFitScore       : Integer;
+    skillCoveragePct      : Decimal(5, 2);
+    qualityScore          : Integer;
+    semanticSimilarity    : Decimal(5, 4);
+    semanticBackend       : String;
+    matchedSkills         : array of String;
+    missingInProfile      : array of String;
+    realGaps              : array of String;
+    missingSkillsDetailed : array of MissingSkillDetail;
+    keywordGaps           : array of String;
+    suggestions           : array of ResumeSuggestionItem;
+    privacyWarnings       : array of PrivacyWarningItem;
+    explanation           : String;
+    aiMode                : String;
+    sourceTrace           : String;
+    disclaimer            : String;
   }
 }
