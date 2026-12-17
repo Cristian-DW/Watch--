@@ -11,6 +11,26 @@ const { normalizeSkill, findCanonicalSkill, extractSkillsFromText } = require('.
 const { computeSemanticSimilarities } = require('../ai/embeddings');
 const { CAREER_SUPPORT_DISCLAIMER, sanitizeSensitiveText } = require('../ai/guardrails');
 
+const SECTOR_CORE_SKILLS = {
+  SOFTWARE_IT: ['SAP BTP', 'Node.js', 'TypeScript', 'Python', 'SQL', 'REST API', 'Docker', 'Git', 'Scrum', 'CI/CD'],
+  BUSINESS_FINANCE: ['FP&A', 'Financial Modeling', 'Microsoft Excel', 'NIIF / IFRS', 'KPIs', 'Financial Audit', 'Power BI'],
+  MARKETING_SALES: ['Digital Marketing', 'SEO', 'SEM', 'Google Analytics', 'CRM', 'B2B Sales', 'Content Marketing'],
+  OPERATIONS_LOGISTICS: ['Supply Chain', 'Inventory Management', 'Logistics', 'Lean Manufacturing', 'Quality Management', 'KPIs', 'Procurement'],
+  EDUCATION_HEALTH: ['Instructional Design', 'E-Learning', 'Teaching & Pedagogy', 'Occupational Health & Safety', 'Clinical Care', 'Communication']
+};
+
+function mapCategoryToPilotSector(targetSector) {
+  const code = String(targetSector || '').toUpperCase();
+  if (['JOB_SAP_ERP', 'JOB_SOFTWARE_DEV', 'JOB_CLOUD_DEVOPS', 'JOB_DATA_AI', 'JOB_CYBERSECURITY', 'JOB_PRODUCT_AGILE'].includes(code)) {
+    return 'SOFTWARE_IT';
+  }
+  if (['JOB_BUSINESS_FINANCE', 'JOB_ADMIN_HR'].includes(code)) return 'BUSINESS_FINANCE';
+  if (['JOB_MARKETING_SALES', 'JOB_DESIGN_CREATIVE'].includes(code)) return 'MARKETING_SALES';
+  if (['JOB_OPERATIONS_LOGISTICS', 'JOB_ENGINEERING_INDUSTRIAL'].includes(code)) return 'OPERATIONS_LOGISTICS';
+  if (['JOB_EDUCATION_LEGAL', 'JOB_HEALTH_SCIENCE'].includes(code)) return 'EDUCATION_HEALTH';
+  return null;
+}
+
 const ADDRESS_LINE_REGEX = /\b(?:direcci[oó]n(?:\s+de\s+residencia)?|domicilio|home\s+address|street\s+address|address)\s*[:=\-]?\s*(?:calle|cll?\.?|carrera|cra?\.?|avenida|av\.?|transversal|tv\.?|diagonal|dg\.?|manzana|mz\.?|apt\.?|#)?[^\n;|]{4,60}/gi;
 const STREET_PATTERN_REGEX = /\b(?:calle|cll\.?|carrera|cra\.?|transversal|diagonal|avenida)\s+\d{1,3}[a-z]?(?:\s*(?:#|no\.?|nro\.?)\s*\d{1,3}[a-z]?(?:\s*-\s*\d{1,3})?)\b/gi;
 
@@ -487,10 +507,154 @@ async function analyzeResumeAgainstJob({
   };
 }
 
+/**
+ * Genera recomendaciones generales accionables e inmediatas para fortalecer un CV
+ * sin requerir compararlo previamente contra una vacante específica.
+ */
+function generateGeneralResumeRecommendations({ rawText, qualityReport = null, parsedProfile = null } = {}) {
+  const evalRes = qualityReport || evaluateResumeQuality(rawText || '');
+  const recommendations = [];
+  const breakdown = evalRes.breakdown || {};
+  const detectedSections = (breakdown.sections && breakdown.sections.detected) || {};
+
+  // 1. Privacidad (prioridad alta)
+  if ((evalRes.privacyWarnings || []).length > 0) {
+    recommendations.push({
+      category: 'PRIVACY',
+      priority: 1,
+      title: `Retira datos personales o sensibles innecesarios (${evalRes.privacyWarnings.length})`,
+      rationale: 'La hoja de vida incluye atributos que no aportan a la evaluación profesional y pueden introducir sesgos o riesgos de seguridad.',
+      evidence: evalRes.privacyWarnings.map((w) => w.label).join(', '),
+      actionTip: 'Elimina cédula/documento, edad, fecha de nacimiento, estado civil y dirección domiciliaria exacta; conserva solo ciudad y país.'
+    });
+  }
+
+  // 2. Secciones esenciales faltantes
+  const missingCore = Object.entries(detectedSections)
+    .filter(([, ok]) => !ok)
+    .map(([sec]) => sec);
+  if (missingCore.length > 0) {
+    const labelMap = {
+      summary: 'Resumen profesional',
+      experience: 'Experiencia laboral',
+      education: 'Educación / formación',
+      skills: 'Habilidades y herramientas'
+    };
+    recommendations.push({
+      category: 'STRUCTURE',
+      priority: 1,
+      title: `Completa las secciones esenciales faltantes (${missingCore.map((k) => labelMap[k] || k).join(', ')})`,
+      rationale: 'Un CV sin estas secciones dificulta la lectura por reclutadores y sistemas ATS, reduciendo el puntaje estructural.',
+      evidence: `Secciones detectadas: ${breakdown.sections ? breakdown.sections.score : 0}/35 pts`,
+      actionTip: 'Agrega encabezados claros para Resumen Profesional, Experiencia Laboral, Educación y Habilidades.'
+    });
+  }
+
+  // 3. Ausencia de logros cuantificables (señalando cargos sin métricas si están disponibles)
+  const metricsInfo = breakdown.quantifiableMetrics || { count: 0, score: 0 };
+  if (metricsInfo.count < 2) {
+    const experiences = (parsedProfile && Array.isArray(parsedProfile.experiences)) ? parsedProfile.experiences : [];
+    const rolesWithoutMetrics = experiences
+      .filter((exp) => {
+        const text = `${exp.responsibilities || ''} ${exp.achievements || ''}`;
+        return !METRIC_PATTERNS.some((rx) => {
+          rx.lastIndex = 0;
+          return rx.test(text);
+        });
+      })
+      .map((exp) => exp.roleTitle)
+      .filter(Boolean)
+      .slice(0, 3);
+
+    const evidenceRoles = rolesWithoutMetrics.length
+      ? `Cargos sin métricas detectadas: ${rolesWithoutMetrics.join(', ')}.`
+      : `Métricas cuantificables detectadas en el CV: ${metricsInfo.count}.`;
+
+    recommendations.push({
+      category: 'ACHIEVEMENTS',
+      priority: metricsInfo.count === 0 ? 1 : 2,
+      title: 'Incorpora logros cuantificables basados en resultados reales',
+      rationale: 'Las cifras verificables (porcentajes de mejora, ahorro en $, tiempos reducidos o volúmenes atendidos) demuestran impacto concreto frente a listas genéricas de funciones.',
+      evidence: `${evidenceRoles} Puntaje actual de logros: ${metricsInfo.score}/25.`,
+      actionTip: 'Revisa tus experiencias reales e incluye al menos 2 a 3 indicadores medibles que puedas respaldar en entrevista.'
+    });
+  }
+
+  // 4. Verbos de acción débiles, extensión o falta de viñetas
+  const verbsInfo = breakdown.actionVerbs || { count: 0, score: 0 };
+  const clarityInfo = breakdown.clarity || { wordCount: 0, hasBullets: false, score: 0 };
+  if (verbsInfo.count < 3 || clarityInfo.wordCount < 120 || clarityInfo.wordCount > 900 || !clarityInfo.hasBullets) {
+    const issues = [];
+    if (verbsInfo.count < 3) issues.push(`pocos verbos de acción (${verbsInfo.count} detectados)`);
+    if (clarityInfo.wordCount < 120) issues.push(`extensión muy breve (${clarityInfo.wordCount} palabras)`);
+    if (clarityInfo.wordCount > 900) issues.push(`extensión densa (${clarityInfo.wordCount} palabras; conviene sintetizar a 1-2 páginas)`);
+    if (!clarityInfo.hasBullets) issues.push('párrafos extensos sin viñetas');
+
+    recommendations.push({
+      category: 'CLARITY',
+      priority: 2,
+      title: 'Mejora la redacción con verbos de acción y viñetas escaneables',
+      rationale: `Se identificaron oportunidades de claridad: ${issues.join(', ')}.`,
+      evidence: `Verbos de acción: ${verbsInfo.score}/20 · Claridad y extensión: ${clarityInfo.score}/20 (${clarityInfo.wordCount} palabras).`,
+      actionTip: 'Redacta cada logro con viñetas breves iniciando con verbos directos (Lideré, Diseñé, Optimicé, Reduje, Implementé).'
+    });
+  }
+
+  // 5. Idiomas o certificaciones faltantes en perfil estructurado
+  if (parsedProfile) {
+    const hasLang = parsedProfile.languages && parsedProfile.languages.length > 0;
+    const hasCert = parsedProfile.certifications && parsedProfile.certifications.length > 0;
+    if (!hasLang || !hasCert) {
+      const missingOpt = [!hasLang && 'Idiomas (con nivel CEFR)', !hasCert && 'Certificaciones relevantes'].filter(Boolean);
+      recommendations.push({
+        category: 'STRUCTURE',
+        priority: 3,
+        title: `Incluye secciones complementarias de alto valor (${missingOpt.join(' y ')})`,
+        rationale: 'Explicitar idiomas y certificaciones reales mejora la precisión del perfil y el filtro frente a vacantes bilingües o especializadas.',
+        evidence: `No se detectaron en el CV: ${missingOpt.join(', ')}.`,
+        actionTip: 'Si cuentas con certificaciones oficiales o dominio de otro idioma, agrégalos indicando nivel o entidad emisora.'
+      });
+    }
+  }
+
+  // 6. Competencias clave del sector detectado (sin inventar)
+  const sectorKey = mapCategoryToPilotSector(
+    parsedProfile && parsedProfile.profile && parsedProfile.profile.targetSector
+  );
+  if (sectorKey && SECTOR_CORE_SKILLS[sectorKey]) {
+    const presentSet = new Set((evalRes.extractedSkills || []).map((s) => s.normalizedName));
+    const missingSectorSkills = SECTOR_CORE_SKILLS[sectorKey]
+      .filter((name) => !presentSet.has(normalizeSkill(name)))
+      .slice(0, 4);
+
+    if (missingSectorSkills.length) {
+      recommendations.push({
+        category: 'SECTOR_SKILLS',
+        priority: 3,
+        title: `Verifica si posees competencias frecuentes del sector (${missingSectorSkills.join(', ')})`,
+        rationale: `En el sector ${sectorKey}, estas herramientas y competencias suelen exigirse con frecuencia y no aparecen visibles en tu texto.`,
+        evidence: `Competencias detectadas actualmente: ${(evalRes.extractedSkills || []).length}.`,
+        actionTip: 'Visibilízalas en tu CV o perfil ÚNICAMENTE si realmente las dominas y las has aplicado; nunca agregues habilidades que no poseas.'
+      });
+    }
+  }
+
+  recommendations.sort((a, b) => a.priority - b.priority);
+
+  return {
+    qualityScore: evalRes.qualityScore,
+    breakdown: evalRes.breakdown,
+    privacyWarnings: evalRes.privacyWarnings,
+    recommendations,
+    disclaimer: CAREER_SUPPORT_DISCLAIMER
+  };
+}
+
 module.exports = {
   inspectResumePrivacy,
   evaluateResumeQuality,
   buildStructuredResumeText,
   extractKeywordGaps,
-  analyzeResumeAgainstJob
+  analyzeResumeAgainstJob,
+  generateGeneralResumeRecommendations
 };

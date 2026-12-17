@@ -10,7 +10,9 @@
     "@sap/cds": "^9",
     "@sap/xssec": "^4",
     "express": "^4",
-    "nodemailer": "^7.0.13"
+    "mammoth": "^1.13.1",
+    "nodemailer": "^7.0.13",
+    "pdf-parse": "^1.1.4"
   },
   "devDependencies": {
     "@cap-js/cds-test": "^1",
@@ -26,6 +28,11 @@
     "test": "npx jest --silent"
   },
   "cds": {
+    "server": {
+      "body_parser": {
+        "limit": "5mb"
+      }
+    },
     "requires": {
       "db": "sql",
       "html5-repo": true,

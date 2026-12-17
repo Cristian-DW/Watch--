@@ -169,6 +169,24 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   /** Analiza una versión de CV (o la principal si se omite) frente a una vacante del usuario. */
   action analyzeResumeForJob(resumeId : UUID, jobPostingId : UUID) returns ResumeAnalysisPayload;
 
+  /** Extrae texto y estructura completa de perfil desde un archivo (.pdf, .docx, .txt, .md) o texto pegado. */
+  action parseUploadedResume(
+    fileName      : String,
+    mimeType      : String,
+    contentBase64 : LargeString,
+    rawText       : LargeString
+  ) returns ParsedResumePreviewPayload;
+
+  /** Guarda el CV importado y diligencia el perfil profesional y sus colecciones en modo MERGE o REPLACE. */
+  action applyResumeToProfile(
+    title             : String,
+    rawText           : LargeString,
+    sourceFormat      : String,
+    parsedProfileJson : LargeString,
+    mergeMode         : String,
+    setAsPrimary      : Boolean
+  ) returns ApplyResumeResult;
+
   type RunResult {
     status   : String;
     found    : Integer;
@@ -350,19 +368,20 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   }
 
   type ResumeItem {
-    ID                  : UUID;
-    profile_ID          : UUID;
-    title               : String;
-    version             : Integer;
-    isPrimary           : Boolean;
-    sourceFormat        : String;
-    rawText             : String;
-    qualityScore        : Integer;
-    extractedSkillsJson : String;
-    privacyWarnings     : array of PrivacyWarningItem;
-    expiresAt           : Timestamp;
-    createdAt           : Timestamp;
-    modifiedAt          : Timestamp;
+    ID                     : UUID;
+    profile_ID             : UUID;
+    title                  : String;
+    version                : Integer;
+    isPrimary              : Boolean;
+    sourceFormat           : String;
+    rawText                : String;
+    qualityScore           : Integer;
+    extractedSkillsJson    : String;
+    privacyWarnings        : array of PrivacyWarningItem;
+    generalRecommendations : array of ResumeSuggestionItem;
+    expiresAt              : Timestamp;
+    createdAt              : Timestamp;
+    modifiedAt             : Timestamp;
   }
 
   type ResumeSuggestionItem {
@@ -438,5 +457,92 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     aiMode                : String;
     sourceTrace           : String;
     disclaimer            : String;
+  }
+
+  type ParsedProfilePreview {
+    headline           : String;
+    summary            : String;
+    targetRoles        : String;
+    targetSector       : String;
+    seniority          : String;
+    preferredWorkMode  : String;
+    preferredLocations : String;
+    languages          : array of String;
+    certifications     : array of String;
+    languagesJson      : String;
+    certificationsJson : String;
+  }
+
+  type ParsedExperiencePreview {
+    roleTitle        : String;
+    organization     : String;
+    sector           : String;
+    startDate        : Date;
+    endDate          : Date;
+    isCurrent        : Boolean;
+    responsibilities : String;
+    achievements     : String;
+  }
+
+  type ParsedEducationPreview {
+    institution  : String;
+    degree       : String;
+    fieldOfStudy : String;
+    startYear    : Integer;
+    endYear      : Integer;
+  }
+
+  type ParsedSkillPreview {
+    name           : String;
+    normalizedName : String;
+    category       : String;
+    level          : String;
+    years          : Decimal(4, 1);
+  }
+
+  type QualityBreakdownSection {
+    score : Integer;
+    max   : Integer;
+  }
+
+  type ParsedResumeQualitySummary {
+    wordCount           : Integer;
+    sections            : QualityBreakdownSection;
+    actionVerbs         : QualityBreakdownSection;
+    quantifiableMetrics : QualityBreakdownSection;
+    clarity             : QualityBreakdownSection;
+  }
+
+  type ParsedResumePreviewPayload {
+    suggestedTitle   : String;
+    sourceFormat     : String;
+    rawText          : String;
+    qualityScore     : Integer;
+    qualitySummary   : ParsedResumeQualitySummary;
+    profile          : ParsedProfilePreview;
+    experiences      : array of ParsedExperiencePreview;
+    educations       : array of ParsedEducationPreview;
+    skills           : array of ParsedSkillPreview;
+    privacyWarnings  : array of PrivacyWarningItem;
+    recommendations  : array of ResumeSuggestionItem;
+    disclaimer       : String;
+  }
+
+  type ApplyResumeStats {
+    mergeMode         : String;
+    experiencesAdded  : Integer;
+    educationsAdded   : Integer;
+    skillsAdded       : Integer;
+    skillsSkipped     : Integer;
+  }
+
+  type ApplyResumeResult {
+    profile         : CandidateProfileData;
+    resume          : ResumeItem;
+    completeness    : ProfileCompleteness;
+    stats           : ApplyResumeStats;
+    privacyWarnings : array of PrivacyWarningItem;
+    recommendations : array of ResumeSuggestionItem;
+    disclaimer      : String;
   }
 }
