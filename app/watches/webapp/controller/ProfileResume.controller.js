@@ -84,7 +84,30 @@ sap.ui.define([
         skillDialog: { isEdit: false, ID: null, name: "", category: "TECHNICAL", level: "INTERMEDIATE", years: "" },
         expDialog: { isEdit: false, ID: null, roleTitle: "", organization: "", sector: "", startDate: "", endDate: "", isCurrent: false, responsibilities: "", achievements: "" },
         eduDialog: { isEdit: false, ID: null, institution: "", degree: "", fieldOfStudy: "", startYear: "", endYear: "" },
-        resumeDialog: { isEdit: false, ID: null, title: "", sourceFormat: "PLAIN_TEXT", isPrimary: true, rawText: "" }
+        resumeDialog: { isEdit: false, ID: null, title: "", sourceFormat: "PLAIN_TEXT", isPrimary: true, rawText: "" },
+        importDialog: {
+          inputMode: "FILE",
+          fileName: "",
+          mimeType: "",
+          contentBase64: "",
+          rawText: "",
+          sourceFormat: "PLAIN_TEXT",
+          parsed: false,
+          parsing: false,
+          applying: false,
+          title: "",
+          mergeMode: "MERGE",
+          setAsPrimary: true,
+          qualityScore: 0,
+          profile: {},
+          experiences: [],
+          educations: [],
+          skills: [],
+          privacyWarnings: [],
+          recommendations: [],
+          disclaimer: ""
+        },
+        recDialog: { title: "", version: 1, qualityScore: 0, privacyWarnings: [], recommendations: [] }
       }), "profileUi");
 
       this.getOwnerComponent().getRouter()
@@ -683,6 +706,205 @@ sap.ui.define([
         .catch(function (oErr) {
           MessageBox.error(oErr.message);
         });
+    },
+
+    onOpenImportResume: function () {
+      var oUi = this.getView().getModel("profileUi");
+      oUi.setProperty("/importDialog", {
+        inputMode: "FILE",
+        fileName: "",
+        mimeType: "",
+        contentBase64: "",
+        rawText: "",
+        sourceFormat: "PLAIN_TEXT",
+        parsed: false,
+        parsing: false,
+        applying: false,
+        title: "",
+        mergeMode: "MERGE",
+        setAsPrimary: true,
+        qualityScore: 0,
+        profile: {},
+        experiences: [],
+        educations: [],
+        skills: [],
+        privacyWarnings: [],
+        recommendations: [],
+        disclaimer: ""
+      });
+      this._openFragment("_pImportResumeDialog", "watch.watches.view.ImportResumeDialog");
+      var oUploader = this.byId("resumeFileUploader");
+      if (oUploader && oUploader.clear) {
+        oUploader.clear();
+      }
+    },
+
+    onImportInputModeChange: function (oEvent) {
+      var sKey = oEvent.getParameter("item").getKey();
+      this.getView().getModel("profileUi").setProperty("/importDialog/inputMode", sKey);
+    },
+
+    onImportFileChange: function (oEvent) {
+      var that = this;
+      var oUi = this.getView().getModel("profileUi");
+      var aFiles = oEvent.getParameter("files");
+      var oFile = aFiles && aFiles[0];
+      if (!oFile) {
+        return;
+      }
+      if (oFile.size > 3 * 1024 * 1024) {
+        MessageBox.error(this._t("errResumeFileTooLarge"));
+        return;
+      }
+      var oReader = new FileReader();
+      oReader.onload = function (e) {
+        var sDataUrl = String((e && e.target && e.target.result) || "");
+        var iComma = sDataUrl.indexOf(",");
+        var sBase64 = iComma >= 0 ? sDataUrl.slice(iComma + 1) : sDataUrl;
+        oUi.setProperty("/importDialog/fileName", oFile.name);
+        oUi.setProperty("/importDialog/mimeType", oFile.type || "");
+        oUi.setProperty("/importDialog/contentBase64", sBase64);
+        oUi.setProperty("/importDialog/parsed", false);
+      };
+      oReader.onerror = function () {
+        MessageBox.error(that._t("errResumeFileRead"));
+      };
+      oReader.readAsDataURL(oFile);
+    },
+
+    onParseImportResume: function () {
+      var that = this;
+      var oUi = this.getView().getModel("profileUi");
+      var oDlg = oUi.getProperty("/importDialog");
+      var oModel = this.getOwnerComponent().getModel();
+
+      var oBody = oDlg.inputMode === "FILE"
+        ? {
+          fileName: oDlg.fileName || null,
+          mimeType: oDlg.mimeType || null,
+          contentBase64: oDlg.contentBase64 || null,
+          rawText: null
+        }
+        : {
+          fileName: null,
+          mimeType: null,
+          contentBase64: null,
+          rawText: oDlg.rawText || null
+        };
+
+      if (oDlg.inputMode === "FILE" && !oBody.contentBase64) {
+        MessageBox.warning(this._t("warnSelectResumeFile"));
+        return;
+      }
+      if (oDlg.inputMode === "TEXT" && String(oBody.rawText || "").trim().length < 20) {
+        MessageBox.warning(this._t("errResumeTextTooShort"));
+        return;
+      }
+
+      oUi.setProperty("/importDialog/parsing", true);
+      api.request(oModel, "parseUploadedResume", {
+        method: "POST",
+        body: JSON.stringify(oBody)
+      })
+        .then(function (r) {
+          if (!r.ok) { return parseError(r); }
+          return r.json();
+        })
+        .then(function (oPreview) {
+          var oProf = Object.assign({}, oPreview.profile || {});
+          oProf.languagesText = Array.isArray(oProf.languages) ? oProf.languages.join(", ") : "";
+          oProf.certificationsText = Array.isArray(oProf.certifications) ? oProf.certifications.join(", ") : "";
+          oUi.setProperty("/importDialog/parsing", false);
+          oUi.setProperty("/importDialog/parsed", true);
+          oUi.setProperty("/importDialog/rawText", oPreview.rawText || "");
+          oUi.setProperty("/importDialog/sourceFormat", oPreview.sourceFormat || "PLAIN_TEXT");
+          oUi.setProperty("/importDialog/title", oPreview.suggestedTitle || "");
+          oUi.setProperty("/importDialog/qualityScore", oPreview.qualityScore || 0);
+          oUi.setProperty("/importDialog/profile", oProf);
+          oUi.setProperty("/importDialog/experiences", oPreview.experiences || []);
+          oUi.setProperty("/importDialog/educations", oPreview.educations || []);
+          oUi.setProperty("/importDialog/skills", oPreview.skills || []);
+          oUi.setProperty("/importDialog/privacyWarnings", oPreview.privacyWarnings || []);
+          oUi.setProperty("/importDialog/recommendations", oPreview.recommendations || []);
+          oUi.setProperty("/importDialog/disclaimer", oPreview.disclaimer || "");
+        })
+        .catch(function (oErr) {
+          oUi.setProperty("/importDialog/parsing", false);
+          MessageBox.error(oErr.message);
+        });
+    },
+
+    onApplyImportResume: function () {
+      var that = this;
+      var oUi = this.getView().getModel("profileUi");
+      var oDlg = oUi.getProperty("/importDialog");
+      var oModel = this.getOwnerComponent().getModel();
+      var oProf = Object.assign({}, oDlg.profile || {});
+
+      oProf.languages = String(oProf.languagesText || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      oProf.certifications = String(oProf.certificationsText || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      delete oProf.languagesText;
+      delete oProf.certificationsText;
+
+      var sParsedJson = JSON.stringify({
+        profile: oProf,
+        experiences: oDlg.experiences || [],
+        educations: oDlg.educations || [],
+        skills: oDlg.skills || []
+      });
+
+      oUi.setProperty("/importDialog/applying", true);
+      api.request(oModel, "applyResumeToProfile", {
+        method: "POST",
+        body: JSON.stringify({
+          title: oDlg.title || null,
+          rawText: oDlg.rawText,
+          sourceFormat: oDlg.sourceFormat || "PLAIN_TEXT",
+          parsedProfileJson: sParsedJson,
+          mergeMode: oDlg.mergeMode || "MERGE",
+          setAsPrimary: Boolean(oDlg.setAsPrimary)
+        })
+      })
+        .then(function (r) {
+          if (!r.ok) { return parseError(r); }
+          return r.json();
+        })
+        .then(function (oRes) {
+          oUi.setProperty("/importDialog/applying", false);
+          that.onCloseImportResume();
+          return Promise.all([that._loadProfile(), that._loadResumes()]).then(function () {
+            var oStats = oRes.stats || {};
+            MessageToast.show(that._t("msgResumeAppliedToProfile", [
+              oStats.experiencesAdded || 0,
+              oStats.educationsAdded || 0,
+              oStats.skillsAdded || 0
+            ]));
+          });
+        })
+        .catch(function (oErr) {
+          oUi.setProperty("/importDialog/applying", false);
+          MessageBox.error(oErr.message);
+        });
+    },
+
+    onCloseImportResume: function () {
+      this._closeFragment("_pImportResumeDialog");
+    },
+
+    onOpenResumeRecommendations: function (oEvent) {
+      var oRow = oEvent.getSource().getBindingContext("profileUi").getObject();
+      this.getView().getModel("profileUi").setProperty("/recDialog", {
+        title: oRow.title || "",
+        version: oRow.version || 1,
+        qualityScore: oRow.qualityScore || 0,
+        privacyWarnings: oRow.privacyWarnings || [],
+        recommendations: oRow.generalRecommendations || []
+      });
+      this._openFragment("_pResumeRecDialog", "watch.watches.view.ResumeRecommendationsDialog");
+    },
+
+    onCloseResumeRecommendations: function () {
+      this._closeFragment("_pResumeRecDialog");
     },
 
     // ── Privacidad y Supresión (Ley 1581 de 2012) ────

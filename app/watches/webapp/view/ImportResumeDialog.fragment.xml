@@ -1,0 +1,265 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form"
+  xmlns:u="sap.ui.unified"
+  core:require="{ formatter: 'watch/watches/model/formatter' }">
+
+  <Dialog
+    id="importResumeDialog"
+    title="{i18n>importResumeDialogTitle}"
+    contentWidth="840px"
+    stretch="{device>/system/phone}">
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <MessageStrip
+          text="{i18n>resumePrivacyNotice}"
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiSmallMarginBottom">
+          <SegmentedButton
+            id="segImportMode"
+            selectedKey="{profileUi>/importDialog/inputMode}"
+            selectionChange=".onImportInputModeChange">
+            <items>
+              <SegmentedButtonItem key="FILE" icon="sap-icon://upload" text="{i18n>importModeFile}" />
+              <SegmentedButtonItem key="TEXT" icon="sap-icon://edit"   text="{i18n>importModeText}" />
+            </items>
+          </SegmentedButton>
+
+          <Button
+            id="btnParseImportResume"
+            text="{i18n>btnParseImportResume}"
+            icon="sap-icon://process"
+            type="Emphasized"
+            busy="{profileUi>/importDialog/parsing}"
+            press=".onParseImportResume" />
+        </HBox>
+
+        <!-- Entrada por archivo (.pdf, .docx, .txt, .md) -->
+        <VBox visible="{= ${profileUi>/importDialog/inputMode} === 'FILE' }" class="sapUiSmallMarginBottom">
+          <u:FileUploader
+            id="resumeFileUploader"
+            name="resumeFile"
+            width="100%"
+            fileType="pdf,docx,txt,md"
+            mimeType="application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown"
+            sameFilenameAllowed="true"
+            placeholder="{i18n>placeholderFileUpload}"
+            change=".onImportFileChange" />
+          <Text
+            visible="{= !!${profileUi>/importDialog/fileName} }"
+            text="{i18n>labelSelectedFile}: {profileUi>/importDialog/fileName}"
+            class="watchSkillsLine sapUiTinyMarginTop" />
+        </VBox>
+
+        <!-- Entrada por texto pegado -->
+        <VBox visible="{= ${profileUi>/importDialog/inputMode} === 'TEXT' }" class="sapUiSmallMarginBottom">
+          <TextArea
+            id="inputImportRawText"
+            value="{profileUi>/importDialog/rawText}"
+            rows="8"
+            width="100%"
+            placeholder="{i18n>placeholderResumeContent}"
+            growing="true" />
+        </VBox>
+
+        <!-- Bloque 1 y Bloque 2 (visibles tras analizar el CV) -->
+        <VBox visible="{profileUi>/importDialog/parsed}" class="sapUiSmallMarginTop">
+
+          <!-- Bloque 2 destacado primero con el diagnóstico de calidad y privacidad -->
+          <Panel
+            headerText="{i18n>importSectionDiagnostics}"
+            expandable="true"
+            expanded="true"
+            class="sapUiSmallMarginBottom">
+            <content>
+              <VBox class="sapUiSmallMargin">
+                <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+                  <Label text="{i18n>colResumeQuality}" />
+                  <ObjectStatus
+                    text="{profileUi>/importDialog/qualityScore}/100"
+                    state="{path: 'profileUi>/importDialog/qualityScore', formatter: 'formatter.fitScoreState'}" />
+                </HBox>
+                <ProgressIndicator
+                  percentValue="{profileUi>/importDialog/qualityScore}"
+                  displayValue="{profileUi>/importDialog/qualityScore}/100"
+                  state="{path: 'profileUi>/importDialog/qualityScore', formatter: 'formatter.fitScoreState'}"
+                  class="sapUiSmallMarginBottom" />
+
+                <VBox visible="{= (${profileUi>/importDialog/privacyWarnings} || []).length > 0 }" class="sapUiSmallMarginBottom">
+                  <List items="{profileUi>/importDialog/privacyWarnings}" showSeparators="None">
+                    <CustomListItem>
+                      <MessageStrip text="{profileUi>message}" type="Warning" showIcon="true" class="sapUiTinyMarginBottom" />
+                    </CustomListItem>
+                  </List>
+                </VBox>
+
+                <Label text="{i18n>importSectionRecommendations}" class="sapUiTinyMarginBottom" />
+                <List items="{profileUi>/importDialog/recommendations}" showSeparators="Inner">
+                  <CustomListItem>
+                    <VBox class="sapUiTinyMargin">
+                      <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap">
+                        <Title text="{profileUi>title}" level="H6" wrapping="true" />
+                        <HBox>
+                          <ObjectStatus
+                            text="{path: 'profileUi>priority', formatter: 'formatter.suggestionPriorityText'}"
+                            state="{path: 'profileUi>priority', formatter: 'formatter.suggestionPriorityState'}"
+                            class="sapUiTinyMarginEnd" />
+                          <ObjectStatus
+                            text="{path: 'profileUi>category', formatter: 'formatter.suggestionCategoryText'}"
+                            state="Information" />
+                        </HBox>
+                      </HBox>
+                      <Text text="{profileUi>rationale}" wrapping="true" class="sapUiTinyMarginTop" />
+                      <Text text="{i18n>labelSuggestionAction}: {profileUi>actionTip}" wrapping="true" class="sapUiTinyMarginTop" />
+                      <Text text="{i18n>labelSuggestionEvidence}: {profileUi>evidence}" wrapping="true" class="watchSkillsLine sapUiTinyMarginTop" />
+                    </VBox>
+                  </CustomListItem>
+                </List>
+
+                <MessageStrip
+                  visible="{= !!${profileUi>/importDialog/disclaimer} }"
+                  text="{profileUi>/importDialog/disclaimer}"
+                  type="Information"
+                  showIcon="true"
+                  class="sapUiSmallMarginTop" />
+              </VBox>
+            </content>
+          </Panel>
+
+          <!-- Bloque 1: Vista previa editable de campos extraídos -->
+          <Panel
+            headerText="{i18n>importSectionPreviewProfile}"
+            expandable="true"
+            expanded="true">
+            <content>
+              <VBox class="sapUiSmallMargin">
+                <form:SimpleForm editable="true" layout="ResponsiveGridLayout">
+                  <form:content>
+                    <Label text="{i18n>labelResumeTitle}" />
+                    <Input value="{profileUi>/importDialog/title}" />
+
+                    <Label text="{i18n>labelMergeMode}" />
+                    <Select selectedKey="{profileUi>/importDialog/mergeMode}">
+                      <core:Item key="MERGE"   text="{i18n>mergeMode.MERGE}" />
+                      <core:Item key="REPLACE" text="{i18n>mergeMode.REPLACE}" />
+                    </Select>
+
+                    <Label text="{i18n>labelResumePrimary}" />
+                    <CheckBox text="{i18n>chkResumePrimaryText}" selected="{profileUi>/importDialog/setAsPrimary}" />
+
+                    <Label text="{i18n>labelHeadline}" />
+                    <Input value="{profileUi>/importDialog/profile/headline}" />
+
+                    <Label text="{i18n>labelSummary}" />
+                    <TextArea value="{profileUi>/importDialog/profile/summary}" rows="3" growing="true" />
+
+                    <Label text="{i18n>labelTargetRoles}" />
+                    <Input value="{profileUi>/importDialog/profile/targetRoles}" />
+
+                    <Label text="{i18n>labelTargetSector}" />
+                    <Select selectedKey="{profileUi>/importDialog/profile/targetSector}">
+                      <core:Item key=""                          text="{i18n>selectOptional}" />
+                      <core:Item key="JOB_SOFTWARE_DEV"          text="{i18n>category.JOB_SOFTWARE_DEV}" />
+                      <core:Item key="JOB_SAP_ERP"               text="{i18n>category.JOB_SAP_ERP}" />
+                      <core:Item key="JOB_CLOUD_DEVOPS"          text="{i18n>category.JOB_CLOUD_DEVOPS}" />
+                      <core:Item key="JOB_DATA_AI"               text="{i18n>category.JOB_DATA_AI}" />
+                      <core:Item key="JOB_CYBERSECURITY"         text="{i18n>category.JOB_CYBERSECURITY}" />
+                      <core:Item key="JOB_PRODUCT_AGILE"         text="{i18n>category.JOB_PRODUCT_AGILE}" />
+                      <core:Item key="JOB_BUSINESS_FINANCE"      text="{i18n>category.JOB_BUSINESS_FINANCE}" />
+                      <core:Item key="JOB_ADMIN_HR"              text="{i18n>category.JOB_ADMIN_HR}" />
+                      <core:Item key="JOB_MARKETING_SALES"       text="{i18n>category.JOB_MARKETING_SALES}" />
+                      <core:Item key="JOB_OPERATIONS_LOGISTICS"  text="{i18n>category.JOB_OPERATIONS_LOGISTICS}" />
+                      <core:Item key="JOB_ENGINEERING_INDUSTRIAL" text="{i18n>category.JOB_ENGINEERING_INDUSTRIAL}" />
+                      <core:Item key="JOB_EDUCATION_LEGAL"       text="{i18n>category.JOB_EDUCATION_LEGAL}" />
+                      <core:Item key="JOB_HEALTH_SCIENCE"        text="{i18n>category.JOB_HEALTH_SCIENCE}" />
+                      <core:Item key="JOB_DESIGN_CREATIVE"       text="{i18n>category.JOB_DESIGN_CREATIVE}" />
+                      <core:Item key="OTHER"                     text="{i18n>category.OTHER}" />
+                    </Select>
+
+                    <Label text="{i18n>labelSeniority}" />
+                    <Select selectedKey="{profileUi>/importDialog/profile/seniority}">
+                      <core:Item key=""          text="{i18n>selectOptional}" />
+                      <core:Item key="INTERN"    text="{i18n>seniority.INTERN}" />
+                      <core:Item key="JUNIOR"    text="{i18n>seniority.JUNIOR}" />
+                      <core:Item key="MID"       text="{i18n>seniority.MID}" />
+                      <core:Item key="SENIOR"    text="{i18n>seniority.SENIOR}" />
+                      <core:Item key="LEAD"      text="{i18n>seniority.LEAD}" />
+                      <core:Item key="EXECUTIVE" text="{i18n>seniority.EXECUTIVE}" />
+                    </Select>
+
+                    <Label text="{i18n>labelWorkMode}" />
+                    <Select selectedKey="{profileUi>/importDialog/profile/preferredWorkMode}">
+                      <core:Item key="ANY"    text="{i18n>workMode.ANY}" />
+                      <core:Item key="REMOTE" text="{i18n>workMode.REMOTE}" />
+                      <core:Item key="HYBRID" text="{i18n>workMode.HYBRID}" />
+                      <core:Item key="ONSITE" text="{i18n>workMode.ONSITE}" />
+                    </Select>
+
+                    <Label text="{i18n>labelPreferredLocations}" />
+                    <Input value="{profileUi>/importDialog/profile/preferredLocations}" />
+
+                    <Label text="{i18n>labelLanguages}" />
+                    <Input value="{profileUi>/importDialog/profile/languagesText}" />
+
+                    <Label text="{i18n>labelCertifications}" />
+                    <Input value="{profileUi>/importDialog/profile/certificationsText}" />
+                  </form:content>
+                </form:SimpleForm>
+
+                <VBox visible="{= (${profileUi>/importDialog/skills} || []).length > 0 }" class="sapUiSmallMarginTop">
+                  <Label text="{i18n>profileSectionSkills} ({= (${profileUi>/importDialog/skills} || []).length })" />
+                  <HBox wrap="Wrap" items="{profileUi>/importDialog/skills}" class="sapUiTinyMarginTop">
+                    <ObjectStatus
+                      text="{profileUi>name}"
+                      state="Information"
+                      icon="sap-icon://tag"
+                      class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+                  </HBox>
+                </VBox>
+
+                <VBox visible="{= (${profileUi>/importDialog/experiences} || []).length > 0 }" class="sapUiSmallMarginTop">
+                  <Label text="{i18n>profileSectionExperiences} ({= (${profileUi>/importDialog/experiences} || []).length })" />
+                  <List items="{profileUi>/importDialog/experiences}" showSeparators="Inner" class="sapUiTinyMarginTop">
+                    <StandardListItem
+                      title="{profileUi>roleTitle}"
+                      description="{= (${profileUi>organization} || '—') + ' · ' + (${profileUi>startDate} || '—') + ' → ' + (${profileUi>isCurrent} ? ${i18n>expCurrent} : (${profileUi>endDate} || '—')) }" />
+                  </List>
+                </VBox>
+
+                <VBox visible="{= (${profileUi>/importDialog/educations} || []).length > 0 }" class="sapUiSmallMarginTop">
+                  <Label text="{i18n>profileSectionEducations} ({= (${profileUi>/importDialog/educations} || []).length })" />
+                  <List items="{profileUi>/importDialog/educations}" showSeparators="Inner" class="sapUiTinyMarginTop">
+                    <StandardListItem
+                      title="{= ${profileUi>degree} || ${profileUi>institution} }"
+                      description="{= ${profileUi>institution} + (${profileUi>endYear} ? ' (' + ${profileUi>endYear} + ')' : '') }" />
+                  </List>
+                </VBox>
+              </VBox>
+            </content>
+          </Panel>
+        </VBox>
+      </VBox>
+    </content>
+
+    <buttons>
+      <Button
+        id="btnApplyImportResume"
+        text="{i18n>btnApplyImportResume}"
+        icon="sap-icon://accept"
+        type="Emphasized"
+        enabled="{profileUi>/importDialog/parsed}"
+        busy="{profileUi>/importDialog/applying}"
+        press=".onApplyImportResume" />
+      <Button
+        text="{i18n>btnCancel}"
+        press=".onCloseImportResume" />
+    </buttons>
+
+  </Dialog>
+
+</core:FragmentDefinition>
