@@ -35,10 +35,16 @@
             class="sapUiSmallMarginEnd"
             press="onNavToJobs" />
           <Button
+            id="btnImportResumeTop"
+            icon="sap-icon://upload-to-cloud"
+            text="{i18n>btnImportResumeAutofill}"
+            type="Emphasized"
+            class="sapUiSmallMarginEnd"
+            press="onOpenImportResume" />
+          <Button
             id="btnSaveProfileTop"
             icon="sap-icon://save"
             text="{i18n>btnSaveProfile}"
-            type="Emphasized"
             press="onSaveProfilePress" />
         </HBox>
       </FlexBox>
@@ -295,6 +301,12 @@
                 <Title text="{i18n>profileSectionResumes}" />
                 <ToolbarSpacer />
                 <Button
+                  id="btnImportResumeToolbar"
+                  icon="sap-icon://upload-to-cloud"
+                  text="{i18n>btnImportResumeAutofill}"
+                  type="Transparent"
+                  press="onOpenImportResume" />
+                <Button
                   id="btnGenerateResume"
                   icon="sap-icon://create-form"
                   text="{i18n>btnGenerateResumeFromProfile}"
@@ -343,6 +355,11 @@
                   <Text text="{path: 'profileUi>extractedSkillsJson', formatter: 'formatter.formatTopSkills'}" wrapping="true" />
                   <Text text="{path: 'profileUi>expiresAt', type: 'sap.ui.model.type.Date', formatOptions: { style: 'medium' }}" />
                   <HBox justifyContent="End" alignItems="Center">
+                    <Button
+                      icon="sap-icon://lightbulb"
+                      tooltip="{i18n>tooltipResumeRecommendations}"
+                      type="Transparent"
+                      press="onOpenResumeRecommendations" />
                     <Button
                       icon="sap-icon://favorite"
                       tooltip="{i18n>tooltipSetPrimaryResume}"

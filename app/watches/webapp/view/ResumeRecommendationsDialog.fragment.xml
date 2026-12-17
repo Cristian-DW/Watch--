@@ -1,0 +1,75 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  core:require="{ formatter: 'watch/watches/model/formatter' }">
+
+  <Dialog
+    id="resumeRecommendationsDialog"
+    title="{i18n>resumeRecDialogTitle}"
+    contentWidth="680px"
+    type="Message">
+
+    <content>
+      <VBox class="sapUiSmallMargin">
+        <ObjectHeader
+          title="{profileUi>/recDialog/title}"
+          intro="v{profileUi>/recDialog/version}"
+          number="{profileUi>/recDialog/qualityScore}/100"
+          numberUnit="{i18n>colResumeQuality}"
+          responsive="true" />
+
+        <VBox visible="{= (${profileUi>/recDialog/privacyWarnings} || []).length > 0 }" class="sapUiSmallMarginTop">
+          <List items="{profileUi>/recDialog/privacyWarnings}" showSeparators="None">
+            <CustomListItem>
+              <MessageStrip text="{profileUi>message}" type="Warning" showIcon="true" class="sapUiTinyMarginBottom" />
+            </CustomListItem>
+          </List>
+        </VBox>
+
+        <VBox class="sapUiSmallMarginTop">
+          <Label text="{i18n>importSectionRecommendations}" />
+          <List
+            items="{profileUi>/recDialog/recommendations}"
+            noDataText="{i18n>emptyResumeRecommendations}"
+            showSeparators="Inner"
+            class="sapUiTinyMarginTop">
+            <CustomListItem>
+              <VBox class="sapUiTinyMargin">
+                <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap">
+                  <Title text="{profileUi>title}" level="H6" wrapping="true" />
+                  <HBox>
+                    <ObjectStatus
+                      text="{path: 'profileUi>priority', formatter: 'formatter.suggestionPriorityText'}"
+                      state="{path: 'profileUi>priority', formatter: 'formatter.suggestionPriorityState'}"
+                      class="sapUiTinyMarginEnd" />
+                    <ObjectStatus
+                      text="{path: 'profileUi>category', formatter: 'formatter.suggestionCategoryText'}"
+                      state="Information" />
+                  </HBox>
+                </HBox>
+                <Text text="{profileUi>rationale}" wrapping="true" class="sapUiTinyMarginTop" />
+                <Text text="{i18n>labelSuggestionAction}: {profileUi>actionTip}" wrapping="true" class="sapUiTinyMarginTop" />
+                <Text text="{i18n>labelSuggestionEvidence}: {profileUi>evidence}" wrapping="true" class="watchSkillsLine sapUiTinyMarginTop" />
+              </VBox>
+            </CustomListItem>
+          </List>
+        </VBox>
+
+        <MessageStrip
+          visible="{= !!${profileUi>/disclaimer} }"
+          text="{profileUi>/disclaimer}"
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginTop" />
+      </VBox>
+    </content>
+
+    <buttons>
+      <Button
+        text="{i18n>btnClose}"
+        press=".onCloseResumeRecommendations" />
+    </buttons>
+
+  </Dialog>
+
+</core:FragmentDefinition>
