@@ -237,6 +237,10 @@ sap.ui.define([
       this.getOwnerComponent().getRouter().navTo("ProfileResume");
     },
 
+    onNavToInterviews: function () {
+      this.getOwnerComponent().getRouter().navTo("InterviewSimulator");
+    },
+
     onWatchPress: function (oEvent) {
       var oContext = oEvent.getSource().getBindingContext();
       this.getOwnerComponent().getRouter().navTo("WatchDetail", {

@@ -128,6 +128,10 @@ sap.ui.define([
       this.getOwnerComponent().getRouter().navTo("WatchList", {}, true);
     },
 
+    onNavToInterviews: function () {
+      this.getOwnerComponent().getRouter().navTo("InterviewSimulator");
+    },
+
     _applyPayload: function (oPayload) {
       var oUi = this.getView().getModel("profileUi");
       var oProf = (oPayload && oPayload.profile) || {};

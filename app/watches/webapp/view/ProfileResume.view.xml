@@ -35,6 +35,12 @@
             class="sapUiSmallMarginEnd"
             press="onNavToJobs" />
           <Button
+            id="btnNavInterviewsFromProfile"
+            icon="sap-icon://discussion-2"
+            text="{i18n>navInterviews}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToInterviews" />
+          <Button
             id="btnImportResumeTop"
             icon="sap-icon://upload-to-cloud"
             text="{i18n>btnImportResumeAutofill}"

@@ -108,6 +108,16 @@
           "name": "ProfileResume",
           "pattern": "profile",
           "target": "ProfileResume"
+        },
+        {
+          "name": "InterviewSimulator",
+          "pattern": "interviews",
+          "target": "InterviewSimulator"
+        },
+        {
+          "name": "InterviewSimulatorForJob",
+          "pattern": "interviews/job/{jobPostingId}",
+          "target": "InterviewSimulator"
         }
       ],
       "targets": {
@@ -121,6 +131,10 @@
         },
         "ProfileResume": {
           "viewName": "ProfileResume",
+          "viewLevel": 1
+        },
+        "InterviewSimulator": {
+          "viewName": "InterviewSimulator",
           "viewLevel": 1
         }
       }
