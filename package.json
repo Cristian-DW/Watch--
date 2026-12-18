@@ -63,6 +63,9 @@
         "modelId": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
         "lruMaxEntries": 500
       },
+      "llm": {
+        "provider": "none"
+      },
       "notifications": {
         "email": {
           "enabled": true,
@@ -111,6 +114,9 @@
         "checkOnCreate": false,
         "embeddings": {
           "provider": "tfidf"
+        },
+        "llm": {
+          "provider": "none"
         },
         "linkVerification": {
           "enabled": false

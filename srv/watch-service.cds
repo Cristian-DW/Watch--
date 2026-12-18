@@ -187,6 +187,46 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     setAsPrimary      : Boolean
   ) returns ApplyResumeResult;
 
+  // ── Simulador de entrevistas escritas (Iteración 3.5) ──
+
+  @(restrict: [
+    { grant: 'CREATE', to: 'WatchUser' },
+    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'profile.ownerId = $user or profile.createdBy = $user' }
+  ])
+  entity InterviewSessions as projection on watch.InterviewSessions;
+
+  @(restrict: [
+    { grant: 'READ', to: 'WatchUser', where: 'session.profile.ownerId = $user or session.profile.createdBy = $user' }
+  ])
+  @(Capabilities: {
+    InsertRestrictions.Insertable: false,
+    UpdateRestrictions.Updatable : false,
+    DeleteRestrictions.Deletable : false
+  })
+  entity InterviewQuestions as projection on watch.InterviewQuestions;
+
+  /** Devuelve las sesiones de entrevista del usuario autenticado, vacantes disponibles y defaults del perfil. */
+  function myInterviewSessions() returns InterviewOverviewPayload;
+
+  /** Inicia una nueva sesión de entrevista escrita vinculada a una vacante o de práctica libre. */
+  action startInterviewSession(
+    jobPostingId  : UUID,
+    targetRole    : String,
+    targetSector  : String,
+    seniority     : String,
+    interviewType : String,
+    questionCount : Integer
+  ) returns InterviewSessionPayload;
+
+  /** Envía y evalúa una respuesta escrita bajo rúbrica STAR de 4 dimensiones. */
+  action submitInterviewAnswer(questionId : UUID, userAnswer : LargeString) returns SubmitInterviewAnswerResult;
+
+  /** Finaliza una sesión de entrevista calculando el resumen consolidado. */
+  action completeInterviewSession(sessionId : UUID) returns InterviewSessionPayload;
+
+  /** Archiva una sesión de entrevista escrita. */
+  action archiveInterviewSession(sessionId : UUID) returns InterviewSessionPayload;
+
   type RunResult {
     status   : String;
     found    : Integer;
@@ -543,6 +583,111 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     stats           : ApplyResumeStats;
     privacyWarnings : array of PrivacyWarningItem;
     recommendations : array of ResumeSuggestionItem;
+    disclaimer      : String;
+  }
+
+  type InterviewStarComponents {
+    situation : Boolean;
+    task      : Boolean;
+    action    : Boolean;
+    result    : Boolean;
+  }
+
+  type InterviewRubricScores {
+    clarity            : Integer;
+    competencyCoverage : Integer;
+    starStructure      : Integer;
+    quantifiableImpact : Integer;
+    overallScore       : Decimal(5, 2);
+    wordCount          : Integer;
+    star               : InterviewStarComponents;
+    coveredSignals     : array of String;
+    missingSignals     : array of String;
+    aiMode             : String;
+    semanticBackend    : String;
+  }
+
+  type InterviewQuestionItem {
+    ID              : UUID;
+    session_ID      : UUID;
+    orderIndex      : Integer;
+    competency      : String;
+    questionText    : String;
+    expectedSignals : array of String;
+    userAnswer      : LargeString;
+    answeredAt      : Timestamp;
+    rubricScores    : InterviewRubricScores;
+    feedbackText    : LargeString;
+    improvementTips : array of String;
+    sourceTrace     : String;
+  }
+
+  type InterviewSessionPayload {
+    ID              : UUID;
+    profile_ID      : UUID;
+    jobPosting_ID   : UUID;
+    jobTitle        : String;
+    jobCompany      : String;
+    targetRole      : String;
+    seniority       : String;
+    interviewType   : String;
+    status          : String;
+    overallScore    : Decimal(5, 2);
+    summaryFeedback : LargeString;
+    aiMode          : String;
+    sourceTrace     : String;
+    answeredCount   : Integer;
+    totalQuestions  : Integer;
+    createdAt       : Timestamp;
+    modifiedAt      : Timestamp;
+    questions       : array of InterviewQuestionItem;
+    disclaimer      : String;
+  }
+
+  type InterviewSessionSummaryItem {
+    ID              : UUID;
+    jobPosting_ID   : UUID;
+    jobTitle        : String;
+    jobCompany      : String;
+    targetRole      : String;
+    seniority       : String;
+    interviewType   : String;
+    status          : String;
+    overallScore    : Decimal(5, 2);
+    aiMode          : String;
+    answeredCount   : Integer;
+    totalQuestions  : Integer;
+    createdAt       : Timestamp;
+    modifiedAt      : Timestamp;
+  }
+
+  type InterviewJobOption {
+    ID        : UUID;
+    title     : String;
+    company   : String;
+    seniority : String;
+    workMode  : String;
+  }
+
+  type InterviewProfileDefaults {
+    targetRole   : String;
+    targetSector : String;
+    seniority    : String;
+  }
+
+  type InterviewOverviewPayload {
+    sessions        : array of InterviewSessionSummaryItem;
+    activeSession   : InterviewSessionPayload;
+    availableJobs   : array of InterviewJobOption;
+    profileDefaults : InterviewProfileDefaults;
+    llmProvider     : String;
+    disclaimer      : String;
+  }
+
+  type SubmitInterviewAnswerResult {
+    question        : InterviewQuestionItem;
+    session         : InterviewSessionPayload;
+    privacyWarnings : array of PrivacyWarningItem;
     disclaimer      : String;
   }
 }

@@ -27,6 +27,12 @@ const DEFAULTS = {
     lruMaxEntries: 500,
     maxRssMb: null
   },
+  llm: {
+    provider: 'none',
+    baseUrl: null,
+    model: null,
+    timeoutMs: 6000
+  },
   notifications: { email: { enabled: true, from: 'WATCH <no-reply@watch.local>' } },
   providers: {}
 };
