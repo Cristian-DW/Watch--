@@ -149,6 +149,11 @@
         icon="sap-icon://document-text"
         press=".onOpenResumeAnalysisFromPreview" />
       <Button
+        id="btnPracticeInterviewFromPreview"
+        text="{i18n>btnPracticeInterviewForJob}"
+        icon="sap-icon://discussion-2"
+        press=".onPracticeInterviewFromPreview" />
+      <Button
         id="btnReportSelectedJobClosed"
         visible="{= ${detailUi>/selectedJob/linkStatus} !== 'EXPIRED' }"
         text="{i18n>btnReportClosed}"

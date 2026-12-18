@@ -155,6 +155,32 @@ sap.ui.define([], function () {
     rankingBackendText: function (s) { return s ? text("rankingBackend." + s) : ""; },
     resumeFormatText: function (s) { return s ? text("resumeFormat." + s) : ""; },
     aiModeText: function (s) { return s ? text("aiMode." + s) : ""; },
+    interviewTypeText: function (s) { return s ? text("interviewType." + s) : ""; },
+    interviewStatusText: function (s) { return s ? text("interviewStatus." + s) : ""; },
+    interviewStatusState: function (s) {
+      if (s === "COMPLETED") { return "Success"; }
+      if (s === "IN_PROGRESS") { return "Information"; }
+      if (s === "ARCHIVED") { return "None"; }
+      return "None";
+    },
+    interviewScoreState: function (vScore) {
+      if (vScore === null || vScore === undefined || vScore === "") { return "None"; }
+      var n = Number(vScore);
+      if (isNaN(n)) { return "None"; }
+      if (n >= 75) { return "Success"; }
+      if (n >= 50) { return "Information"; }
+      if (n >= 30) { return "Warning"; }
+      return "Error";
+    },
+    formatDecimalScore: function (vScore) {
+      if (vScore === null || vScore === undefined || vScore === "") { return "—"; }
+      var n = Number(vScore);
+      if (isNaN(n)) { return "—"; }
+      return n.toFixed(1) + " / 100";
+    },
+    starStepState: function (bPresent) {
+      return bPresent ? "Success" : "Warning";
+    },
     suggestionCategoryText: function (s) { return s ? text("suggestionCategory." + s) : ""; },
     suggestionPriorityText: function (iPrio) {
       if (iPrio === 1) { return text("priority.1"); }

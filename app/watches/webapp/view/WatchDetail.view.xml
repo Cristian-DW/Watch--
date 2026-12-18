@@ -201,6 +201,11 @@
                       type="Transparent"
                       press="onOpenResumeAnalysis" />
                     <Button
+                      icon="sap-icon://discussion-2"
+                      tooltip="{i18n>tooltipPracticeInterview}"
+                      type="Transparent"
+                      press="onPracticeInterviewForJob" />
+                    <Button
                       icon="sap-icon://detail-view"
                       tooltip="{i18n>tooltipJobPreview}"
                       type="Transparent"

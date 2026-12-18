@@ -1,0 +1,433 @@
+<mvc:View
+  controllerName="watch.watches.controller.InterviewSimulator"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns:form="sap.ui.layout.form"
+  xmlns="sap.m"
+  core:require="{ formatter: 'watch/watches/model/formatter' }">
+
+  <Page
+    id="interviewSimulatorPage"
+    class="watchPage"
+    showHeader="false"
+    enableScrolling="true">
+
+    <content>
+
+      <!-- ── Hero ─────────────────────────────────── -->
+      <FlexBox
+        class="watchHero"
+        justifyContent="SpaceBetween"
+        alignItems="Center"
+        wrap="Wrap">
+        <HBox class="watchHeroBrand" alignItems="Center">
+          <core:Icon src="sap-icon://discussion-2" class="watchHeroLogo" />
+          <VBox>
+            <Title text="{i18n>interviewTitle}" level="H1" titleStyle="H1" class="watchHeroTitle" />
+            <Text text="{i18n>interviewSubtitle}" class="watchHeroSubtitle" />
+          </VBox>
+        </HBox>
+        <HBox alignItems="Center" wrap="Wrap">
+          <Button
+            id="btnInterviewNavJobs"
+            icon="sap-icon://employee-lookup"
+            text="{i18n>navJobs}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToJobs" />
+          <Button
+            id="btnInterviewNavProfile"
+            icon="sap-icon://person-placeholder"
+            text="{i18n>navProfile}"
+            press="onNavToProfile" />
+        </HBox>
+      </FlexBox>
+
+      <VBox class="watchBody">
+
+        <!-- ── Aviso obligatorio de alcance y uso responsable ── -->
+        <MessageStrip
+          id="msgInterviewScope"
+          text="{i18n>interviewScopeNotice}"
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <!-- ── Panel 1: Configurar nueva simulación ── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <form:SimpleForm
+            id="newInterviewForm"
+            editable="true"
+            layout="ResponsiveGridLayout"
+            title="{i18n>interviewSectionCreate}"
+            labelSpanXL="3" labelSpanL="3" labelSpanM="4" labelSpanS="12"
+            columnsXL="1" columnsL="1" columnsM="1">
+            <form:content>
+              <Label text="{i18n>labelInterviewJobSelect}" labelFor="selInterviewJob" />
+              <Select
+                id="selInterviewJob"
+                selectedKey="{interviewUi>/form/jobPostingId}"
+                items="{interviewUi>/jobOptions}"
+                change="onSelectJobChange">
+                <core:Item key="{interviewUi>ID}" text="{interviewUi>label}" />
+              </Select>
+
+              <Label text="{i18n>labelInterviewTargetRole}" labelFor="inputInterviewRole" required="true" />
+              <Input
+                id="inputInterviewRole"
+                value="{interviewUi>/form/targetRole}"
+                placeholder="{i18n>placeholderInterviewRole}" />
+
+              <Label text="{i18n>labelInterviewSector}" labelFor="selInterviewSector" />
+              <Select id="selInterviewSector" selectedKey="{interviewUi>/form/targetSector}">
+                <core:Item key="SOFTWARE_IT"          text="{i18n>pilotSector.SOFTWARE_IT}" />
+                <core:Item key="BUSINESS_FINANCE"     text="{i18n>pilotSector.BUSINESS_FINANCE}" />
+                <core:Item key="MARKETING_SALES"      text="{i18n>pilotSector.MARKETING_SALES}" />
+                <core:Item key="OPERATIONS_LOGISTICS" text="{i18n>pilotSector.OPERATIONS_LOGISTICS}" />
+                <core:Item key="EDUCATION_HEALTH"     text="{i18n>pilotSector.EDUCATION_HEALTH}" />
+              </Select>
+
+              <Label text="{i18n>labelSeniority}" labelFor="selInterviewSeniority" />
+              <Select id="selInterviewSeniority" selectedKey="{interviewUi>/form/seniority}">
+                <core:Item key="INTERN"    text="{i18n>seniority.INTERN}" />
+                <core:Item key="JUNIOR"    text="{i18n>seniority.JUNIOR}" />
+                <core:Item key="MID"       text="{i18n>seniority.MID}" />
+                <core:Item key="SENIOR"    text="{i18n>seniority.SENIOR}" />
+                <core:Item key="LEAD"      text="{i18n>seniority.LEAD}" />
+                <core:Item key="EXECUTIVE" text="{i18n>seniority.EXECUTIVE}" />
+              </Select>
+
+              <Label text="{i18n>labelInterviewType}" labelFor="selInterviewType" />
+              <Select id="selInterviewType" selectedKey="{interviewUi>/form/interviewType}">
+                <core:Item key="MIXED"         text="{i18n>interviewType.MIXED}" />
+                <core:Item key="BEHAVIORAL"    text="{i18n>interviewType.BEHAVIORAL}" />
+                <core:Item key="TECHNICAL"     text="{i18n>interviewType.TECHNICAL}" />
+                <core:Item key="ROLE_SPECIFIC" text="{i18n>interviewType.ROLE_SPECIFIC}" />
+              </Select>
+
+              <Label text="{i18n>labelInterviewQuestionCount}" labelFor="selInterviewCount" />
+              <Select id="selInterviewCount" selectedKey="{interviewUi>/form/questionCount}">
+                <core:Item key="3" text="3" />
+                <core:Item key="4" text="4" />
+                <core:Item key="5" text="5" />
+                <core:Item key="6" text="6" />
+              </Select>
+            </form:content>
+          </form:SimpleForm>
+          <HBox justifyContent="End" alignItems="Center" class="sapUiSmallMargin">
+            <ObjectStatus
+              text="{i18n>labelLlmEngine}: {interviewUi>/llmProvider}"
+              state="None"
+              class="sapUiSmallMarginEnd" />
+            <Button
+              id="btnStartInterview"
+              text="{i18n>btnStartInterview}"
+              icon="sap-icon://begin"
+              type="Emphasized"
+              busy="{interviewUi>/starting}"
+              press="onStartInterview" />
+          </HBox>
+        </VBox>
+
+        <!-- ── Panel 2: Sesión Activa (Pregunta por pregunta) ── -->
+        <VBox
+          id="activeInterviewBox"
+          visible="{= !!${interviewUi>/activeSession} }"
+          class="watchCard sapUiSmallMarginBottom">
+          <VBox class="sapUiSmallMargin">
+            <FlexBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+              <VBox>
+                <Title text="{interviewUi>/activeSession/targetRole}" level="H3" />
+                <Text
+                  visible="{= !!${interviewUi>/activeSession/jobTitle} }"
+                  text="{interviewUi>/activeSession/jobTitle} · {interviewUi>/activeSession/jobCompany}" />
+              </VBox>
+              <HBox alignItems="Center" wrap="Wrap">
+                <ObjectStatus
+                  text="{path: 'interviewUi>/activeSession/status', formatter: 'formatter.interviewStatusText'}"
+                  state="{path: 'interviewUi>/activeSession/status', formatter: 'formatter.interviewStatusState'}"
+                  class="sapUiSmallMarginEnd" />
+                <ObjectStatus
+                  text="{path: 'interviewUi>/activeSession/interviewType', formatter: 'formatter.interviewTypeText'}"
+                  state="Information"
+                  class="sapUiSmallMarginEnd" />
+                <ObjectStatus
+                  text="{path: 'interviewUi>/activeSession/seniority', formatter: 'formatter.seniorityText'}"
+                  state="None"
+                  class="sapUiSmallMarginEnd" />
+                <ObjectStatus
+                  text="{path: 'interviewUi>/activeSession/aiMode', formatter: 'formatter.aiModeText'}"
+                  state="None"
+                  class="sapUiSmallMarginEnd" />
+                <Button
+                  id="btnCompleteInterview"
+                  visible="{= ${interviewUi>/activeSession/status} === 'IN_PROGRESS' }"
+                  text="{i18n>btnCompleteInterview}"
+                  icon="sap-icon://complete"
+                  type="Accept"
+                  press="onCompleteSession" />
+              </HBox>
+            </FlexBox>
+
+            <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+              <ProgressIndicator
+                percentValue="{interviewUi>/progressPct}"
+                displayValue="{interviewUi>/progressText}"
+                state="Information"
+                width="320px" />
+              <ObjectNumber
+                number="{path: 'interviewUi>/activeSession/overallScore', formatter: 'formatter.formatDecimalScore'}"
+                unit="{i18n>labelInterviewSessionScore}"
+                state="{path: 'interviewUi>/activeSession/overallScore', formatter: 'formatter.interviewScoreState'}" />
+            </HBox>
+
+            <!-- Navegación rápida entre preguntas -->
+            <List
+              id="interviewQuestionsList"
+              headerText="{i18n>interviewQuestionsNavTitle}"
+              items="{interviewUi>/activeSession/questions}"
+              class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+              <StandardListItem
+                title="{= '#' + ${interviewUi>orderIndex} + ' · ' + (${interviewUi>competency} || '') }"
+                description="{interviewUi>sourceTrace}"
+                info="{= ${interviewUi>answeredAt} ? ${path: 'interviewUi>rubricScores/overallScore', formatter: 'formatter.formatDecimalScore'} : ${i18n>interviewPendingAnswer} }"
+                infoState="{= ${interviewUi>answeredAt} ? ${path: 'interviewUi>rubricScores/overallScore', formatter: 'formatter.interviewScoreState'} : 'Warning' }"
+                type="Active"
+                highlight="{= ${interviewUi>orderIndex} === ${interviewUi>/activeQuestion/orderIndex} ? 'Information' : 'None' }"
+                press="onQuestionItemPress" />
+            </List>
+
+            <!-- Tarjeta de pregunta activa -->
+            <Panel
+              visible="{= !!${interviewUi>/activeQuestion} }"
+              headerText="{= ${i18n>labelQuestionPrefix} + ' #' + ${interviewUi>/activeQuestion/orderIndex} + ' · ' + (${interviewUi>/activeQuestion/competency} || '') }"
+              class="sapUiSmallMarginTop">
+              <content>
+                <VBox class="sapUiSmallMargin">
+                  <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+                    <ObjectStatus
+                      text="{i18n>labelSourceTrace}: {interviewUi>/activeQuestion/sourceTrace}"
+                      state="Information" />
+                    <HBox>
+                      <Button
+                        text="{i18n>btnPrevQuestion}"
+                        icon="sap-icon://nav-back"
+                        enabled="{= ${interviewUi>/activeQuestionIndex} > 0 }"
+                        press="onPrevQuestion"
+                        class="sapUiTinyMarginEnd" />
+                      <Button
+                        text="{i18n>btnNextQuestion}"
+                        icon="sap-icon://navigation-right-arrow"
+                        enabled="{= ${interviewUi>/activeQuestionIndex} &lt; (${interviewUi>/activeSession/totalQuestions} - 1) }"
+                        press="onNextQuestion" />
+                    </HBox>
+                  </HBox>
+
+                  <Text
+                    text="{interviewUi>/activeQuestion/questionText}"
+                    wrapping="true"
+                    class="sapUiSmallMarginBottom" />
+
+                  <Label text="{i18n>labelWrittenAnswer}" labelFor="txtInterviewAnswer" />
+                  <TextArea
+                    id="txtInterviewAnswer"
+                    value="{interviewUi>/draftAnswer}"
+                    rows="5"
+                    width="100%"
+                    growing="true"
+                    editable="{= ${interviewUi>/activeSession/status} !== 'ARCHIVED' }"
+                    placeholder="{i18n>placeholderWrittenAnswer}"
+                    class="sapUiTinyMarginTop sapUiTinyMarginBottom" />
+
+                  <HBox justifyContent="End" alignItems="Center" class="sapUiTinyMarginBottom">
+                    <Button
+                      id="btnSubmitAnswer"
+                      text="{i18n>btnSubmitAnswer}"
+                      icon="sap-icon://paper-plane"
+                      type="Emphasized"
+                      enabled="{= ${interviewUi>/activeSession/status} !== 'ARCHIVED' }"
+                      busy="{interviewUi>/submitting}"
+                      press="onSubmitAnswer" />
+                  </HBox>
+
+                  <!-- Advertencias de privacidad no bloqueantes -->
+                  <VBox visible="{= (${interviewUi>/lastPrivacyWarnings} || []).length > 0 }" class="sapUiTinyMarginBottom">
+                    <List items="{interviewUi>/lastPrivacyWarnings}" showSeparators="None">
+                      <CustomListItem>
+                        <MessageStrip text="{interviewUi>message}" type="Warning" showIcon="true" class="sapUiTinyMarginBottom" />
+                      </CustomListItem>
+                    </List>
+                  </VBox>
+
+                  <!-- Retroalimentación estructurada STAR (4 dimensiones) -->
+                  <VBox
+                    id="answerFeedbackBox"
+                    visible="{= !!${interviewUi>/activeQuestion/rubricScores} }"
+                    class="sapUiSmallMarginTop">
+                    <FlexBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+                      <Title text="{i18n>sectionAnswerRubric}" level="H5" />
+                      <ObjectNumber
+                        number="{path: 'interviewUi>/activeQuestion/rubricScores/overallScore', formatter: 'formatter.formatDecimalScore'}"
+                        unit="{i18n>labelRubricOverall}"
+                        state="{path: 'interviewUi>/activeQuestion/rubricScores/overallScore', formatter: 'formatter.interviewScoreState'}" />
+                    </FlexBox>
+
+                    <Label text="{i18n>rubric.clarity}" />
+                    <ProgressIndicator
+                      percentValue="{interviewUi>/activeQuestion/rubricScores/clarity}"
+                      displayValue="{interviewUi>/activeQuestion/rubricScores/clarity} / 100"
+                      state="{path: 'interviewUi>/activeQuestion/rubricScores/clarity', formatter: 'formatter.interviewScoreState'}"
+                      class="sapUiTinyMarginBottom" />
+
+                    <Label text="{i18n>rubric.competencyCoverage}" />
+                    <ProgressIndicator
+                      percentValue="{interviewUi>/activeQuestion/rubricScores/competencyCoverage}"
+                      displayValue="{interviewUi>/activeQuestion/rubricScores/competencyCoverage} / 100"
+                      state="{path: 'interviewUi>/activeQuestion/rubricScores/competencyCoverage', formatter: 'formatter.interviewScoreState'}"
+                      class="sapUiTinyMarginBottom" />
+
+                    <Label text="{i18n>rubric.starStructure}" />
+                    <ProgressIndicator
+                      percentValue="{interviewUi>/activeQuestion/rubricScores/starStructure}"
+                      displayValue="{interviewUi>/activeQuestion/rubricScores/starStructure} / 100"
+                      state="{path: 'interviewUi>/activeQuestion/rubricScores/starStructure', formatter: 'formatter.interviewScoreState'}"
+                      class="sapUiTinyMarginBottom" />
+
+                    <HBox wrap="Wrap" class="sapUiTinyMarginBottom">
+                      <ObjectStatus
+                        text="S · {i18n>star.situation}"
+                        state="{path: 'interviewUi>/activeQuestion/rubricScores/star/situation', formatter: 'formatter.starStepState'}"
+                        icon="{= ${interviewUi>/activeQuestion/rubricScores/star/situation} ? 'sap-icon://accept' : 'sap-icon://hint' }"
+                        class="sapUiSmallMarginEnd" />
+                      <ObjectStatus
+                        text="T · {i18n>star.task}"
+                        state="{path: 'interviewUi>/activeQuestion/rubricScores/star/task', formatter: 'formatter.starStepState'}"
+                        icon="{= ${interviewUi>/activeQuestion/rubricScores/star/task} ? 'sap-icon://accept' : 'sap-icon://hint' }"
+                        class="sapUiSmallMarginEnd" />
+                      <ObjectStatus
+                        text="A · {i18n>star.action}"
+                        state="{path: 'interviewUi>/activeQuestion/rubricScores/star/action', formatter: 'formatter.starStepState'}"
+                        icon="{= ${interviewUi>/activeQuestion/rubricScores/star/action} ? 'sap-icon://accept' : 'sap-icon://hint' }"
+                        class="sapUiSmallMarginEnd" />
+                      <ObjectStatus
+                        text="R · {i18n>star.result}"
+                        state="{path: 'interviewUi>/activeQuestion/rubricScores/star/result', formatter: 'formatter.starStepState'}"
+                        icon="{= ${interviewUi>/activeQuestion/rubricScores/star/result} ? 'sap-icon://accept' : 'sap-icon://hint' }" />
+                    </HBox>
+
+                    <Label text="{i18n>rubric.quantifiableImpact}" />
+                    <ProgressIndicator
+                      percentValue="{interviewUi>/activeQuestion/rubricScores/quantifiableImpact}"
+                      displayValue="{interviewUi>/activeQuestion/rubricScores/quantifiableImpact} / 100"
+                      state="{path: 'interviewUi>/activeQuestion/rubricScores/quantifiableImpact', formatter: 'formatter.interviewScoreState'}"
+                      class="sapUiSmallMarginBottom" />
+
+                    <Text text="{interviewUi>/activeQuestion/feedbackText}" wrapping="true" class="sapUiSmallMarginBottom" />
+
+                    <VBox visible="{= (${interviewUi>/activeQuestion/rubricScores/coveredSignals} || []).length > 0 }" class="sapUiTinyMarginBottom">
+                      <Label text="{i18n>labelCoveredSignals}" />
+                      <HBox wrap="Wrap" items="{interviewUi>/activeQuestion/rubricScores/coveredSignals}" class="sapUiTinyMarginTop">
+                        <ObjectStatus text="{interviewUi>}" state="Success" icon="sap-icon://accept" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+                      </HBox>
+                    </VBox>
+
+                    <VBox visible="{= (${interviewUi>/activeQuestion/rubricScores/missingSignals} || []).length > 0 }" class="sapUiTinyMarginBottom">
+                      <Label text="{i18n>labelMissingSignals}" />
+                      <HBox wrap="Wrap" items="{interviewUi>/activeQuestion/rubricScores/missingSignals}" class="sapUiTinyMarginTop">
+                        <ObjectStatus text="{interviewUi>}" state="Warning" icon="sap-icon://hint" class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+                      </HBox>
+                    </VBox>
+
+                    <VBox visible="{= (${interviewUi>/activeQuestion/improvementTips} || []).length > 0 }" class="sapUiTinyMarginTop">
+                      <Label text="{i18n>labelImprovementTips}" />
+                      <List items="{interviewUi>/activeQuestion/improvementTips}" showSeparators="Inner">
+                        <StandardListItem title="{interviewUi>}" icon="sap-icon://lightbulb" />
+                      </List>
+                    </VBox>
+                  </VBox>
+                </VBox>
+              </content>
+            </Panel>
+
+            <!-- Resumen consolidado de la sesión -->
+            <Panel
+              visible="{= !!${interviewUi>/activeSession/summaryFeedback} }"
+              headerText="{i18n>sectionInterviewSummary}"
+              class="sapUiSmallMarginTop">
+              <content>
+                <VBox class="sapUiSmallMargin">
+                  <Text text="{interviewUi>/activeSession/summaryFeedback}" wrapping="true" class="sapUiTinyMarginBottom" />
+                  <MessageStrip
+                    text="{interviewUi>/disclaimer}"
+                    type="Information"
+                    showIcon="true" />
+                </VBox>
+              </content>
+            </Panel>
+          </VBox>
+        </VBox>
+
+        <!-- ── Panel 3: Historial de Sesiones ────── -->
+        <VBox class="watchCard">
+          <Table
+            id="interviewHistoryTable"
+            noDataText="{i18n>emptyInterviewSessions}"
+            items="{interviewUi>/sessions}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{i18n>sectionInterviewHistory}" level="H4" />
+                <ToolbarSpacer />
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column><Text text="{i18n>colInterviewRole}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colInterviewType}" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true" hAlign="Center"><Text text="{i18n>colInterviewProgress}" /></Column>
+              <Column><Text text="{i18n>colInterviewStatus}" /></Column>
+              <Column hAlign="Center"><Text text="{i18n>colInterviewScore}" /></Column>
+              <Column hAlign="End"><Text text="{i18n>colActions}" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem vAlign="Middle">
+                <cells>
+                  <VBox>
+                    <Title text="{interviewUi>targetRole}" level="H6" />
+                    <Text text="{= ${interviewUi>jobTitle} ? (${interviewUi>jobTitle} + ' · ' + (${interviewUi>jobCompany} || '')) : ${i18n>interviewFreePracticeLabel} }" />
+                  </VBox>
+                  <Text text="{path: 'interviewUi>interviewType', formatter: 'formatter.interviewTypeText'}" />
+                  <Text text="{= (${interviewUi>answeredCount} || 0) + ' / ' + (${interviewUi>totalQuestions} || 0) }" />
+                  <ObjectStatus
+                    text="{path: 'interviewUi>status', formatter: 'formatter.interviewStatusText'}"
+                    state="{path: 'interviewUi>status', formatter: 'formatter.interviewStatusState'}" />
+                  <ObjectStatus
+                    text="{path: 'interviewUi>overallScore', formatter: 'formatter.formatDecimalScore'}"
+                    state="{path: 'interviewUi>overallScore', formatter: 'formatter.interviewScoreState'}" />
+                  <HBox justifyContent="End">
+                    <Button
+                      icon="sap-icon://open-command-field"
+                      tooltip="{i18n>tooltipOpenSession}"
+                      type="Transparent"
+                      press="onOpenHistorySession" />
+                    <Button
+                      icon="sap-icon://inbox"
+                      tooltip="{i18n>tooltipArchiveSession}"
+                      type="Transparent"
+                      visible="{= ${interviewUi>status} !== 'ARCHIVED' }"
+                      press="onArchiveHistorySession" />
+                    <Button
+                      icon="sap-icon://delete"
+                      tooltip="{i18n>tooltipDeleteSession}"
+                      type="Transparent"
+                      press="onDeleteHistorySession" />
+                  </HBox>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+
+      </VBox>
+    </content>
+
+  </Page>
+
+</mvc:View>

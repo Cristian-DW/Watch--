@@ -407,6 +407,39 @@ sap.ui.define([
       }
     },
 
+    onPracticeInterviewForJob: function (oEvent) {
+      var oCtx = oEvent.getSource().getBindingContext();
+      var oJob = oCtx && oCtx.getObject();
+      if (!oJob || !oJob.ID) {
+        return;
+      }
+      this.getOwnerComponent().getRouter().navTo("InterviewSimulatorForJob", {
+        jobPostingId: oJob.ID
+      });
+    },
+
+    onPracticeInterviewFromPreview: function () {
+      var oJob = this.getView().getModel("detailUi").getProperty("/selectedJob");
+      if (!oJob || !oJob.ID) {
+        return;
+      }
+      this.onCloseJobPreview();
+      this.getOwnerComponent().getRouter().navTo("InterviewSimulatorForJob", {
+        jobPostingId: oJob.ID
+      });
+    },
+
+    onPracticeInterviewFromAnalysis: function () {
+      var oJob = this.getView().getModel("detailUi").getProperty("/resumeAnalysisJob");
+      if (!oJob || !oJob.ID) {
+        return;
+      }
+      this.onCloseResumeAnalysis();
+      this.getOwnerComponent().getRouter().navTo("InterviewSimulatorForJob", {
+        jobPostingId: oJob.ID
+      });
+    },
+
     onReportJobClosed: function (oEvent) {
       var oCtx = oEvent.getSource().getBindingContext();
       if (!oCtx) {

@@ -35,6 +35,13 @@
             class="sapUiSmallMarginEnd"
             press="onNavToProfile" />
           <Button
+            id="btnNavInterviews"
+            icon="sap-icon://discussion-2"
+            text="{i18n>navInterviews}"
+            tooltip="{i18n>tooltipNavInterviews}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToInterviews" />
+          <Button
             id="btnStarterPacks"
             icon="sap-icon://collections-insight"
             text="{i18n>btnStarterPacks}"
