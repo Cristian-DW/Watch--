@@ -8,6 +8,7 @@ const { sanitizeSensitiveText } = require('./ai/guardrails');
 const { rankJobs, loadRankingContextForWatch, RANKING_MODES } = require('./ai/hybrid-ranker');
 const { registerProfileHandlers } = require('./profile/profile-service');
 const { registerResumeHandlers } = require('./resume/resume-service');
+const { registerInterviewHandlers } = require('./interviews/interview-service');
 
 const LOG = cds.log('watch-service');
 
@@ -676,5 +677,8 @@ module.exports = function WatchService() {
 
   // ── Hojas de vida y análisis comparativo frente a vacantes ─
   registerResumeHandlers(this, { ownerOf });
+
+  // ── Simulador de entrevistas escritas ────────────────────
+  registerInterviewHandlers(this, { ownerOf });
 
 };
