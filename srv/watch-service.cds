@@ -49,7 +49,7 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   @readonly entity WatchRuns      as projection on watch.WatchRuns;
 
   @(restrict: [
-    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'watch.createdBy = $user' }
+    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'createdBy = $user or watch.createdBy = $user' }
   ])
   @(Capabilities: {
     InsertRestrictions.Insertable: false,
@@ -227,6 +227,23 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   /** Archiva una sesión de entrevista escrita. */
   action archiveInterviewSession(sessionId : UUID) returns InterviewSessionPayload;
 
+  // ── Mentor inteligente de carrera y panel de progreso (Iteración 3.6) ──
+
+  @(restrict: [
+    { grant: 'CREATE', to: 'WatchUser' },
+    { grant: ['READ', 'UPDATE', 'DELETE'], to: 'WatchUser', where: 'profile.ownerId = $user or profile.createdBy = $user' }
+  ])
+  entity CareerRecommendations as projection on watch.CareerRecommendations;
+
+  /** Devuelve el panel consolidado de progreso y recomendaciones priorizadas del usuario autenticado. */
+  function myMentorDashboard() returns MentorDashboardPayload;
+
+  /** Recalcula el plan del mentor reconciliando por sourceTrace sin revivir acciones completadas ni descartadas. */
+  action refreshMentorPlan() returns MentorRefreshResult;
+
+  /** Actualiza estado (PENDING/ACCEPTED/COMPLETED/DISMISSED) y nota personal saneada de una recomendación. */
+  action updateRecommendation(recommendationId : UUID, status : String, userNote : String) returns MentorRecommendationItem;
+
   type RunResult {
     status   : String;
     found    : Integer;
@@ -282,12 +299,17 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
   }
 
   type InsightsSummary {
-    unreadNotifications : Integer;
-    totalSavingsCop     : Decimal(15, 2);
-    buyNowDeals         : Integer;
-    totalJobMatches     : Integer;
-    appliedJobs         : Integer;
-    savedJobs           : Integer;
+    unreadNotifications      : Integer;
+    totalSavingsCop          : Decimal(15, 2);
+    buyNowDeals              : Integer;
+    totalJobMatches          : Integer;
+    appliedJobs              : Integer;
+    savedJobs                : Integer;
+    profileCompletenessPct   : Integer;
+    resumeCount              : Integer;
+    interviewSessionsCount   : Integer;
+    pendingRecommendations   : Integer;
+    completedRecommendations : Integer;
   }
 
   type StarterPack {
@@ -689,5 +711,113 @@ service WatchService @(path: '/api') @(requires: 'WatchUser') {
     session         : InterviewSessionPayload;
     privacyWarnings : array of PrivacyWarningItem;
     disclaimer      : String;
+  }
+
+  type MentorMissingSkillItem {
+    name           : String;
+    normalizedName : String;
+    count          : Integer;
+    fromAnalyses   : Integer;
+    fromJobs       : Integer;
+  }
+
+  type MentorDimensionScore {
+    ![key] : String;
+    label  : String;
+    score  : Integer;
+  }
+
+  type MentorDimensionAverages {
+    clarity            : Integer;
+    competencyCoverage : Integer;
+    starStructure      : Integer;
+    quantifiableImpact : Integer;
+  }
+
+  type MentorInterviewStats {
+    totalSessions      : Integer;
+    completedSessions  : Integer;
+    inProgressSessions : Integer;
+    answeredQuestions  : Integer;
+    avgOverallScore    : Decimal(5, 2);
+    dimensionAverages  : MentorDimensionAverages;
+    strongestDimension : MentorDimensionScore;
+    weakestDimension   : MentorDimensionScore;
+  }
+
+  type MentorFunnelStats {
+    totalActive : Integer;
+    newCount    : Integer;
+    saved       : Integer;
+    applied     : Integer;
+    interview   : Integer;
+    offer       : Integer;
+    discarded   : Integer;
+  }
+
+  type MentorPlanStats {
+    total     : Integer;
+    pending   : Integer;
+    accepted  : Integer;
+    completed : Integer;
+    dismissed : Integer;
+  }
+
+  type MentorProgressSummary {
+    profileCompletenessPct    : Integer;
+    coldStartMode             : String;
+    missingSections           : array of String;
+    resumeCount               : Integer;
+    primaryResumeQualityScore : Integer;
+    primaryResumeTitle        : String;
+    primaryResumeExpiresAt    : Timestamp;
+    activeWatchCount          : Integer;
+    funnel                    : MentorFunnelStats;
+    topMissingSkills          : array of MentorMissingSkillItem;
+    interviewStats            : MentorInterviewStats;
+    mentorPlanStats           : MentorPlanStats;
+    disclaimer                : String;
+  }
+
+  type MentorNavigationTarget {
+    route        : String;
+    watchId      : UUID;
+    jobPostingId : UUID;
+  }
+
+  type MentorRecommendationItem {
+    ID                 : UUID;
+    profile_ID         : UUID;
+    jobPosting_ID      : UUID;
+    actionType         : String;
+    priority           : Integer;
+    title              : String;
+    description        : String;
+    rationale          : String;
+    evidenceHighlights : array of String;
+    navigationTarget   : MentorNavigationTarget;
+    sourceTrace        : String;
+    aiMode             : String;
+    status             : String;
+    userNote           : String;
+    createdAt          : Timestamp;
+    modifiedAt         : Timestamp;
+  }
+
+  type MentorDashboardPayload {
+    progress        : MentorProgressSummary;
+    recommendations : array of MentorRecommendationItem;
+    llmProvider     : String;
+    disclaimer      : String;
+  }
+
+  type MentorRefreshResult {
+    createdCount         : Integer;
+    updatedCount         : Integer;
+    resolvedCount        : Integer;
+    notificationsCreated : Integer;
+    progress             : MentorProgressSummary;
+    recommendations      : array of MentorRecommendationItem;
+    disclaimer           : String;
   }
 }

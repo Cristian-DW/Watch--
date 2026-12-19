@@ -212,6 +212,8 @@ type NotificationKind : String enum {
   JOBS_BASELINE;
   TARGET_PRICE;
   SUPER_DEAL;
+  MENTOR_ACTION;
+  PROFILE_GAP;
 }
 
 type EmailStatus : String enum {

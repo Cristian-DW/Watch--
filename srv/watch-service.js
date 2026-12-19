@@ -6,9 +6,10 @@ const { normalize } = require('./monitoring/matching');
 const { getConfig } = require('./monitoring/config');
 const { sanitizeSensitiveText } = require('./ai/guardrails');
 const { rankJobs, loadRankingContextForWatch, RANKING_MODES } = require('./ai/hybrid-ranker');
-const { registerProfileHandlers } = require('./profile/profile-service');
+const { registerProfileHandlers, computeProfileCompleteness } = require('./profile/profile-service');
 const { registerResumeHandlers } = require('./resume/resume-service');
 const { registerInterviewHandlers } = require('./interviews/interview-service');
+const { registerMentorHandlers } = require('./mentor/mentor-service');
 
 const LOG = cds.log('watch-service');
 
@@ -26,7 +27,19 @@ module.exports = function WatchService() {
   const CURRENCY_REGEX = /^[A-Z]{3}$/;
 
   // Entidades de persistencia (las escrituras técnicas no pasan por las restricciones del servicio)
-  const { Watches, Notifications, Offers, JobPostings, CandidateProfiles } = cds.entities('watch');
+  const {
+    Watches,
+    Notifications,
+    Offers,
+    JobPostings,
+    CandidateProfiles,
+    ProfileExperiences,
+    ProfileEducations,
+    ProfileSkills,
+    Resumes,
+    InterviewSessions,
+    CareerRecommendations
+  } = cds.entities('watch');
 
   // ── Helpers ────────────────────────────────────────────
 
@@ -387,20 +400,29 @@ module.exports = function WatchService() {
   this.on('markAllNotificationsRead', async (req) => {
     const ownerId = ownerOf(req);
     const { watchId } = req.data || {};
-    let targetIds;
+    let count = 0;
+
     if (watchId) {
       const owned = await SELECT.one.from(Watches).columns('ID').where({ ID: watchId, createdBy: ownerId });
       if (!owned) return 0;
-      targetIds = [watchId];
-    } else {
-      targetIds = await ownedWatchIds(ownerId);
+      count = await UPDATE(Notifications)
+        .set({ isRead: true })
+        .where({ isRead: false, watch_ID: watchId });
+      await resetTriggered(watchId, ownerId);
+      return count;
     }
-    if (!targetIds.length) return 0;
 
-    const count = await UPDATE(Notifications)
+    const targetIds = await ownedWatchIds(ownerId);
+    if (targetIds.length) {
+      count += await UPDATE(Notifications)
+        .set({ isRead: true })
+        .where({ isRead: false, watch_ID: { in: targetIds } });
+    }
+    count += await UPDATE(Notifications)
       .set({ isRead: true })
-      .where({ isRead: false, watch_ID: { in: targetIds } });
-    await resetTriggered(watchId || null, ownerId);
+      .where({ isRead: false, watch_ID: null, createdBy: ownerId });
+
+    await resetTriggered(null, ownerId);
     return count;
   });
 
@@ -534,26 +556,27 @@ module.exports = function WatchService() {
   }
 
   this.on('insights', async (req) => {
-    const watchIds = await ownedWatchIds(ownerOf(req));
-    if (!watchIds.length) {
-      return {
-        unreadNotifications: 0,
-        totalSavingsCop: 0,
-        buyNowDeals: 0,
-        totalJobMatches: 0,
-        appliedJobs: 0,
-        savedJobs: 0
-      };
-    }
+    const ownerId = ownerOf(req);
+    const watchIds = await ownedWatchIds(ownerId);
 
-    const unread = await SELECT.from(Notifications).columns('ID')
-      .where({ isRead: false, watch_ID: { in: watchIds } });
-    const offers = await SELECT.from(Offers)
-      .columns('price', 'originalPrice', 'recommendation', 'outlier')
-      .where({ available: true, watch_ID: { in: watchIds } });
-    const jobs = await SELECT.from(JobPostings)
-      .columns('applicationStatus', 'isSaved', 'linkStatus', 'isDuplicateOf_ID')
-      .where({ watch_ID: { in: watchIds } });
+    const watchUnread = watchIds.length
+      ? await SELECT.from(Notifications).columns('ID')
+        .where({ isRead: false, watch_ID: { in: watchIds } })
+      : [];
+    const mentorUnread = await SELECT.from(Notifications).columns('ID')
+      .where({ isRead: false, watch_ID: null, createdBy: ownerId });
+    const unreadNotifications = watchUnread.length + mentorUnread.length;
+
+    const offers = watchIds.length
+      ? await SELECT.from(Offers)
+        .columns('price', 'originalPrice', 'recommendation', 'outlier')
+        .where({ available: true, watch_ID: { in: watchIds } })
+      : [];
+    const jobs = watchIds.length
+      ? await SELECT.from(JobPostings)
+        .columns('applicationStatus', 'isSaved', 'linkStatus', 'isDuplicateOf_ID')
+        .where({ watch_ID: { in: watchIds } })
+      : [];
     const activeUniqueJobs = jobs.filter((j) => !j.isDuplicateOf_ID
       && j.linkStatus !== 'EXPIRED'
       && j.linkStatus !== 'INVALID_LINK');
@@ -568,13 +591,41 @@ module.exports = function WatchService() {
       if (orig > p && p > 0) totalSavingsCop += (orig - p);
     }
 
+    const profile = await SELECT.one.from(CandidateProfiles).where({ ownerId });
+    let profileCompletenessPct = 0;
+    let resumeCount = 0;
+    let interviewSessionsCount = 0;
+    let pendingRecommendations = 0;
+    let completedRecommendations = 0;
+
+    if (profile) {
+      const [experiences, educations, skills, resumes, sessions, recs] = await Promise.all([
+        SELECT.from(ProfileExperiences).columns('ID').where({ profile_ID: profile.ID }),
+        SELECT.from(ProfileEducations).columns('ID').where({ profile_ID: profile.ID }),
+        SELECT.from(ProfileSkills).columns('ID').where({ profile_ID: profile.ID }),
+        SELECT.from(Resumes).columns('ID').where({ profile_ID: profile.ID }),
+        SELECT.from(InterviewSessions).columns('ID').where({ profile_ID: profile.ID }),
+        SELECT.from(CareerRecommendations).columns('ID', 'status').where({ profile_ID: profile.ID })
+      ]);
+      profileCompletenessPct = computeProfileCompleteness(profile, { experiences, educations, skills }).completenessPct;
+      resumeCount = resumes.length;
+      interviewSessionsCount = sessions.length;
+      pendingRecommendations = recs.filter((r) => r.status === 'PENDING' || r.status === 'ACCEPTED').length;
+      completedRecommendations = recs.filter((r) => r.status === 'COMPLETED').length;
+    }
+
     return {
-      unreadNotifications: unread.length,
+      unreadNotifications,
       totalSavingsCop,
       buyNowDeals,
       totalJobMatches: activeUniqueJobs.length,
       appliedJobs: jobs.filter((j) => ['APPLIED', 'INTERVIEWING', 'OFFER'].includes(j.applicationStatus)).length,
-      savedJobs: jobs.filter((j) => j.isSaved || j.applicationStatus === 'SAVED').length
+      savedJobs: jobs.filter((j) => j.isSaved || j.applicationStatus === 'SAVED').length,
+      profileCompletenessPct,
+      resumeCount,
+      interviewSessionsCount,
+      pendingRecommendations,
+      completedRecommendations
     };
   });
 
@@ -680,5 +731,8 @@ module.exports = function WatchService() {
 
   // ── Simulador de entrevistas escritas ────────────────────
   registerInterviewHandlers(this, { ownerOf });
+
+  // ── Mentor inteligente de carrera y panel de progreso ────
+  registerMentorHandlers(this, { ownerOf });
 
 };
