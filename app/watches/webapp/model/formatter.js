@@ -136,6 +136,7 @@ sap.ui.define([], function () {
     notificationIcon: function (sKind) {
       if (sKind === "TARGET_PRICE" || sKind === "SUPER_DEAL") { return "sap-icon://tags"; }
       if (sKind === "NEW_JOB") { return "sap-icon://employee-lookup"; }
+      if (sKind === "MENTOR_ACTION" || sKind === "PROFILE_GAP") { return "sap-icon://learning-assistant"; }
       return "sap-icon://bell";
     },
     runStatusText: function (s) { return s ? text("runStatus." + s) : ""; },
@@ -180,6 +181,35 @@ sap.ui.define([], function () {
     },
     starStepState: function (bPresent) {
       return bPresent ? "Success" : "Warning";
+    },
+    mentorActionTypeText: function (s) { return s ? text("mentorAction." + s) : ""; },
+    mentorActionTypeIcon: function (s) {
+      var m = {
+        COMPLETE_PROFILE: "sap-icon://person-placeholder",
+        UPDATE_RESUME: "sap-icon://document-text",
+        LEARN_SKILL: "sap-icon://learning-assistant",
+        APPLY_JOB: "sap-icon://employee-lookup",
+        PRACTICE_INTERVIEW: "sap-icon://discussion-2",
+        ADJUST_PREFERENCES: "sap-icon://action-settings"
+      };
+      return m[s] || "sap-icon://lightbulb";
+    },
+    mentorStatusText: function (s) { return s ? text("mentorStatus." + s) : ""; },
+    mentorStatusState: function (s) {
+      if (s === "COMPLETED") { return "Success"; }
+      if (s === "ACCEPTED") { return "Information"; }
+      if (s === "PENDING") { return "Warning"; }
+      return "None";
+    },
+    mentorPriorityText: function (iPrio) {
+      if (Number(iPrio) === 1) { return text("priority.1"); }
+      if (Number(iPrio) === 2) { return text("priority.2"); }
+      return text("priority.3");
+    },
+    mentorPriorityState: function (iPrio) {
+      if (Number(iPrio) === 1) { return "Error"; }
+      if (Number(iPrio) === 2) { return "Warning"; }
+      return "Information";
     },
     suggestionCategoryText: function (s) { return s ? text("suggestionCategory." + s) : ""; },
     suggestionPriorityText: function (iPrio) {

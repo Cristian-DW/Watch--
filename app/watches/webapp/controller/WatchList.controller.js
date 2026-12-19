@@ -136,7 +136,9 @@ sap.ui.define([
         });
       }
 
-      if (oNotif.watch_ID) {
+      if (oNotif.kind === "MENTOR_ACTION" || oNotif.kind === "PROFILE_GAP") {
+        this.getOwnerComponent().getRouter().navTo("MentorDashboard");
+      } else if (oNotif.watch_ID) {
         this.getOwnerComponent().getRouter().navTo("WatchDetail", { id: oNotif.watch_ID });
       } else if (oNotif.url) {
         window.open(oNotif.url, "_blank", "noopener");
@@ -232,6 +234,10 @@ sap.ui.define([
     },
 
     // ── Navegación ────────────────────────────────────
+
+    onNavToMentor: function () {
+      this.getOwnerComponent().getRouter().navTo("MentorDashboard");
+    },
 
     onNavToProfile: function () {
       this.getOwnerComponent().getRouter().navTo("ProfileResume");

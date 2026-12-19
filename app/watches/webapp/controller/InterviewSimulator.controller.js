@@ -81,6 +81,10 @@ sap.ui.define([
       this._loadOverview(sJobId);
     },
 
+    onNavToMentor: function () {
+      this.getOwnerComponent().getRouter().navTo("MentorDashboard");
+    },
+
     onNavToJobs: function () {
       this.getOwnerComponent().getRouter().navTo("WatchList", {}, true);
     },
