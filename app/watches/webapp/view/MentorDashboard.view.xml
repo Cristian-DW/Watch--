@@ -1,0 +1,322 @@
+<mvc:View
+  controllerName="watch.watches.controller.MentorDashboard"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns="sap.m"
+  core:require="{ formatter: 'watch/watches/model/formatter' }">
+
+  <Page
+    id="mentorDashboardPage"
+    class="watchPage"
+    showHeader="false"
+    enableScrolling="true">
+
+    <content>
+
+      <!-- ── Hero ─────────────────────────────────── -->
+      <FlexBox
+        class="watchHero"
+        justifyContent="SpaceBetween"
+        alignItems="Center"
+        wrap="Wrap">
+        <HBox class="watchHeroBrand" alignItems="Center">
+          <core:Icon src="sap-icon://learning-assistant" class="watchHeroLogo" />
+          <VBox>
+            <Title text="{i18n>mentorTitle}" level="H1" titleStyle="H1" class="watchHeroTitle" />
+            <Text text="{i18n>mentorSubtitle}" class="watchHeroSubtitle" />
+          </VBox>
+        </HBox>
+        <HBox alignItems="Center" wrap="Wrap">
+          <Button
+            id="btnMentorNavJobs"
+            icon="sap-icon://employee-lookup"
+            text="{i18n>navJobs}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToJobs" />
+          <Button
+            id="btnMentorNavProfile"
+            icon="sap-icon://person-placeholder"
+            text="{i18n>navProfile}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToProfile" />
+          <Button
+            id="btnMentorNavInterviews"
+            icon="sap-icon://discussion-2"
+            text="{i18n>navInterviews}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToInterviews" />
+          <Button
+            id="btnRefreshMentorPlan"
+            icon="sap-icon://synchronize"
+            text="{i18n>btnRefreshMentorPlan}"
+            type="Emphasized"
+            busy="{mentorUi>/refreshing}"
+            press="onRefreshPlan" />
+        </HBox>
+      </FlexBox>
+
+      <VBox class="watchBody">
+
+        <!-- ── Aviso obligatorio de IA responsable ── -->
+        <MessageStrip
+          id="msgMentorDisclaimer"
+          text="{mentorUi>/disclaimer}"
+          type="Information"
+          showIcon="true"
+          class="sapUiSmallMarginBottom" />
+
+        <!-- ── Sección 1: Panel de Progreso de Empleabilidad ── -->
+        <VBox class="watchCard sapUiSmallMarginBottom">
+          <VBox class="sapUiSmallMargin">
+            <FlexBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiSmallMarginBottom">
+              <Title text="{i18n>mentorSectionProgress}" level="H4" />
+              <ObjectStatus
+                text="{i18n>labelLlmEngine}: {mentorUi>/llmProvider}"
+                state="None" />
+            </FlexBox>
+
+            <FlexBox wrap="Wrap" class="sapUiSmallMarginBottom">
+              <GenericTile header="{i18n>mentorTileProfile}" frameType="OneByHalf"
+                class="sapUiTinyMarginEnd sapUiTinyMarginBottom" press="onNavToProfile">
+                <TileContent footer="{path: 'mentorUi>/progress/coldStartMode', formatter: 'formatter.coldStartText'}">
+                  <NumericContent
+                    value="{mentorUi>/progress/profileCompletenessPct}%"
+                    valueColor="{= ${mentorUi>/progress/profileCompletenessPct} >= 80 ? 'Good' : (${mentorUi>/progress/profileCompletenessPct} >= 40 ? 'Critical' : 'Error') }"
+                    icon="sap-icon://person-placeholder"
+                    withMargin="false" />
+                </TileContent>
+              </GenericTile>
+
+              <GenericTile header="{i18n>mentorTileResume}" frameType="OneByHalf"
+                class="sapUiTinyMarginEnd sapUiTinyMarginBottom" press="onNavToProfile">
+                <TileContent footer="{= ${mentorUi>/progress/resumeCount} + ' ' + ${i18n>mentorResumeVersions} }">
+                  <NumericContent
+                    value="{= ${mentorUi>/progress/primaryResumeQualityScore} !== null ? String(${mentorUi>/progress/primaryResumeQualityScore}) : '—' }"
+                    valueColor="{= (${mentorUi>/progress/primaryResumeQualityScore} || 0) >= 75 ? 'Good' : ((${mentorUi>/progress/primaryResumeQualityScore} || 0) >= 50 ? 'Neutral' : 'Critical') }"
+                    icon="sap-icon://document-text"
+                    withMargin="false" />
+                </TileContent>
+              </GenericTile>
+
+              <GenericTile header="{i18n>mentorTileInterviews}" frameType="OneByHalf"
+                class="sapUiTinyMarginEnd sapUiTinyMarginBottom" press="onNavToInterviews">
+                <TileContent footer="{= ${mentorUi>/progress/interviewStats/completedSessions} + ' ' + ${i18n>mentorCompletedLabel} }">
+                  <NumericContent
+                    value="{= ${mentorUi>/progress/interviewStats/avgOverallScore} !== null ? Number(${mentorUi>/progress/interviewStats/avgOverallScore}).toFixed(0) : '—' }"
+                    valueColor="{= (${mentorUi>/progress/interviewStats/avgOverallScore} || 0) >= 75 ? 'Good' : ((${mentorUi>/progress/interviewStats/avgOverallScore} || 0) >= 50 ? 'Neutral' : 'Critical') }"
+                    icon="sap-icon://discussion-2"
+                    withMargin="false" />
+                </TileContent>
+              </GenericTile>
+
+              <GenericTile header="{i18n>mentorTilePlan}" frameType="OneByHalf"
+                class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                <TileContent footer="{= ${mentorUi>/progress/mentorPlanStats/completed} + ' ' + ${i18n>mentorCompletedLabel} }">
+                  <NumericContent
+                    value="{= (${mentorUi>/progress/mentorPlanStats/pending} || 0) + (${mentorUi>/progress/mentorPlanStats/accepted} || 0) }"
+                    valueColor="Neutral"
+                    icon="sap-icon://task"
+                    withMargin="false" />
+                </TileContent>
+              </GenericTile>
+            </FlexBox>
+
+            <!-- Embudo de postulaciones -->
+            <Label text="{i18n>mentorSectionFunnel}" class="sapUiTinyMarginTop" />
+            <HBox wrap="Wrap" class="sapUiTinyMarginTop sapUiSmallMarginBottom">
+              <ObjectStatus
+                text="{i18n>mentorFunnelActive}: {mentorUi>/progress/funnel/totalActive}"
+                state="Information"
+                class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+              <ObjectStatus
+                text="{i18n>appStatus.SAVED}: {mentorUi>/progress/funnel/saved}"
+                state="Warning"
+                class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+              <ObjectStatus
+                text="{i18n>appStatus.APPLIED}: {mentorUi>/progress/funnel/applied}"
+                state="Success"
+                class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+              <ObjectStatus
+                text="{i18n>appStatus.INTERVIEWING}: {mentorUi>/progress/funnel/interview}"
+                state="Success"
+                class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+              <ObjectStatus
+                text="{i18n>appStatus.OFFER}: {mentorUi>/progress/funnel/offer}"
+                state="Success"
+                class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+              <ObjectStatus
+                text="{i18n>appStatus.DISCARDED}: {mentorUi>/progress/funnel/discarded}"
+                state="None"
+                class="sapUiTinyMarginBottom" />
+            </HBox>
+
+            <!-- Desempeño STAR -->
+            <HBox
+              visible="{= ${mentorUi>/progress/interviewStats/answeredQuestions} > 0 }"
+              wrap="Wrap"
+              class="sapUiSmallMarginBottom">
+              <ObjectStatus
+                visible="{= !!${mentorUi>/progress/interviewStats/strongestDimension} }"
+                text="{i18n>mentorStrongestStar}: {mentorUi>/progress/interviewStats/strongestDimension/label} ({mentorUi>/progress/interviewStats/strongestDimension/score}/100)"
+                state="Success"
+                icon="sap-icon://accept"
+                class="sapUiSmallMarginEnd" />
+              <ObjectStatus
+                visible="{= !!${mentorUi>/progress/interviewStats/weakestDimension} }"
+                text="{i18n>mentorWeakestStar}: {mentorUi>/progress/interviewStats/weakestDimension/label} ({mentorUi>/progress/interviewStats/weakestDimension/score}/100)"
+                state="Warning"
+                icon="sap-icon://hint" />
+            </HBox>
+
+            <!-- Top de brechas recurrentes -->
+            <VBox visible="{= (${mentorUi>/progress/topMissingSkills} || []).length > 0 }">
+              <Label text="{i18n>mentorSectionTopGaps}" />
+              <HBox wrap="Wrap" items="{mentorUi>/progress/topMissingSkills}" class="sapUiTinyMarginTop">
+                <ObjectStatus
+                  text="{mentorUi>name} ({mentorUi>count})"
+                  state="Warning"
+                  icon="sap-icon://hint"
+                  class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
+              </HBox>
+            </VBox>
+          </VBox>
+        </VBox>
+
+        <!-- ── Sección 2: Plan de Acciones Priorizadas ── -->
+        <VBox class="watchCard">
+          <OverflowToolbar>
+            <Title text="{i18n>mentorSectionPlan}" level="H4" />
+            <ToolbarSpacer />
+            <Label text="{i18n>labelFilterStatus}" labelFor="selMentorStatusFilter" class="sapUiTinyMarginEnd" />
+            <Select
+              id="selMentorStatusFilter"
+              selectedKey="{mentorUi>/statusFilter}"
+              change="onFilterChange"
+              class="sapUiSmallMarginEnd">
+              <core:Item key="ACTIVE"    text="{i18n>mentorFilter.ACTIVE}" />
+              <core:Item key="ALL"       text="{i18n>mentorFilter.ALL}" />
+              <core:Item key="PENDING"   text="{i18n>mentorStatus.PENDING}" />
+              <core:Item key="ACCEPTED"  text="{i18n>mentorStatus.ACCEPTED}" />
+              <core:Item key="COMPLETED" text="{i18n>mentorStatus.COMPLETED}" />
+              <core:Item key="DISMISSED" text="{i18n>mentorStatus.DISMISSED}" />
+            </Select>
+            <Label text="{i18n>labelFilterType}" labelFor="selMentorTypeFilter" class="sapUiTinyMarginEnd" />
+            <Select
+              id="selMentorTypeFilter"
+              selectedKey="{mentorUi>/typeFilter}"
+              change="onFilterChange">
+              <core:Item key="ALL"                text="{i18n>mentorFilter.ALL}" />
+              <core:Item key="COMPLETE_PROFILE"   text="{i18n>mentorAction.COMPLETE_PROFILE}" />
+              <core:Item key="UPDATE_RESUME"      text="{i18n>mentorAction.UPDATE_RESUME}" />
+              <core:Item key="LEARN_SKILL"        text="{i18n>mentorAction.LEARN_SKILL}" />
+              <core:Item key="APPLY_JOB"          text="{i18n>mentorAction.APPLY_JOB}" />
+              <core:Item key="PRACTICE_INTERVIEW" text="{i18n>mentorAction.PRACTICE_INTERVIEW}" />
+              <core:Item key="ADJUST_PREFERENCES" text="{i18n>mentorAction.ADJUST_PREFERENCES}" />
+            </Select>
+          </OverflowToolbar>
+
+          <List
+            id="mentorRecommendationsList"
+            noDataText="{i18n>emptyMentorRecommendations}"
+            items="{mentorUi>/filteredRecommendations}">
+            <CustomListItem>
+              <VBox class="sapUiSmallMargin">
+                <FlexBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+                  <HBox alignItems="Center">
+                    <core:Icon
+                      src="{path: 'mentorUi>actionType', formatter: 'formatter.mentorActionTypeIcon'}"
+                      class="watchTypeIcon sapUiSmallMarginEnd" />
+                    <Title text="{mentorUi>title}" level="H5" wrapping="true" />
+                  </HBox>
+                  <HBox wrap="Wrap">
+                    <ObjectStatus
+                      text="{path: 'mentorUi>priority', formatter: 'formatter.mentorPriorityText'}"
+                      state="{path: 'mentorUi>priority', formatter: 'formatter.mentorPriorityState'}"
+                      class="sapUiSmallMarginEnd" />
+                    <ObjectStatus
+                      text="{path: 'mentorUi>actionType', formatter: 'formatter.mentorActionTypeText'}"
+                      state="Information"
+                      class="sapUiSmallMarginEnd" />
+                    <ObjectStatus
+                      text="{path: 'mentorUi>status', formatter: 'formatter.mentorStatusText'}"
+                      state="{path: 'mentorUi>status', formatter: 'formatter.mentorStatusState'}"
+                      class="sapUiSmallMarginEnd" />
+                    <ObjectStatus
+                      text="{path: 'mentorUi>aiMode', formatter: 'formatter.aiModeText'}"
+                      state="None" />
+                  </HBox>
+                </FlexBox>
+
+                <Text text="{mentorUi>description}" wrapping="true" class="sapUiTinyMarginBottom" />
+                <Text text="{i18n>mentorLabelRationale}: {mentorUi>rationale}" wrapping="true" class="sapUiTinyMarginBottom" />
+
+                <VBox visible="{= (${mentorUi>evidenceHighlights} || []).length > 0 }" class="sapUiTinyMarginBottom">
+                  <Label text="{i18n>mentorLabelEvidence}" />
+                  <List items="{mentorUi>evidenceHighlights}" showSeparators="None">
+                    <StandardListItem title="{mentorUi>}" icon="sap-icon://bullet-text" />
+                  </List>
+                </VBox>
+
+                <Text
+                  text="{i18n>labelSourceTrace}: {mentorUi>sourceTrace}"
+                  class="watchSkillsLine sapUiTinyMarginBottom" />
+
+                <MessageStrip
+                  visible="{= !!${mentorUi>userNote} }"
+                  text="{i18n>mentorLabelUserNote}: {mentorUi>userNote}"
+                  type="None"
+                  showIcon="true"
+                  class="sapUiTinyMarginBottom" />
+
+                <HBox wrap="Wrap" justifyContent="SpaceBetween" alignItems="Center" class="sapUiTinyMarginTop">
+                  <HBox wrap="Wrap">
+                    <Button
+                      visible="{= ${mentorUi>status} === 'PENDING' }"
+                      text="{i18n>btnMentorAccept}"
+                      icon="sap-icon://accept"
+                      type="Default"
+                      class="sapUiTinyMarginEnd sapUiTinyMarginBottom"
+                      press="onAcceptRecommendation" />
+                    <Button
+                      visible="{= ${mentorUi>status} === 'PENDING' || ${mentorUi>status} === 'ACCEPTED' }"
+                      text="{i18n>btnMentorComplete}"
+                      icon="sap-icon://complete"
+                      type="Accept"
+                      class="sapUiTinyMarginEnd sapUiTinyMarginBottom"
+                      press="onCompleteRecommendation" />
+                    <Button
+                      visible="{= ${mentorUi>status} === 'PENDING' || ${mentorUi>status} === 'ACCEPTED' }"
+                      text="{i18n>btnMentorDismiss}"
+                      icon="sap-icon://decline"
+                      class="sapUiTinyMarginEnd sapUiTinyMarginBottom"
+                      press="onDismissRecommendation" />
+                    <Button
+                      text="{i18n>btnMentorEditNote}"
+                      icon="sap-icon://edit"
+                      type="Transparent"
+                      class="sapUiTinyMarginEnd sapUiTinyMarginBottom"
+                      press="onEditRecommendationNote" />
+                    <Button
+                      icon="sap-icon://delete"
+                      tooltip="{i18n>btnDelete}"
+                      type="Transparent"
+                      class="sapUiTinyMarginBottom"
+                      press="onDeleteRecommendation" />
+                  </HBox>
+                  <Button
+                    text="{i18n>btnMentorGoToAction}"
+                    icon="sap-icon://action"
+                    type="Emphasized"
+                    press="onGoToRecommendationAction" />
+                </HBox>
+              </VBox>
+            </CustomListItem>
+          </List>
+        </VBox>
+
+      </VBox>
+    </content>
+
+  </Page>
+
+</mvc:View>

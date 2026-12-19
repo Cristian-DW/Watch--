@@ -118,6 +118,11 @@
           "name": "InterviewSimulatorForJob",
           "pattern": "interviews/job/{jobPostingId}",
           "target": "InterviewSimulator"
+        },
+        {
+          "name": "MentorDashboard",
+          "pattern": "mentor",
+          "target": "MentorDashboard"
         }
       ],
       "targets": {
@@ -135,6 +140,10 @@
         },
         "InterviewSimulator": {
           "viewName": "InterviewSimulator",
+          "viewLevel": 1
+        },
+        "MentorDashboard": {
+          "viewName": "MentorDashboard",
           "viewLevel": 1
         }
       }

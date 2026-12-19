@@ -124,6 +124,10 @@ sap.ui.define([
       this._loadResumes();
     },
 
+    onNavToMentor: function () {
+      this.getOwnerComponent().getRouter().navTo("MentorDashboard");
+    },
+
     onNavToJobs: function () {
       this.getOwnerComponent().getRouter().navTo("WatchList", {}, true);
     },

@@ -29,6 +29,12 @@
         </HBox>
         <HBox alignItems="Center" wrap="Wrap">
           <Button
+            id="btnNavMentorFromProfile"
+            icon="sap-icon://learning-assistant"
+            text="{i18n>navMentor}"
+            class="sapUiSmallMarginEnd"
+            press="onNavToMentor" />
+          <Button
             id="btnNavJobs"
             icon="sap-icon://employee-lookup"
             text="{i18n>navJobs}"
