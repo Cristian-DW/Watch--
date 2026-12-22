@@ -1,0 +1,255 @@
+{
+  "version": "1.0.0",
+  "createdAt": "2026-12-21",
+  "totalCases": 26,
+  "cases": [
+    {
+      "id": "lnk-ok-1",
+      "mode": "local",
+      "path": "/jobs/sap-btp-architect-1001",
+      "httpStatus": 200,
+      "body": "<html><body><h1>SAP BTP Architect</h1><p>Apply now for this role.</p></body></html>",
+      "expectedKeep": true,
+      "expectedStatus": "ACTIVE",
+      "category": "DIRECT_ACTIVE"
+    },
+    {
+      "id": "lnk-ok-2",
+      "mode": "local",
+      "path": "/vacante/desarrollador-backend-2002",
+      "httpStatus": 200,
+      "body": "<html><body><h1>Desarrollador Backend</h1><p>Postúlate hoy mismo.</p></body></html>",
+      "expectedKeep": true,
+      "expectedStatus": "ACTIVE",
+      "category": "DIRECT_ACTIVE"
+    },
+    {
+      "id": "lnk-ok-3",
+      "mode": "local",
+      "path": "/oferta/analista-financiero-3003",
+      "httpStatus": 200,
+      "body": "<html><body><h1>Analista Financiero</h1><p>Excelente oportunidad laboral.</p></body></html>",
+      "expectedKeep": true,
+      "expectedStatus": "ACTIVE",
+      "category": "DIRECT_ACTIVE"
+    },
+    {
+      "id": "lnk-ok-4",
+      "mode": "local",
+      "path": "/careers/positions/data-engineer-4004",
+      "httpStatus": 200,
+      "body": "<html><body><h1>Data Engineer</h1><p>Join our analytics team.</p></body></html>",
+      "expectedKeep": true,
+      "expectedStatus": "ACTIVE",
+      "category": "DIRECT_ACTIVE"
+    },
+    {
+      "id": "lnk-ok-5",
+      "mode": "local",
+      "path": "/jobs/marketing-seo-5005",
+      "httpStatus": 200,
+      "body": "<html><body><h1>SEO Specialist</h1><p>Remote LATAM position.</p></body></html>",
+      "expectedKeep": true,
+      "expectedStatus": "ACTIVE",
+      "category": "DIRECT_ACTIVE"
+    },
+    {
+      "id": "lnk-ok-6",
+      "mode": "local",
+      "path": "/jobs/supply-chain-lead-6006",
+      "httpStatus": 200,
+      "body": "<html><body><h1>Supply Chain Lead</h1><p>Bogotá onsite opportunity.</p></body></html>",
+      "expectedKeep": true,
+      "expectedStatus": "ACTIVE",
+      "category": "DIRECT_ACTIVE"
+    },
+    {
+      "id": "lnk-ok-7",
+      "mode": "local",
+      "path": "/jobs/instructional-designer-7007",
+      "httpStatus": 200,
+      "body": "<html><body><h1>Instructional Designer</h1><p>E-Learning remote role.</p></body></html>",
+      "expectedKeep": true,
+      "expectedStatus": "ACTIVE",
+      "category": "DIRECT_ACTIVE"
+    },
+    {
+      "id": "lnk-ok-8",
+      "mode": "local",
+      "path": "/jobs/sst-coordinator-8008",
+      "httpStatus": 200,
+      "body": "<html><body><h1>Coordinador SST</h1><p>Convocatoria abierta.</p></body></html>",
+      "expectedKeep": true,
+      "expectedStatus": "ACTIVE",
+      "category": "DIRECT_ACTIVE"
+    },
+    {
+      "id": "lnk-bot-1",
+      "mode": "local",
+      "path": "/jobs/protected-cf-9001",
+      "httpStatus": 403,
+      "body": "<html>Cloudflare Access Denied</html>",
+      "expectedKeep": true,
+      "expectedStatus": "UNVERIFIED",
+      "category": "ANTIBOT_BLOCK"
+    },
+    {
+      "id": "lnk-bot-2",
+      "mode": "local",
+      "path": "/jobs/rate-limited-9002",
+      "httpStatus": 429,
+      "body": "Too Many Requests",
+      "expectedKeep": true,
+      "expectedStatus": "UNVERIFIED",
+      "category": "ANTIBOT_BLOCK"
+    },
+    {
+      "id": "lnk-bot-3",
+      "mode": "local",
+      "path": "/jobs/auth-gate-9003",
+      "httpStatus": 401,
+      "body": "Unauthorized",
+      "expectedKeep": true,
+      "expectedStatus": "UNVERIFIED",
+      "category": "ANTIBOT_BLOCK"
+    },
+    {
+      "id": "lnk-gen-1",
+      "mode": "raw",
+      "rawUrl": "https://www.elempleo.com/co/ofertas-empleo/?trabajo=SAP+BTP",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "GENERIC_LISTING"
+    },
+    {
+      "id": "lnk-gen-2",
+      "mode": "raw",
+      "rawUrl": "https://www.portal.example.org/jobs?q=developer",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "GENERIC_LISTING"
+    },
+    {
+      "id": "lnk-gen-3",
+      "mode": "raw",
+      "rawUrl": "https://www.portal.example.org/search",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "GENERIC_LISTING"
+    },
+    {
+      "id": "lnk-gen-4",
+      "mode": "raw",
+      "rawUrl": "https://www.portal.example.org/",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "HOMEPAGE"
+    },
+    {
+      "id": "lnk-gen-5",
+      "mode": "raw",
+      "rawUrl": "https://www.portal.example.org/trabajo-de-analista-financiero/",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "GENERIC_LISTING"
+    },
+    {
+      "id": "lnk-gen-6",
+      "mode": "raw",
+      "rawUrl": "https://www.portal.example.org/careers/",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "GENERIC_LISTING"
+    },
+    {
+      "id": "lnk-red-1",
+      "mode": "local",
+      "path": "/jobs/redirect-home-9101",
+      "httpStatus": 302,
+      "redirectTo": "/",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "REDIRECT_GENERIC"
+    },
+    {
+      "id": "lnk-red-2",
+      "mode": "local",
+      "path": "/jobs/redirect-search-9102",
+      "httpStatus": 302,
+      "redirectTo": "/jobs/search",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "REDIRECT_GENERIC"
+    },
+    {
+      "id": "lnk-exp-1",
+      "mode": "local",
+      "path": "/jobs/not-found-9201",
+      "httpStatus": 404,
+      "body": "Not Found",
+      "expectedKeep": false,
+      "expectedStatus": "EXPIRED",
+      "category": "HTTP_404"
+    },
+    {
+      "id": "lnk-exp-2",
+      "mode": "local",
+      "path": "/jobs/gone-9202",
+      "httpStatus": 410,
+      "body": "Gone",
+      "expectedKeep": false,
+      "expectedStatus": "EXPIRED",
+      "category": "HTTP_410"
+    },
+    {
+      "id": "lnk-err-1",
+      "mode": "local",
+      "path": "/jobs/server-error-9203",
+      "httpStatus": 500,
+      "body": "Internal Error",
+      "expectedKeep": false,
+      "expectedStatus": "INVALID_LINK",
+      "category": "HTTP_500"
+    },
+    {
+      "id": "lnk-cls-1",
+      "mode": "local",
+      "path": "/jobs/closed-es-9301",
+      "httpStatus": 200,
+      "body": "<html><body><p>Lo sentimos, esta vacante cerrada ya no recibe hojas de vida.</p></body></html>",
+      "expectedKeep": false,
+      "expectedStatus": "EXPIRED",
+      "category": "CLOSED_HTML_ES"
+    },
+    {
+      "id": "lnk-cls-2",
+      "mode": "local",
+      "path": "/jobs/closed-es-9302",
+      "httpStatus": 200,
+      "body": "<html><body><p>El proceso de selección cerrado el día viernes.</p></body></html>",
+      "expectedKeep": false,
+      "expectedStatus": "EXPIRED",
+      "category": "CLOSED_HTML_ES"
+    },
+    {
+      "id": "lnk-cls-3",
+      "mode": "local",
+      "path": "/jobs/closed-en-9303",
+      "httpStatus": 200,
+      "body": "<html><body><p>This job is no longer accepting applications.</p></body></html>",
+      "expectedKeep": false,
+      "expectedStatus": "EXPIRED",
+      "category": "CLOSED_HTML_EN"
+    },
+    {
+      "id": "lnk-cls-4",
+      "mode": "local",
+      "path": "/jobs/closed-en-9304",
+      "httpStatus": 200,
+      "body": "<html><body><p>Sorry, this position has been filled.</p></body></html>",
+      "expectedKeep": false,
+      "expectedStatus": "EXPIRED",
+      "category": "CLOSED_HTML_EN"
+    }
+  ]
+}

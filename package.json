@@ -25,7 +25,8 @@
     "start": "cds-serve",
     "dev": "cds watch",
     "build": "cds build --production",
-    "test": "npx jest --silent"
+    "test": "npx jest --silent",
+    "eval": "node evaluation/run-benchmark.js"
   },
   "cds": {
     "server": {
