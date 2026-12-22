@@ -12,6 +12,8 @@ Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational an
 
 Congreso de la República de Colombia. (2012, 17 de octubre). *Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales*. Diario Oficial n.º 48.587. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981
 
+Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, *6*(2), 65–70. https://www.jstor.org/stable/4615733
+
 Hugging Face. (2025a). *sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2* [Modelo preentrenado]. Hugging Face Hub. https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
 
 Hugging Face. (2025b). *Transformers.js: State-of-the-art machine learning for the web and Node.js* [Documentación de software]. https://huggingface.co/docs/transformers.js
@@ -62,5 +64,6 @@ Wohlin, C., Runeson, P., Höst, M., Ohlsson, M. C., Regnell, B., & Wesslén, A. 
 | ADR-004 | [ADR-004](architecture/ADR-004-hybrid-ranking-and-explainability.md) | Hugging Face (2025a, 2025b); Manning et al. (2008); Reimers & Gurevych (2019, 2020); SAP SE (2025b); Wohlin et al. (2012) |
 | ADR-005 | [ADR-005](architecture/ADR-005-privacy-and-responsible-ai.md) | Congreso de Colombia (2012); NIST (2023); OWASP (2023); Parlamento Europeo (2016); Reimers & Gurevych (2020); SAP SE (2025a); UNESCO (2021) |
 | Protocolo experimental | [protocol.md](evaluation/protocol.md) | Cohen (1960); Järvelin & Kekäläinen (2002); Landis & Koch (1977); Manning et al. (2008); Wilcoxon (1945); Wohlin et al. (2012) |
+| Resultados experimentales | [results.md](evaluation/results.md) | Cohen (1960); Holm (1979); Hugging Face (2025a, 2025b); Järvelin & Kekäläinen (2002); Manning et al. (2008); Reimers & Gurevych (2019, 2020); SAP SE (2025b); Wilcoxon (1945); Wohlin et al. (2012) |
 
 *Nota.* Elaboración propia. Los enlaces marcados con `[VERIFICAR]` corresponden a resoluciones de archivo digital institucional que requieren comprobación manual de URL exacta antes de la entrega final del documento de tesis.
