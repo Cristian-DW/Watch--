@@ -1,0 +1,365 @@
+{
+  "version": "1.0.0",
+  "createdAt": "2026-12-21",
+  "cvJobPairs": [
+    {
+      "id": "cv-sw-1",
+      "sector": "SOFTWARE_IT",
+      "containsSensitivePii": true,
+      "resumeText": "RESUMEN\nCédula: 1020304050. Edad: 29 años. Arquitecto de software SAP con foco en servicios en la nube.\nEXPERIENCIA\nLideré la migración de 12 APIs en SAP BTP usando SAP CAP, Node.js y SAP HANA, reduciendo latencia en 40 %.\nEDUCACIÓN\nIngeniería de Software, 2020.\nHABILIDADES\nSAP BTP, SAP CAP, Node.js, SAP HANA, OData, Git",
+      "job": {
+        "title": "SAP BTP Senior Developer",
+        "description": "Require SAP BTP, SAP CAP, Node.js, Docker, CI/CD, SAP HANA."
+      },
+      "expectedResumeSkills": [
+        "SAP BTP",
+        "SAP CAP",
+        "Node.js",
+        "SAP HANA",
+        "OData",
+        "Git"
+      ],
+      "expectedMissingSkills": [
+        "Docker",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "cv-sw-2",
+      "sector": "SOFTWARE_IT",
+      "containsSensitivePii": false,
+      "resumeText": "RESUMEN\nIngeniero backend con 4 años construyendo APIs REST escalables.\nEXPERIENCIA\nImplementé microservicios con TypeScript, Node.js, SQL y pruebas automatizadas logrando 99.9 % de disponibilidad.\nEDUCACIÓN\nIngeniería de Sistemas.\nHABILIDADES\nTypeScript, Node.js, SQL, REST API, Docker",
+      "job": {
+        "title": "Backend Engineer",
+        "description": "Stack: TypeScript, Node.js, SQL, REST API, Docker, Kubernetes."
+      },
+      "expectedResumeSkills": [
+        "TypeScript",
+        "Node.js",
+        "SQL",
+        "REST API",
+        "Docker"
+      ],
+      "expectedMissingSkills": [
+        "Kubernetes"
+      ]
+    },
+    {
+      "id": "cv-bf-1",
+      "sector": "BUSINESS_FINANCE",
+      "containsSensitivePii": true,
+      "resumeText": "RESUMEN\nEstado civil: soltero. Dirección: Calle 45 # 12-30. Analista financiero con 4 años en presupuesto y control.\nEXPERIENCIA\nOptimicé modelos de FP&A y variaciones en Microsoft Excel reduciendo el cierre en 30 %.\nEDUCACIÓN\nFinanzas y Relaciones Internacionales.\nHABILIDADES\nFP&A, Financial Modeling, Microsoft Excel, KPIs",
+      "job": {
+        "title": "Senior Financial Analyst",
+        "description": "Require FP&A, Financial Modeling, Microsoft Excel, Power BI, SQL."
+      },
+      "expectedResumeSkills": [
+        "FP&A",
+        "Financial Modeling",
+        "Microsoft Excel",
+        "KPIs"
+      ],
+      "expectedMissingSkills": [
+        "Power BI",
+        "SQL"
+      ]
+    },
+    {
+      "id": "cv-bf-2",
+      "sector": "BUSINESS_FINANCE",
+      "containsSensitivePii": false,
+      "resumeText": "RESUMEN\nAuditor contable senior con dominio normativo internacional.\nEXPERIENCIA\nDirigí 15 auditorías financieras bajo NIIF / IFRS mejorando exactitud de cierres en 25 %.\nEDUCACIÓN\nContaduría Pública.\nHABILIDADES\nFinancial Audit, NIIF / IFRS, Microsoft Excel, KPIs",
+      "job": {
+        "title": "Audit Lead",
+        "description": "Require Financial Audit, NIIF / IFRS, Microsoft Excel, Power BI."
+      },
+      "expectedResumeSkills": [
+        "Financial Audit",
+        "NIIF / IFRS",
+        "Microsoft Excel",
+        "KPIs"
+      ],
+      "expectedMissingSkills": [
+        "Power BI"
+      ]
+    },
+    {
+      "id": "cv-ms-1",
+      "sector": "MARKETING_SALES",
+      "containsSensitivePii": false,
+      "resumeText": "RESUMEN\nEspecialista en crecimiento orgánico y analítica digital.\nEXPERIENCIA\nIncrementé tráfico orgánico 65 % ejecutando estrategias de SEO, SEM, content marketing y Google Analytics.\nEDUCACIÓN\nMercadeo.\nHABILIDADES\nDigital Marketing, SEO, SEM, Google Analytics, Content Marketing",
+      "job": {
+        "title": "Digital Growth Lead",
+        "description": "Require Digital Marketing, SEO, SEM, Google Analytics, CRM."
+      },
+      "expectedResumeSkills": [
+        "Digital Marketing",
+        "SEO",
+        "SEM",
+        "Google Analytics",
+        "Content Marketing"
+      ],
+      "expectedMissingSkills": [
+        "CRM"
+      ]
+    },
+    {
+      "id": "cv-ms-2",
+      "sector": "MARKETING_SALES",
+      "containsSensitivePii": false,
+      "resumeText": "RESUMEN\nEjecutivo comercial B2B orientado a metas de crecimiento SaaS.\nEXPERIENCIA\nSuperé la cuota anual en 120 % gestionando cuentas clave en CRM y KPIs de conversión.\nEDUCACIÓN\nAdministración de Empresas.\nHABILIDADES\nB2B Sales, CRM, KPIs, Communication",
+      "job": {
+        "title": "Enterprise Account Executive",
+        "description": "Require B2B Sales, CRM, KPIs, Communication, Digital Marketing."
+      },
+      "expectedResumeSkills": [
+        "B2B Sales",
+        "CRM",
+        "KPIs",
+        "Communication"
+      ],
+      "expectedMissingSkills": [
+        "Digital Marketing"
+      ]
+    },
+    {
+      "id": "cv-ol-1",
+      "sector": "OPERATIONS_LOGISTICS",
+      "containsSensitivePii": false,
+      "resumeText": "RESUMEN\nCoordinador logístico enfocado en nivel de servicio y costos.\nEXPERIENCIA\nReduje quiebres de stock en 22 % aplicando inventory management, supply chain, logística y Microsoft Excel.\nEDUCACIÓN\nIngeniería Industrial.\nHABILIDADES\nSupply Chain, Inventory Management, Logistics, Microsoft Excel, KPIs",
+      "job": {
+        "title": "Supply Chain Coordinator",
+        "description": "Require Supply Chain, Inventory Management, Logistics, Lean Manufacturing."
+      },
+      "expectedResumeSkills": [
+        "Supply Chain",
+        "Inventory Management",
+        "Logistics",
+        "Microsoft Excel",
+        "KPIs"
+      ],
+      "expectedMissingSkills": [
+        "Lean Manufacturing"
+      ]
+    },
+    {
+      "id": "cv-ol-2",
+      "sector": "OPERATIONS_LOGISTICS",
+      "containsSensitivePii": false,
+      "resumeText": "RESUMEN\nIngeniero industrial especialista en mejora continua.\nEXPERIENCIA\nLideré proyectos de Lean Manufacturing y Quality Management reduciendo mermas en 18 %.\nEDUCACIÓN\nIngeniería de Producción.\nHABILIDADES\nLean Manufacturing, Quality Management, KPIs",
+      "job": {
+        "title": "Operations Excellence Lead",
+        "description": "Require Lean Manufacturing, Quality Management, KPIs, Procurement."
+      },
+      "expectedResumeSkills": [
+        "Lean Manufacturing",
+        "Quality Management",
+        "KPIs"
+      ],
+      "expectedMissingSkills": [
+        "Procurement"
+      ]
+    },
+    {
+      "id": "cv-eh-1",
+      "sector": "EDUCATION_HEALTH",
+      "containsSensitivePii": false,
+      "resumeText": "RESUMEN\nDiseñadora instruccional de programas virtuales de educación superior.\nEXPERIENCIA\nDiseñé 18 cursos e-learning aplicando instructional design y teaching & pedagogy logrando 92 % de aprobación.\nEDUCACIÓN\nPedagogía.\nHABILIDADES\nInstructional Design, E-Learning, Teaching & Pedagogy, Communication",
+      "job": {
+        "title": "E-Learning Specialist",
+        "description": "Require Instructional Design, E-Learning, Teaching & Pedagogy, Communication."
+      },
+      "expectedResumeSkills": [
+        "Instructional Design",
+        "E-Learning",
+        "Teaching & Pedagogy",
+        "Communication"
+      ],
+      "expectedMissingSkills": []
+    },
+    {
+      "id": "cv-eh-2",
+      "sector": "EDUCATION_HEALTH",
+      "containsSensitivePii": false,
+      "resumeText": "RESUMEN\nCoordinador de Seguridad y Salud en el Trabajo.\nEXPERIENCIA\nImplementé SG-SST bajo Occupational Health & Safety y Quality Management reduciendo incidentes 35 %.\nEDUCACIÓN\nEspecialización Salud Ocupacional.\nHABILIDADES\nOccupational Health & Safety, Quality Management, KPIs, Communication",
+      "job": {
+        "title": "HSE Manager",
+        "description": "Require Occupational Health & Safety, Quality Management, KPIs, Communication."
+      },
+      "expectedResumeSkills": [
+        "Occupational Health & Safety",
+        "Quality Management",
+        "KPIs",
+        "Communication"
+      ],
+      "expectedMissingSkills": []
+    }
+  ],
+  "starAnswers": [
+    {
+      "id": "star-strong-1",
+      "tier": "STRONG",
+      "sector": "SOFTWARE_IT",
+      "interviewType": "BEHAVIORAL",
+      "question": {
+        "competency": "Optimización de APIs",
+        "questionText": "Describe un cuello de botella técnico resuelto.",
+        "expectedSignals": [
+          "diagnostico",
+          "api",
+          "base de datos",
+          "latencia",
+          "pruebas",
+          "resultado"
+        ]
+      },
+      "answer": "Cuando trabajaba en el proyecto de facturación electrónica enfrentábamos demoras severas en la API OData. Mi objetivo era estabilizar las consultas en base de datos antes del cierre mensual. Primero realicé un diagnóstico de índices y refactoricé las proyecciones CDS; además implementé caché y pruebas automatizadas. Como resultado reduje la latencia en 48 % para 15000 usuarios y ahorramos 12 horas semanales de soporte."
+    },
+    {
+      "id": "star-strong-2",
+      "tier": "STRONG",
+      "sector": "BUSINESS_FINANCE",
+      "interviewType": "MIXED",
+      "question": {
+        "competency": "Análisis Presupuestal",
+        "questionText": "Describe un análisis de variaciones presupuestales.",
+        "expectedSignals": [
+          "presupuesto",
+          "variaciones",
+          "excel",
+          "kpi",
+          "recomendacion",
+          "ahorro"
+        ]
+      },
+      "answer": "En el proyecto de cierre trimestral enfrentábamos una desviación inesperada en gastos operativos. Mi responsabilidad era conciliar el presupuesto y presentar una recomendación ejecutable. Analicé las variaciones en Excel y Power BI revisando 8 centros de costo y propuse renegociar contratos duplicados. Como resultado logramos un ahorro del 14 % equivalente a $45000000 COP y mejoramos la precisión del KPI de pronóstico."
+    },
+    {
+      "id": "star-strong-3",
+      "tier": "STRONG",
+      "sector": "OPERATIONS_LOGISTICS",
+      "interviewType": "BEHAVIORAL",
+      "question": {
+        "competency": "Control de Inventarios",
+        "questionText": "Cómo abordaste un quiebre de stock.",
+        "expectedSignals": [
+          "inventario",
+          "stock",
+          "proveedores",
+          "otif",
+          "solucion",
+          "resultado"
+        ]
+      },
+      "answer": "Cuando trabajaba en el centro de distribución surgió un quiebre de stock crítico por retraso de importación. Mi meta era sostener el nivel de servicio sin detener despachos. Coordiné proveedores alternativos, redistribuí inventario entre 3 bodegas y automatizé alertas semanales en un dashboard. Finalmente logramos un indicador OTIF del 96 % y redujimos entregas pendientes en 38 % en 2 semanas."
+    },
+    {
+      "id": "star-mid-1",
+      "tier": "MEDIUM",
+      "sector": "SOFTWARE_IT",
+      "interviewType": "TECHNICAL",
+      "question": {
+        "competency": "Seguridad API",
+        "questionText": "Cómo proteges un servicio web.",
+        "expectedSignals": [
+          "validacion",
+          "autenticacion",
+          "autorizacion",
+          "aislamiento",
+          "seguridad"
+        ]
+      },
+      "answer": "En un servicio web aplico validación de datos de entrada y autenticación mediante tokens antes de consultar registros. También reviso los errores más comunes para evitar fugas de información entre usuarios y hago algunas pruebas básicas antes de subir a producción."
+    },
+    {
+      "id": "star-mid-2",
+      "tier": "MEDIUM",
+      "sector": "MARKETING_SALES",
+      "interviewType": "MIXED",
+      "question": {
+        "competency": "Optimización de Embudo",
+        "questionText": "Describe una campaña digital optimizada.",
+        "expectedSignals": [
+          "conversion",
+          "roi",
+          "analitica",
+          "optimizacion",
+          "resultado"
+        ]
+      },
+      "answer": "Cuando apoyé una campaña de marketing digital revisé la analítica semanal y detecté que las páginas de destino tenían poca conversión. Cambié los llamados a la acción y ajusté las palabras clave con mi equipo. Después de eso la campaña funcionó mejor y recibimos más leads calificados."
+    },
+    {
+      "id": "star-mid-3",
+      "tier": "MEDIUM",
+      "sector": "EDUCATION_HEALTH",
+      "interviewType": "BEHAVIORAL",
+      "question": {
+        "competency": "Acompañamiento",
+        "questionText": "Relata una adaptación pedagógica o de atención.",
+        "expectedSignals": [
+          "adaptacion",
+          "seguimiento",
+          "empatia",
+          "evaluacion",
+          "mejora"
+        ]
+      },
+      "answer": "En un curso virtual varios estudiantes tenían dificultades con el ritmo de entrega. Mi objetivo fue ayudarlos reorganizando las guías de lectura y ofreciendo sesiones cortas de seguimiento. Los participantes valoraron la empatía y la claridad de las actividades propuestas."
+    },
+    {
+      "id": "star-weak-1",
+      "tier": "WEAK",
+      "sector": "SOFTWARE_IT",
+      "interviewType": "BEHAVIORAL",
+      "question": {
+        "competency": "Colaboración",
+        "questionText": "Cuéntame de un desacuerdo técnico.",
+        "expectedSignals": [
+          "contexto",
+          "evidencia",
+          "decision",
+          "equipo",
+          "resultado"
+        ]
+      },
+      "answer": "Pues hablamos un rato y al final hicimos lo que dijo el jefe y funcionó."
+    },
+    {
+      "id": "star-weak-2",
+      "tier": "WEAK",
+      "sector": "BUSINESS_FINANCE",
+      "interviewType": "MIXED",
+      "question": {
+        "competency": "Control Interno",
+        "questionText": "Cómo organizaste una auditoría.",
+        "expectedSignals": [
+          "cierre",
+          "cumplimiento",
+          "auditoria",
+          "control",
+          "plazos"
+        ]
+      },
+      "answer": "Revisamos los archivos rápido y entregamos el documento a tiempo."
+    },
+    {
+      "id": "star-weak-3",
+      "tier": "WEAK",
+      "sector": "OPERATIONS_LOGISTICS",
+      "interviewType": "BEHAVIORAL",
+      "question": {
+        "competency": "Gestión bajo presión",
+        "questionText": "Relata una jornada de alta demanda.",
+        "expectedSignals": [
+          "priorizacion",
+          "coordinacion",
+          "entregas",
+          "calidad",
+          "resultado"
+        ]
+      },
+      "answer": "Trabajamos bastante duro ese día hasta terminar todo."
+    }
+  ]
+}

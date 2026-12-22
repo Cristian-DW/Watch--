@@ -1,0 +1,1916 @@
+{
+  "meta": {
+    "executedAt": "2026-12-22T01:51:47.303Z",
+    "nodeVersion": "v22.19.0",
+    "platform": "darwin-arm64",
+    "embeddingModel": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+    "embeddingBackendVerified": "ONNX_MINILM",
+    "corpus": {
+      "totalProfiles": 15,
+      "validationProfiles": 5,
+      "testProfiles": 10,
+      "totalJobs": 220,
+      "byOrigin": {
+        "REAL_PUBLIC_SNAPSHOT": 79,
+        "SYNTHETIC_DOCUMENTED": 141
+      },
+      "byProvider": {
+        "jobicy": 40,
+        "remotive": 13,
+        "arbeitnow": 26,
+        "synthetic-corpus": 141
+      },
+      "bySector": {
+        "SOFTWARE_IT": 67,
+        "EDUCATION_HEALTH": 37,
+        "OPERATIONS_LOGISTICS": 33,
+        "BUSINESS_FINANCE": 40,
+        "MARKETING_SALES": 43
+      }
+    }
+  },
+  "pi1": {
+    "calibration": {
+      "gridSize": 969,
+      "defaultWeights": {
+        "w1": 0.25,
+        "w2": 0.35,
+        "w3": 0.25,
+        "w4": 0.15
+      },
+      "defaultValidationNdcg10": 0.8833,
+      "bestWeights": {
+        "w1": 0.2,
+        "w2": 0.45,
+        "w3": 0.05,
+        "w4": 0.3
+      },
+      "bestValidationNdcg10": 0.9197
+    },
+    "frozenWeights": {
+      "w1": 0.2,
+      "w2": 0.45,
+      "w3": 0.05,
+      "w4": 0.3
+    },
+    "testSummary": {
+      "BASELINE_B0": {
+        "means": {
+          "p5": 0.92,
+          "p10": 0.67,
+          "r10": 0.6966,
+          "f1_10": 0.6694,
+          "ndcg10": 0.8683,
+          "p5_strict": 0.76,
+          "p10_strict": 0.53
+        },
+        "medians": {
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7071,
+          "f1_10": 0.6978,
+          "ndcg10": 0.8842,
+          "p5_strict": 0.8,
+          "p10_strict": 0.55
+        }
+      },
+      "PROFILE_B1": {
+        "means": {
+          "p5": 0.98,
+          "p10": 0.69,
+          "r10": 0.7148,
+          "f1_10": 0.6884,
+          "ndcg10": 0.9068,
+          "p5_strict": 0.88,
+          "p10_strict": 0.56
+        },
+        "medians": {
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.6833,
+          "f1_10": 0.6978,
+          "ndcg10": 0.917,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        }
+      },
+      "HYBRID_TFIDF": {
+        "means": {
+          "p5": 0.98,
+          "p10": 0.74,
+          "r10": 0.7524,
+          "f1_10": 0.7307,
+          "ndcg10": 0.9322,
+          "p5_strict": 0.9,
+          "p10_strict": 0.57
+        },
+        "medians": {
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7071,
+          "f1_10": 0.732,
+          "ndcg10": 0.9416,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        }
+      },
+      "HYBRID": {
+        "means": {
+          "p5": 0.98,
+          "p10": 0.73,
+          "r10": 0.7461,
+          "f1_10": 0.723,
+          "ndcg10": 0.9244,
+          "p5_strict": 0.92,
+          "p10_strict": 0.56
+        },
+        "medians": {
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7071,
+          "f1_10": 0.7166,
+          "ndcg10": 0.9344,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        }
+      }
+    },
+    "testPerProfile": {
+      "BASELINE_B0": [
+        {
+          "profileId": "p-sw-test-1",
+          "sector": "SOFTWARE_IT",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.8,
+          "r10": 0.5,
+          "f1_10": 0.6154,
+          "ndcg10": 0.8603,
+          "p5_strict": 0.6,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-sw-test-2",
+          "sector": "SOFTWARE_IT",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7778,
+          "f1_10": 0.7368,
+          "ndcg10": 0.9212,
+          "p5_strict": 0.8,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-bf-test-1",
+          "sector": "BUSINESS_FINANCE",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7,
+          "f1_10": 0.7,
+          "ndcg10": 0.8815,
+          "p5_strict": 0.8,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-bf-test-2",
+          "sector": "BUSINESS_FINANCE",
+          "backend": "LEXICAL",
+          "p5": 0.8,
+          "p10": 0.5,
+          "r10": 0.7143,
+          "f1_10": 0.5882,
+          "ndcg10": 0.8869,
+          "p5_strict": 0.8,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-ms-test-1",
+          "sector": "MARKETING_SALES",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.8,
+          "r10": 0.6667,
+          "f1_10": 0.7273,
+          "ndcg10": 0.9442,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ms-test-2",
+          "sector": "MARKETING_SALES",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.5,
+          "r10": 0.3846,
+          "f1_10": 0.4348,
+          "ndcg10": 0.5418,
+          "p5_strict": 0.6,
+          "p10_strict": 0.3
+        },
+        {
+          "profileId": "p-ol-test-1",
+          "sector": "OPERATIONS_LOGISTICS",
+          "backend": "LEXICAL",
+          "p5": 0.8,
+          "p10": 0.6,
+          "r10": 0.75,
+          "f1_10": 0.6667,
+          "ndcg10": 0.8541,
+          "p5_strict": 0.8,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ol-test-2",
+          "sector": "OPERATIONS_LOGISTICS",
+          "backend": "LEXICAL",
+          "p5": 0.8,
+          "p10": 0.6,
+          "r10": 0.8571,
+          "f1_10": 0.7059,
+          "ndcg10": 0.9304,
+          "p5_strict": 0.8,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-eh-test-1",
+          "sector": "EDUCATION_HEALTH",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 1,
+          "f1_10": 0.8235,
+          "ndcg10": 0.9843,
+          "p5_strict": 0.8,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-eh-test-2",
+          "sector": "EDUCATION_HEALTH",
+          "backend": "LEXICAL",
+          "p5": 0.8,
+          "p10": 0.8,
+          "r10": 0.6154,
+          "f1_10": 0.6957,
+          "ndcg10": 0.8787,
+          "p5_strict": 0.6,
+          "p10_strict": 0.6
+        }
+      ],
+      "PROFILE_B1": [
+        {
+          "profileId": "p-sw-test-1",
+          "sector": "SOFTWARE_IT",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.4375,
+          "f1_10": 0.5385,
+          "ndcg10": 0.8455,
+          "p5_strict": 0.8,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-sw-test-2",
+          "sector": "SOFTWARE_IT",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.6,
+          "r10": 0.6667,
+          "f1_10": 0.6316,
+          "ndcg10": 0.9064,
+          "p5_strict": 1,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-bf-test-1",
+          "sector": "BUSINESS_FINANCE",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7,
+          "f1_10": 0.7,
+          "ndcg10": 0.8815,
+          "p5_strict": 0.8,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-bf-test-2",
+          "sector": "BUSINESS_FINANCE",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.5,
+          "r10": 0.7143,
+          "f1_10": 0.5882,
+          "ndcg10": 0.9277,
+          "p5_strict": 1,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-ms-test-1",
+          "sector": "MARKETING_SALES",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.8,
+          "r10": 0.6667,
+          "f1_10": 0.7273,
+          "ndcg10": 0.9458,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ms-test-2",
+          "sector": "MARKETING_SALES",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.8,
+          "r10": 0.6154,
+          "f1_10": 0.6957,
+          "ndcg10": 0.7499,
+          "p5_strict": 0.6,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ol-test-1",
+          "sector": "OPERATIONS_LOGISTICS",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.875,
+          "f1_10": 0.7778,
+          "ndcg10": 0.9659,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ol-test-2",
+          "sector": "OPERATIONS_LOGISTICS",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.6,
+          "r10": 0.8571,
+          "f1_10": 0.7059,
+          "ndcg10": 0.9675,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-eh-test-1",
+          "sector": "EDUCATION_HEALTH",
+          "backend": "LEXICAL",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 1,
+          "f1_10": 0.8235,
+          "ndcg10": 1,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-eh-test-2",
+          "sector": "EDUCATION_HEALTH",
+          "backend": "LEXICAL",
+          "p5": 0.8,
+          "p10": 0.8,
+          "r10": 0.6154,
+          "f1_10": 0.6957,
+          "ndcg10": 0.8776,
+          "p5_strict": 0.6,
+          "p10_strict": 0.6
+        }
+      ],
+      "HYBRID_TFIDF": [
+        {
+          "profileId": "p-sw-test-1",
+          "sector": "SOFTWARE_IT",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 1,
+          "r10": 0.625,
+          "f1_10": 0.7692,
+          "ndcg10": 0.9901,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-sw-test-2",
+          "sector": "SOFTWARE_IT",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7778,
+          "f1_10": 0.7368,
+          "ndcg10": 0.9375,
+          "p5_strict": 1,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-bf-test-1",
+          "sector": "BUSINESS_FINANCE",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7,
+          "f1_10": 0.7,
+          "ndcg10": 0.9043,
+          "p5_strict": 0.8,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-bf-test-2",
+          "sector": "BUSINESS_FINANCE",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 0.5,
+          "r10": 0.7143,
+          "f1_10": 0.5882,
+          "ndcg10": 0.9277,
+          "p5_strict": 1,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-ms-test-1",
+          "sector": "MARKETING_SALES",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 0.8,
+          "r10": 0.6667,
+          "f1_10": 0.7273,
+          "ndcg10": 0.9458,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ms-test-2",
+          "sector": "MARKETING_SALES",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 0.8,
+          "r10": 0.6154,
+          "f1_10": 0.6957,
+          "ndcg10": 0.7695,
+          "p5_strict": 0.6,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ol-test-1",
+          "sector": "OPERATIONS_LOGISTICS",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.875,
+          "f1_10": 0.7778,
+          "ndcg10": 0.9684,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ol-test-2",
+          "sector": "OPERATIONS_LOGISTICS",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 0.6,
+          "r10": 0.8571,
+          "f1_10": 0.7059,
+          "ndcg10": 0.9675,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-eh-test-1",
+          "sector": "EDUCATION_HEALTH",
+          "backend": "TFIDF",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 1,
+          "f1_10": 0.8235,
+          "ndcg10": 1,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-eh-test-2",
+          "sector": "EDUCATION_HEALTH",
+          "backend": "TFIDF",
+          "p5": 0.8,
+          "p10": 0.9,
+          "r10": 0.6923,
+          "f1_10": 0.7826,
+          "ndcg10": 0.9108,
+          "p5_strict": 0.6,
+          "p10_strict": 0.6
+        }
+      ],
+      "HYBRID": [
+        {
+          "profileId": "p-sw-test-1",
+          "sector": "SOFTWARE_IT",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.9,
+          "r10": 0.5625,
+          "f1_10": 0.6923,
+          "ndcg10": 0.9102,
+          "p5_strict": 1,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-sw-test-2",
+          "sector": "SOFTWARE_IT",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7778,
+          "f1_10": 0.7368,
+          "ndcg10": 0.9321,
+          "p5_strict": 1,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-bf-test-1",
+          "sector": "BUSINESS_FINANCE",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.7,
+          "f1_10": 0.7,
+          "ndcg10": 0.9074,
+          "p5_strict": 0.8,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-bf-test-2",
+          "sector": "BUSINESS_FINANCE",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.5,
+          "r10": 0.7143,
+          "f1_10": 0.5882,
+          "ndcg10": 0.9277,
+          "p5_strict": 1,
+          "p10_strict": 0.5
+        },
+        {
+          "profileId": "p-ms-test-1",
+          "sector": "MARKETING_SALES",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.8,
+          "r10": 0.6667,
+          "f1_10": 0.7273,
+          "ndcg10": 0.9447,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ms-test-2",
+          "sector": "MARKETING_SALES",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.8,
+          "r10": 0.6154,
+          "f1_10": 0.6957,
+          "ndcg10": 0.7559,
+          "p5_strict": 0.6,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ol-test-1",
+          "sector": "OPERATIONS_LOGISTICS",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 0.875,
+          "f1_10": 0.7778,
+          "ndcg10": 0.9659,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-ol-test-2",
+          "sector": "OPERATIONS_LOGISTICS",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.6,
+          "r10": 0.8571,
+          "f1_10": 0.7059,
+          "ndcg10": 0.9675,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-eh-test-1",
+          "sector": "EDUCATION_HEALTH",
+          "backend": "ONNX_MINILM",
+          "p5": 1,
+          "p10": 0.7,
+          "r10": 1,
+          "f1_10": 0.8235,
+          "ndcg10": 0.9955,
+          "p5_strict": 1,
+          "p10_strict": 0.6
+        },
+        {
+          "profileId": "p-eh-test-2",
+          "sector": "EDUCATION_HEALTH",
+          "backend": "ONNX_MINILM",
+          "p5": 0.8,
+          "p10": 0.9,
+          "r10": 0.6923,
+          "f1_10": 0.7826,
+          "ndcg10": 0.9366,
+          "p5_strict": 0.8,
+          "p10_strict": 0.6
+        }
+      ]
+    },
+    "bySector": {
+      "SOFTWARE_IT": {
+        "BASELINE_B0": {
+          "ndcg10": 0.8907,
+          "p5": 1
+        },
+        "PROFILE_B1": {
+          "ndcg10": 0.876,
+          "p5": 1
+        },
+        "HYBRID_TFIDF": {
+          "ndcg10": 0.9638,
+          "p5": 1
+        },
+        "HYBRID": {
+          "ndcg10": 0.9212,
+          "p5": 1
+        }
+      },
+      "BUSINESS_FINANCE": {
+        "BASELINE_B0": {
+          "ndcg10": 0.8842,
+          "p5": 0.9
+        },
+        "PROFILE_B1": {
+          "ndcg10": 0.9046,
+          "p5": 1
+        },
+        "HYBRID_TFIDF": {
+          "ndcg10": 0.916,
+          "p5": 1
+        },
+        "HYBRID": {
+          "ndcg10": 0.9175,
+          "p5": 1
+        }
+      },
+      "MARKETING_SALES": {
+        "BASELINE_B0": {
+          "ndcg10": 0.743,
+          "p5": 1
+        },
+        "PROFILE_B1": {
+          "ndcg10": 0.8478,
+          "p5": 1
+        },
+        "HYBRID_TFIDF": {
+          "ndcg10": 0.8577,
+          "p5": 1
+        },
+        "HYBRID": {
+          "ndcg10": 0.8503,
+          "p5": 1
+        }
+      },
+      "OPERATIONS_LOGISTICS": {
+        "BASELINE_B0": {
+          "ndcg10": 0.8922,
+          "p5": 0.8
+        },
+        "PROFILE_B1": {
+          "ndcg10": 0.9667,
+          "p5": 1
+        },
+        "HYBRID_TFIDF": {
+          "ndcg10": 0.968,
+          "p5": 1
+        },
+        "HYBRID": {
+          "ndcg10": 0.9667,
+          "p5": 1
+        }
+      },
+      "EDUCATION_HEALTH": {
+        "BASELINE_B0": {
+          "ndcg10": 0.9315,
+          "p5": 0.9
+        },
+        "PROFILE_B1": {
+          "ndcg10": 0.9388,
+          "p5": 0.9
+        },
+        "HYBRID_TFIDF": {
+          "ndcg10": 0.9554,
+          "p5": 0.9
+        },
+        "HYBRID": {
+          "ndcg10": 0.9661,
+          "p5": 0.9
+        }
+      }
+    },
+    "statisticalTestsNdcg10": [
+      {
+        "comparison": "H1-embeddings vs B0",
+        "metric": "nDCG@10",
+        "n": 10,
+        "wPlus": 55,
+        "wMinus": 0,
+        "W": 0,
+        "z": 2.8031,
+        "effectSizeR": 0.8864,
+        "pValue": 0.001953,
+        "method": "EXACT",
+        "meanDiff": 0.05601,
+        "medianDiff": 0.03895,
+        "pAdjusted": 0.007812,
+        "significant": true,
+        "alpha": 0.05
+      },
+      {
+        "comparison": "H1-embeddings vs B1",
+        "metric": "nDCG@10",
+        "n": 7,
+        "wPlus": 25,
+        "wMinus": 3,
+        "W": 3,
+        "z": 1.8593,
+        "effectSizeR": 0.7028,
+        "pValue": 0.078125,
+        "method": "EXACT",
+        "meanDiff": 0.01757,
+        "medianDiff": 0.003,
+        "pAdjusted": 0.234375,
+        "significant": false,
+        "alpha": 0.05
+      },
+      {
+        "comparison": "H1-embeddings vs H1-tfidf",
+        "metric": "nDCG@10",
+        "n": 8,
+        "wPlus": 10,
+        "wMinus": 26,
+        "W": 10,
+        "z": -1.1202,
+        "effectSizeR": 0.3961,
+        "pValue": 0.3125,
+        "method": "EXACT",
+        "meanDiff": -0.00781,
+        "medianDiff": -0.0018,
+        "pAdjusted": 0.3125,
+        "significant": false,
+        "alpha": 0.05
+      },
+      {
+        "comparison": "B1 vs B0",
+        "metric": "nDCG@10",
+        "n": 9,
+        "wPlus": 37,
+        "wMinus": 8,
+        "W": 8,
+        "z": 1.7193,
+        "effectSizeR": 0.5731,
+        "pValue": 0.09375,
+        "method": "EXACT",
+        "meanDiff": 0.03844,
+        "medianDiff": 0.00865,
+        "pAdjusted": 0.234375,
+        "significant": false,
+        "alpha": 0.05
+      }
+    ],
+    "statisticalTestsP5": [
+      {
+        "comparison": "H1-embeddings vs B0",
+        "metric": "P@5",
+        "n": 3,
+        "wPlus": 6,
+        "wMinus": 0,
+        "W": 0,
+        "z": 1.7321,
+        "effectSizeR": 1,
+        "pValue": 0.25,
+        "method": "EXACT",
+        "meanDiff": 0.06,
+        "medianDiff": 0,
+        "pAdjusted": 1,
+        "significant": false,
+        "alpha": 0.05
+      },
+      {
+        "comparison": "H1-embeddings vs B1",
+        "metric": "P@5",
+        "n": 0,
+        "wPlus": 0,
+        "wMinus": 0,
+        "W": 0,
+        "z": 0,
+        "effectSizeR": 0,
+        "pValue": 1,
+        "method": "EXACT_ALL_ZERO",
+        "meanDiff": 0,
+        "medianDiff": 0,
+        "pAdjusted": 1,
+        "significant": false,
+        "alpha": 0.05
+      },
+      {
+        "comparison": "H1-embeddings vs H1-tfidf",
+        "metric": "P@5",
+        "n": 0,
+        "wPlus": 0,
+        "wMinus": 0,
+        "W": 0,
+        "z": 0,
+        "effectSizeR": 0,
+        "pValue": 1,
+        "method": "EXACT_ALL_ZERO",
+        "meanDiff": 0,
+        "medianDiff": 0,
+        "pAdjusted": 1,
+        "significant": false,
+        "alpha": 0.05
+      },
+      {
+        "comparison": "B1 vs B0",
+        "metric": "P@5",
+        "n": 3,
+        "wPlus": 6,
+        "wMinus": 0,
+        "W": 0,
+        "z": 1.7321,
+        "effectSizeR": 1,
+        "pValue": 0.25,
+        "method": "EXACT",
+        "meanDiff": 0.06,
+        "medianDiff": 0,
+        "pAdjusted": 1,
+        "significant": false,
+        "alpha": 0.05
+      }
+    ],
+    "coldStart": {
+      "QUERY_ONLY": {
+        "p5": 0.9,
+        "p10": 0.67,
+        "r10": 0.6768,
+        "f1_10": 0.6602,
+        "ndcg10": 0.8439,
+        "p5_strict": 0.76,
+        "p10_strict": 0.51
+      },
+      "PARTIAL_PROFILE": {
+        "p5": 0.98,
+        "p10": 0.7,
+        "r10": 0.7142,
+        "f1_10": 0.6923,
+        "ndcg10": 0.9169,
+        "p5_strict": 0.9,
+        "p10_strict": 0.56
+      },
+      "FULL_PROFILE": {
+        "p5": 0.98,
+        "p10": 0.73,
+        "r10": 0.7461,
+        "f1_10": 0.723,
+        "ndcg10": 0.9244,
+        "p5_strict": 0.92,
+        "p10_strict": 0.56
+      }
+    },
+    "errorAnalysis": {
+      "topImprovements": [
+        {
+          "profileId": "p-ms-test-2",
+          "sector": "MARKETING_SALES",
+          "query": "contenido redes analitica",
+          "ndcg10_B0": 0.5418,
+          "ndcg10_HYBRID": 0.7559,
+          "deltaNdcg10": 0.2141,
+          "falsePosTop5Count": 0,
+          "falsePosTop5": [],
+          "top5Hybrid": [
+            {
+              "id": "syn-ms-09",
+              "title": "Analista Junior de Contenidos Digitales",
+              "rel": 2,
+              "score": 0.8587,
+              "sLex": 0.6667,
+              "sSem": 0.8341,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ms-11",
+              "title": "Creador de Contenidos y Analítica Orgánica",
+              "rel": 2,
+              "score": 0.8014,
+              "sLex": 0.6667,
+              "sSem": 0.7068,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ms-01",
+              "title": "Especialista de Marketing Digital y SEO",
+              "rel": 1,
+              "score": 0.7694,
+              "sLex": 0.6667,
+              "sSem": 0.7302,
+              "sSkills": 0.75,
+              "sPref": 0.9
+            },
+            {
+              "id": "syn-ms-25",
+              "title": "Content Strategist & SEO Analyst",
+              "rel": 1,
+              "score": 0.742,
+              "sLex": 0.3333,
+              "sSem": 0.7896,
+              "sSkills": 1,
+              "sPref": 0.9
+            },
+            {
+              "id": "syn-ms-19",
+              "title": "Asistente de Marketing de Contenidos",
+              "rel": 2,
+              "score": 0.7402,
+              "sLex": 0.3333,
+              "sSem": 0.719,
+              "sSkills": 1,
+              "sPref": 1
+            }
+          ],
+          "top5B0": [
+            {
+              "id": "syn-ms-09",
+              "title": "Analista Junior de Contenidos Digitales",
+              "rel": 2,
+              "score": 0.6667
+            },
+            {
+              "id": "syn-ms-11",
+              "title": "Creador de Contenidos y Analítica Orgánica",
+              "rel": 2,
+              "score": 0.6667
+            },
+            {
+              "id": "syn-ms-01",
+              "title": "Especialista de Marketing Digital y SEO",
+              "rel": 1,
+              "score": 0.6667
+            },
+            {
+              "id": "syn-ms-19",
+              "title": "Asistente de Marketing de Contenidos",
+              "rel": 2,
+              "score": 0.3333
+            },
+            {
+              "id": "syn-ms-25",
+              "title": "Content Strategist & SEO Analyst",
+              "rel": 1,
+              "score": 0.3333
+            }
+          ]
+        },
+        {
+          "profileId": "p-ol-test-1",
+          "sector": "OPERATIONS_LOGISTICS",
+          "query": "mejora continua lean calidad",
+          "ndcg10_B0": 0.8541,
+          "ndcg10_HYBRID": 0.9659,
+          "deltaNdcg10": 0.1118,
+          "falsePosTop5Count": 0,
+          "falsePosTop5": [],
+          "top5Hybrid": [
+            {
+              "id": "syn-ol-05",
+              "title": "Ingeniero Senior de Procesos Lean Manufacturing",
+              "rel": 2,
+              "score": 0.7747,
+              "sLex": 0.25,
+              "sSem": 0.8327,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ol-26",
+              "title": "Quality Assurance & Lean Lead",
+              "rel": 2,
+              "score": 0.746,
+              "sLex": 0.25,
+              "sSem": 0.7688,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ol-07",
+              "title": "Líder de Calidad y Excelencia Operativa",
+              "rel": 2,
+              "score": 0.729,
+              "sLex": 0.5,
+              "sSem": 0.62,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ol-20",
+              "title": "Ingeniero de Excelencia Operacional (Lean)",
+              "rel": 2,
+              "score": 0.7284,
+              "sLex": 0.25,
+              "sSem": 0.7297,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ol-06",
+              "title": "Senior Continuous Improvement & Quality Lead",
+              "rel": 2,
+              "score": 0.7259,
+              "sLex": 0.25,
+              "sSem": 0.7243,
+              "sSkills": 1,
+              "sPref": 1
+            }
+          ],
+          "top5B0": [
+            {
+              "id": "syn-ol-07",
+              "title": "Líder de Calidad y Excelencia Operativa",
+              "rel": 2,
+              "score": 0.5
+            },
+            {
+              "id": "syn-eh-19",
+              "title": "Coordinador Académico Virtual",
+              "rel": 0,
+              "score": 0.5
+            },
+            {
+              "id": "syn-ol-05",
+              "title": "Ingeniero Senior de Procesos Lean Manufacturing",
+              "rel": 2,
+              "score": 0.25
+            },
+            {
+              "id": "syn-ol-06",
+              "title": "Senior Continuous Improvement & Quality Lead",
+              "rel": 2,
+              "score": 0.25
+            },
+            {
+              "id": "syn-ol-20",
+              "title": "Ingeniero de Excelencia Operacional (Lean)",
+              "rel": 2,
+              "score": 0.25
+            }
+          ]
+        },
+        {
+          "profileId": "p-eh-test-2",
+          "sector": "EDUCATION_HEALTH",
+          "query": "docente tutor virtual",
+          "ndcg10_B0": 0.8787,
+          "ndcg10_HYBRID": 0.9366,
+          "deltaNdcg10": 0.0579,
+          "falsePosTop5Count": 1,
+          "falsePosTop5": [
+            {
+              "id": "syn-eh-03",
+              "title": "Especialista en Virtualización de Cursos",
+              "rel": 0,
+              "score": 0.8235,
+              "sLex": 0.6667,
+              "sSem": 0.8115,
+              "sSkills": 0.5,
+              "sPref": 1
+            }
+          ],
+          "top5Hybrid": [
+            {
+              "id": "syn-eh-09",
+              "title": "Docente y Tutor Universitario Virtual",
+              "rel": 2,
+              "score": 0.8747,
+              "sLex": 1,
+              "sSem": 0.7771,
+              "sSkills": 0.5,
+              "sPref": 1
+            },
+            {
+              "id": "syn-eh-25",
+              "title": "Tutor de Posgrado en Educación Virtual",
+              "rel": 2,
+              "score": 0.8572,
+              "sLex": 1,
+              "sSem": 0.7937,
+              "sSkills": 0,
+              "sPref": 1
+            },
+            {
+              "id": "syn-eh-10",
+              "title": "Online Faculty Tutor & Curriculum Mentor",
+              "rel": 2,
+              "score": 0.8252,
+              "sLex": 0.6667,
+              "sSem": 0.8338,
+              "sSkills": 0.3333,
+              "sPref": 1
+            },
+            {
+              "id": "syn-eh-03",
+              "title": "Especialista en Virtualización de Cursos",
+              "rel": 0,
+              "score": 0.8235,
+              "sLex": 0.6667,
+              "sSem": 0.8115,
+              "sSkills": 0.5,
+              "sPref": 1
+            },
+            {
+              "id": "syn-eh-11",
+              "title": "Profesor Virtual de Pregrado (Competencias)",
+              "rel": 2,
+              "score": 0.7973,
+              "sLex": 0.6667,
+              "sSem": 0.8088,
+              "sSkills": 0,
+              "sPref": 1
+            }
+          ],
+          "top5B0": [
+            {
+              "id": "syn-eh-09",
+              "title": "Docente y Tutor Universitario Virtual",
+              "rel": 2,
+              "score": 1
+            },
+            {
+              "id": "syn-eh-25",
+              "title": "Tutor de Posgrado en Educación Virtual",
+              "rel": 2,
+              "score": 1
+            },
+            {
+              "id": "syn-eh-03",
+              "title": "Especialista en Virtualización de Cursos",
+              "rel": 0,
+              "score": 0.6667
+            },
+            {
+              "id": "syn-eh-01",
+              "title": "Diseñador Instruccional E-Learning",
+              "rel": 1,
+              "score": 0.6667
+            },
+            {
+              "id": "syn-eh-10",
+              "title": "Online Faculty Tutor & Curriculum Mentor",
+              "rel": 2,
+              "score": 0.6667
+            }
+          ]
+        }
+      ],
+      "weakestOrErrorCases": [
+        {
+          "profileId": "p-eh-test-2",
+          "sector": "EDUCATION_HEALTH",
+          "query": "docente tutor virtual",
+          "ndcg10_B0": 0.8787,
+          "ndcg10_HYBRID": 0.9366,
+          "deltaNdcg10": 0.0579,
+          "falsePosTop5Count": 1,
+          "falsePosTop5": [
+            {
+              "id": "syn-eh-03",
+              "title": "Especialista en Virtualización de Cursos",
+              "rel": 0,
+              "score": 0.8235,
+              "sLex": 0.6667,
+              "sSem": 0.8115,
+              "sSkills": 0.5,
+              "sPref": 1
+            }
+          ],
+          "top5Hybrid": [
+            {
+              "id": "syn-eh-09",
+              "title": "Docente y Tutor Universitario Virtual",
+              "rel": 2,
+              "score": 0.8747,
+              "sLex": 1,
+              "sSem": 0.7771,
+              "sSkills": 0.5,
+              "sPref": 1
+            },
+            {
+              "id": "syn-eh-25",
+              "title": "Tutor de Posgrado en Educación Virtual",
+              "rel": 2,
+              "score": 0.8572,
+              "sLex": 1,
+              "sSem": 0.7937,
+              "sSkills": 0,
+              "sPref": 1
+            },
+            {
+              "id": "syn-eh-10",
+              "title": "Online Faculty Tutor & Curriculum Mentor",
+              "rel": 2,
+              "score": 0.8252,
+              "sLex": 0.6667,
+              "sSem": 0.8338,
+              "sSkills": 0.3333,
+              "sPref": 1
+            },
+            {
+              "id": "syn-eh-03",
+              "title": "Especialista en Virtualización de Cursos",
+              "rel": 0,
+              "score": 0.8235,
+              "sLex": 0.6667,
+              "sSem": 0.8115,
+              "sSkills": 0.5,
+              "sPref": 1
+            },
+            {
+              "id": "syn-eh-11",
+              "title": "Profesor Virtual de Pregrado (Competencias)",
+              "rel": 2,
+              "score": 0.7973,
+              "sLex": 0.6667,
+              "sSem": 0.8088,
+              "sSkills": 0,
+              "sPref": 1
+            }
+          ],
+          "top5B0": [
+            {
+              "id": "syn-eh-09",
+              "title": "Docente y Tutor Universitario Virtual",
+              "rel": 2,
+              "score": 1
+            },
+            {
+              "id": "syn-eh-25",
+              "title": "Tutor de Posgrado en Educación Virtual",
+              "rel": 2,
+              "score": 1
+            },
+            {
+              "id": "syn-eh-03",
+              "title": "Especialista en Virtualización de Cursos",
+              "rel": 0,
+              "score": 0.6667
+            },
+            {
+              "id": "syn-eh-01",
+              "title": "Diseñador Instruccional E-Learning",
+              "rel": 1,
+              "score": 0.6667
+            },
+            {
+              "id": "syn-eh-10",
+              "title": "Online Faculty Tutor & Curriculum Mentor",
+              "rel": 2,
+              "score": 0.6667
+            }
+          ]
+        },
+        {
+          "profileId": "p-ms-test-1",
+          "sector": "MARKETING_SALES",
+          "query": "ejecutivo ventas b2b crm",
+          "ndcg10_B0": 0.9442,
+          "ndcg10_HYBRID": 0.9447,
+          "deltaNdcg10": 0.0005,
+          "falsePosTop5Count": 0,
+          "falsePosTop5": [],
+          "top5Hybrid": [
+            {
+              "id": "syn-ms-05",
+              "title": "Ejecutivo Comercial B2B Senior",
+              "rel": 2,
+              "score": 0.9192,
+              "sLex": 1,
+              "sSem": 0.8204,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ms-18",
+              "title": "Senior Corporate Account Manager — SaaS",
+              "rel": 2,
+              "score": 0.8739,
+              "sLex": 0.75,
+              "sSem": 0.8308,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ms-06",
+              "title": "Senior B2B Enterprise Account Executive",
+              "rel": 2,
+              "score": 0.8354,
+              "sLex": 0.75,
+              "sSem": 0.7898,
+              "sSkills": 0.6,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ms-07",
+              "title": "Gerente de Cuentas Corporativas — CRM & Pipeline",
+              "rel": 2,
+              "score": 0.8212,
+              "sLex": 0.75,
+              "sSem": 0.7509,
+              "sSkills": 0.6667,
+              "sPref": 1
+            },
+            {
+              "id": "syn-ms-08",
+              "title": "Business Development Executive (Corporate Clients)",
+              "rel": 2,
+              "score": 0.8176,
+              "sLex": 0.75,
+              "sSem": 0.7057,
+              "sSkills": 1,
+              "sPref": 1
+            }
+          ],
+          "top5B0": [
+            {
+              "id": "syn-ms-05",
+              "title": "Ejecutivo Comercial B2B Senior",
+              "rel": 2,
+              "score": 1
+            },
+            {
+              "id": "syn-ms-08",
+              "title": "Business Development Executive (Corporate Clients)",
+              "rel": 2,
+              "score": 0.75
+            },
+            {
+              "id": "syn-ms-18",
+              "title": "Senior Corporate Account Manager — SaaS",
+              "rel": 2,
+              "score": 0.75
+            },
+            {
+              "id": "syn-ms-26",
+              "title": "Key Account Executive — Tech Solutions",
+              "rel": 2,
+              "score": 0.75
+            },
+            {
+              "id": "syn-ms-07",
+              "title": "Gerente de Cuentas Corporativas — CRM & Pipeline",
+              "rel": 2,
+              "score": 0.75
+            }
+          ]
+        },
+        {
+          "profileId": "p-sw-test-2",
+          "sector": "SOFTWARE_IT",
+          "query": "ingeniero datos python",
+          "ndcg10_B0": 0.9212,
+          "ndcg10_HYBRID": 0.9321,
+          "deltaNdcg10": 0.0109,
+          "falsePosTop5Count": 0,
+          "falsePosTop5": [],
+          "top5Hybrid": [
+            {
+              "id": "syn-sw-13",
+              "title": "Senior Data Engineer (Python & SQL Pipelines)",
+              "rel": 2,
+              "score": 0.934,
+              "sLex": 1,
+              "sSem": 0.8903,
+              "sSkills": 0.6667,
+              "sPref": 1
+            },
+            {
+              "id": "syn-sw-15",
+              "title": "Lead Business Intelligence & Python Engineer",
+              "rel": 2,
+              "score": 0.8425,
+              "sLex": 1,
+              "sSem": 0.6778,
+              "sSkills": 0.75,
+              "sPref": 1
+            },
+            {
+              "id": "syn-sw-14",
+              "title": "Analytics & Data Warehouse Lead",
+              "rel": 2,
+              "score": 0.7969,
+              "sLex": 0.6667,
+              "sSem": 0.6969,
+              "sSkills": 1,
+              "sPref": 1
+            },
+            {
+              "id": "syn-sw-27",
+              "title": "Data Analytics Specialist (Python/BI)",
+              "rel": 2,
+              "score": 0.7894,
+              "sLex": 0.6667,
+              "sSem": 0.7357,
+              "sSkills": 0.5,
+              "sPref": 1
+            },
+            {
+              "id": "syn-sw-16",
+              "title": "Data Platform Specialist — Cloud ETL",
+              "rel": 2,
+              "score": 0.7363,
+              "sLex": 0.6667,
+              "sSem": 0.68,
+              "sSkills": 0.75,
+              "sPref": 0.865
+            }
+          ],
+          "top5B0": [
+            {
+              "id": "syn-sw-15",
+              "title": "Lead Business Intelligence & Python Engineer",
+              "rel": 2,
+              "score": 1
+            },
+            {
+              "id": "syn-sw-13",
+              "title": "Senior Data Engineer (Python & SQL Pipelines)",
+              "rel": 2,
+              "score": 1
+            },
+            {
+              "id": "syn-sw-14",
+              "title": "Analytics & Data Warehouse Lead",
+              "rel": 2,
+              "score": 0.6667
+            },
+            {
+              "id": "syn-sw-16",
+              "title": "Data Platform Specialist — Cloud ETL",
+              "rel": 2,
+              "score": 0.6667
+            },
+            {
+              "id": "real-jobicy-170303",
+              "title": "Data Engineer",
+              "rel": 1,
+              "score": 0.6667
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "pi2": {
+    "duplicates": {
+      "totalPairs": 28,
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "tn": 14,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "accuracy": 1,
+      "falsePositiveRate": 0,
+      "misclassified": []
+    },
+    "links": {
+      "totalCases": 26,
+      "invalidDetection": {
+        "tp": 15,
+        "fp": 0,
+        "fn": 0,
+        "tn": 11,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "accuracy": 1,
+        "falsePositiveRate": 0
+      },
+      "falseRejectionRate": 0,
+      "exactStatusAccuracy": 1,
+      "antibotClassifiedUnverified": 3,
+      "antibotTotal": 3,
+      "genericFiltered": 6,
+      "genericTotal": 6,
+      "details": [
+        {
+          "id": "lnk-ok-1",
+          "category": "DIRECT_ACTIVE",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "ACTIVE",
+          "actualStatus": "ACTIVE",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-ok-2",
+          "category": "DIRECT_ACTIVE",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "ACTIVE",
+          "actualStatus": "ACTIVE",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-ok-3",
+          "category": "DIRECT_ACTIVE",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "ACTIVE",
+          "actualStatus": "ACTIVE",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-ok-4",
+          "category": "DIRECT_ACTIVE",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "ACTIVE",
+          "actualStatus": "ACTIVE",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-ok-5",
+          "category": "DIRECT_ACTIVE",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "ACTIVE",
+          "actualStatus": "ACTIVE",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-ok-6",
+          "category": "DIRECT_ACTIVE",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "ACTIVE",
+          "actualStatus": "ACTIVE",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-ok-7",
+          "category": "DIRECT_ACTIVE",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "ACTIVE",
+          "actualStatus": "ACTIVE",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-ok-8",
+          "category": "DIRECT_ACTIVE",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "ACTIVE",
+          "actualStatus": "ACTIVE",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-bot-1",
+          "category": "ANTIBOT_BLOCK",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "UNVERIFIED",
+          "actualStatus": "UNVERIFIED",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-bot-2",
+          "category": "ANTIBOT_BLOCK",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "UNVERIFIED",
+          "actualStatus": "UNVERIFIED",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-bot-3",
+          "category": "ANTIBOT_BLOCK",
+          "expectedKeep": true,
+          "actualKeep": true,
+          "expectedStatus": "UNVERIFIED",
+          "actualStatus": "UNVERIFIED",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-gen-1",
+          "category": "GENERIC_LISTING",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-gen-2",
+          "category": "GENERIC_LISTING",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-gen-3",
+          "category": "GENERIC_LISTING",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-gen-4",
+          "category": "HOMEPAGE",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-gen-5",
+          "category": "GENERIC_LISTING",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-gen-6",
+          "category": "GENERIC_LISTING",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-red-1",
+          "category": "REDIRECT_GENERIC",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-red-2",
+          "category": "REDIRECT_GENERIC",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-exp-1",
+          "category": "HTTP_404",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "EXPIRED",
+          "actualStatus": "EXPIRED",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-exp-2",
+          "category": "HTTP_410",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "EXPIRED",
+          "actualStatus": "EXPIRED",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-err-1",
+          "category": "HTTP_500",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "INVALID_LINK",
+          "actualStatus": "INVALID_LINK",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-cls-1",
+          "category": "CLOSED_HTML_ES",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "EXPIRED",
+          "actualStatus": "EXPIRED",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-cls-2",
+          "category": "CLOSED_HTML_ES",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "EXPIRED",
+          "actualStatus": "EXPIRED",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-cls-3",
+          "category": "CLOSED_HTML_EN",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "EXPIRED",
+          "actualStatus": "EXPIRED",
+          "statusMatch": true
+        },
+        {
+          "id": "lnk-cls-4",
+          "category": "CLOSED_HTML_EN",
+          "expectedKeep": false,
+          "actualKeep": false,
+          "expectedStatus": "EXPIRED",
+          "actualStatus": "EXPIRED",
+          "statusMatch": true
+        }
+      ]
+    }
+  },
+  "pi3": {
+    "resumeSkillExtraction": {
+      "tp": 44,
+      "fp": 3,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.9362,
+      "recall": 1,
+      "f1": 0.967,
+      "accuracy": 0.9362,
+      "falsePositiveRate": 1
+    },
+    "privacyDetectionRate": 1,
+    "privacyCases": {
+      "expected": 2,
+      "detected": 2
+    },
+    "cvDisclaimersCompliance": "10/10",
+    "starTierMeans": {
+      "STRONG": 92.47,
+      "MEDIUM": 41.88,
+      "WEAK": 16.03
+    },
+    "starMonotonicOrdering": true,
+    "starOutputs": [
+      {
+        "id": "star-strong-1",
+        "tier": "STRONG",
+        "sector": "SOFTWARE_IT",
+        "overallScore": 97.8,
+        "starStructure": 100,
+        "quantifiableImpact": 100,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta sólida (97.8/100). Destaca por: buena claridad y desarrollo, sólida cobertura de la competencia objetivo, estructura STAR completa, respaldo con impacto cuantificable. Sin brechas críticas detectadas en la rúbrica."
+      },
+      {
+        "id": "star-strong-2",
+        "tier": "STRONG",
+        "sector": "BUSINESS_FINANCE",
+        "overallScore": 93.45,
+        "starStructure": 100,
+        "quantifiableImpact": 89,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta sólida (93.45/100). Destaca por: buena claridad y desarrollo, sólida cobertura de la competencia objetivo, estructura STAR completa, respaldo con impacto cuantificable. Sin brechas críticas detectadas en la rúbrica."
+      },
+      {
+        "id": "star-strong-3",
+        "tier": "STRONG",
+        "sector": "OPERATIONS_LOGISTICS",
+        "overallScore": 86.15,
+        "starStructure": 100,
+        "quantifiableImpact": 82,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta sólida (86.15/100). Destaca por: buena claridad y desarrollo, sólida cobertura de la competencia objetivo, estructura STAR completa, respaldo con impacto cuantificable. Sin brechas críticas detectadas en la rúbrica."
+      },
+      {
+        "id": "star-mid-1",
+        "tier": "MEDIUM",
+        "sector": "SOFTWARE_IT",
+        "overallScore": 40.1,
+        "starStructure": 0,
+        "quantifiableImpact": 5,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta inicial por fortalecer (40.1/100). Oportunidades de mejora: mayor desarrollo y cohesión; profundizar en las señales técnicas/funcionales esperadas; completar los 4 pasos STAR (Situación, Tarea, Acción, Resultado); incorporar métricas o entregables verificables."
+      },
+      {
+        "id": "star-mid-2",
+        "tier": "MEDIUM",
+        "sector": "MARKETING_SALES",
+        "overallScore": 47.75,
+        "starStructure": 50,
+        "quantifiableImpact": 5,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta inicial por fortalecer (47.75/100). Destaca por: buena claridad y desarrollo. Oportunidades de mejora: profundizar en las señales técnicas/funcionales esperadas; completar los 4 pasos STAR (Situación, Tarea, Acción, Resultado); incorporar métricas o entregables verificables."
+      },
+      {
+        "id": "star-mid-3",
+        "tier": "MEDIUM",
+        "sector": "EDUCATION_HEALTH",
+        "overallScore": 37.8,
+        "starStructure": 25,
+        "quantifiableImpact": 5,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta inicial por fortalecer (37.8/100). Oportunidades de mejora: mayor desarrollo y cohesión; profundizar en las señales técnicas/funcionales esperadas; completar los 4 pasos STAR (Situación, Tarea, Acción, Resultado); incorporar métricas o entregables verificables."
+      },
+      {
+        "id": "star-weak-1",
+        "tier": "WEAK",
+        "sector": "SOFTWARE_IT",
+        "overallScore": 16.25,
+        "starStructure": 0,
+        "quantifiableImpact": 5,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta inicial por fortalecer (16.25/100). Oportunidades de mejora: mayor desarrollo y cohesión; profundizar en las señales técnicas/funcionales esperadas; completar los 4 pasos STAR (Situación, Tarea, Acción, Resultado); incorporar métricas o entregables verificables."
+      },
+      {
+        "id": "star-weak-2",
+        "tier": "WEAK",
+        "sector": "BUSINESS_FINANCE",
+        "overallScore": 22.15,
+        "starStructure": 25,
+        "quantifiableImpact": 22,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta inicial por fortalecer (22.15/100). Oportunidades de mejora: mayor desarrollo y cohesión; profundizar en las señales técnicas/funcionales esperadas; completar los 4 pasos STAR (Situación, Tarea, Acción, Resultado); incorporar métricas o entregables verificables."
+      },
+      {
+        "id": "star-weak-3",
+        "tier": "WEAK",
+        "sector": "OPERATIONS_LOGISTICS",
+        "overallScore": 9.7,
+        "starStructure": 0,
+        "quantifiableImpact": 5,
+        "aiMode": "HYBRID_EMBEDDINGS",
+        "feedbackText": "Respuesta inicial por fortalecer (9.7/100). Oportunidades de mejora: mayor desarrollo y cohesión; profundizar en las señales técnicas/funcionales esperadas; completar los 4 pasos STAR (Situación, Tarea, Acción, Resultado); incorporar métricas o entregables verificables."
+      }
+    ],
+    "mentorTraceabilityRate": 1,
+    "mentorTotalRecs": 25,
+    "hiringPromisesDetected": 0,
+    "humanReviewStatus": "PENDING_HUMAN_REVIEW",
+    "rubricTemplateItems": 14,
+    "doubleAnnotationSampleSize": 40
+  },
+  "pi4": {
+    "latencyMs": {
+      "coldFirstRunWithModelLoad220Jobs": 3857.19,
+      "warmSqliteDbCache": {
+        "mean": 205.48,
+        "p50": 204.7,
+        "p95": 208.76
+      },
+      "warmMemoryLruCache": {
+        "mean": 184.74,
+        "p50": 184.92,
+        "p95": 185.4
+      }
+    },
+    "embeddingCacheEntries": 232,
+    "memoryMb": {
+      "rssBeforeOnnx_TFIDF": 136.22,
+      "rssAfterOnnx_MiniLM": 757,
+      "rssDeltaOnnxMb": 620.78,
+      "heapUsedAfterOnnxMb": 350.08,
+      "btpTrialBudgetMb": 256,
+      "onnxExceedsBtpTrialBudget": true
+    },
+    "resilience": {
+      "partialScenario": {
+        "status": "PARTIAL",
+        "found": 1,
+        "newItems": 1,
+        "errorsPresent": true,
+        "crashed": false
+      },
+      "allFailedScenario": {
+        "status": "FAILED",
+        "found": 0,
+        "newItems": 0,
+        "errorsPresent": true,
+        "crashed": false
+      }
+    }
+  }
+}

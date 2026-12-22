@@ -1,0 +1,1106 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-21",
+  "note": "15 perfiles sintéticos documentados (5 validation + 10 test), sin datos personales ni atributos sensibles (ADR-005).",
+  "profiles": [
+    {
+      "id": "p-sw-val-1",
+      "split": "validation",
+      "sector": "SOFTWARE_IT",
+      "watch": {
+        "name": "Arquitecto SAP BTP",
+        "query": "SAP BTP",
+        "location": "Colombia",
+        "workMode": "REMOTE",
+        "seniority": "SENIOR",
+        "category": "JOB_SAP_ERP"
+      },
+      "profile": {
+        "headline": "Arquitecto de Soluciones SAP BTP & CAP",
+        "summary": "Especialista en desarrollo cloud sobre SAP Business Technology Platform, servicios OData v4 con Node.js, modelado CDS y despliegue en SAP HANA Cloud.",
+        "targetRoles": "SAP BTP Architect, SAP CAP Developer",
+        "targetSector": "JOB_SAP_ERP",
+        "seniority": "SENIOR",
+        "preferredWorkMode": "REMOTE",
+        "preferredLocations": "Colombia, Remote"
+      },
+      "skills": [
+        {
+          "name": "SAP BTP",
+          "normalizedName": "sap btp",
+          "category": "TECHNICAL",
+          "level": "EXPERT",
+          "years": 4
+        },
+        {
+          "name": "SAP CAP",
+          "normalizedName": "sap cap",
+          "category": "TECHNICAL",
+          "level": "EXPERT",
+          "years": 4
+        },
+        {
+          "name": "Node.js",
+          "normalizedName": "node js",
+          "category": "TECHNICAL",
+          "level": "ADVANCED",
+          "years": 5
+        },
+        {
+          "name": "SAP HANA",
+          "normalizedName": "sap hana",
+          "category": "TECHNICAL",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "OData",
+          "normalizedName": "odata",
+          "category": "TECHNICAL",
+          "level": "ADVANCED",
+          "years": 4
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "SAP BTP Lead Developer",
+          "organization": "Andes Cloud",
+          "sector": "SOFTWARE_IT",
+          "startDate": "2022-01-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad Nacional",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Ingeniería de Sistemas",
+          "startYear": 2014,
+          "endYear": 2019
+        }
+      ]
+    },
+    {
+      "id": "p-sw-test-1",
+      "split": "test",
+      "sector": "SOFTWARE_IT",
+      "watch": {
+        "name": "Desarrollador Backend Node.js",
+        "query": "desarrollador backend",
+        "location": "Bogotá",
+        "workMode": "REMOTE",
+        "seniority": "MID",
+        "category": "JOB_SOFTWARE_DEV"
+      },
+      "profile": {
+        "headline": "Ingeniero Backend TypeScript & Node.js",
+        "summary": "Construcción de microservicios REST y APIs escalables con Node.js, TypeScript, PostgreSQL, Docker y pruebas automatizadas con Jest.",
+        "targetRoles": "Backend Developer, Node.js Engineer",
+        "targetSector": "JOB_SOFTWARE_DEV",
+        "seniority": "MID",
+        "preferredWorkMode": "REMOTE",
+        "preferredLocations": "Bogotá, Colombia, Remote"
+      },
+      "skills": [
+        {
+          "name": "Node.js",
+          "normalizedName": "node js",
+          "category": "TECHNICAL",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "TypeScript",
+          "normalizedName": "typescript",
+          "category": "TECHNICAL",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "SQL",
+          "normalizedName": "sql",
+          "category": "TECHNICAL",
+          "level": "INTERMEDIATE",
+          "years": 3
+        },
+        {
+          "name": "REST API",
+          "normalizedName": "rest api",
+          "category": "TECHNICAL",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Docker",
+          "normalizedName": "docker",
+          "category": "TOOL",
+          "level": "INTERMEDIATE",
+          "years": 2
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Backend Developer",
+          "organization": "NovaSoft",
+          "sector": "SOFTWARE_IT",
+          "startDate": "2023-01-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Politécnico Grancolombiano",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Ingeniería de Software",
+          "startYear": 2018,
+          "endYear": 2022
+        }
+      ]
+    },
+    {
+      "id": "p-sw-test-2",
+      "split": "test",
+      "sector": "SOFTWARE_IT",
+      "watch": {
+        "name": "Ingeniero de Datos y Analítica",
+        "query": "ingeniero datos python",
+        "location": "Medellín",
+        "workMode": "HYBRID",
+        "seniority": "SENIOR",
+        "category": "JOB_DATA_AI"
+      },
+      "profile": {
+        "headline": "Senior Data Engineer & Analytics",
+        "summary": "Diseño de pipelines ETL/ELT, modelado dimensional, Python, SQL, Power BI y automatización analítica en la nube.",
+        "targetRoles": "Data Engineer, Analytics Engineer",
+        "targetSector": "JOB_DATA_AI",
+        "seniority": "SENIOR",
+        "preferredWorkMode": "HYBRID",
+        "preferredLocations": "Medellín, Colombia"
+      },
+      "skills": [
+        {
+          "name": "Python",
+          "normalizedName": "python",
+          "category": "TECHNICAL",
+          "level": "EXPERT",
+          "years": 5
+        },
+        {
+          "name": "SQL",
+          "normalizedName": "sql",
+          "category": "TECHNICAL",
+          "level": "EXPERT",
+          "years": 6
+        },
+        {
+          "name": "Power BI",
+          "normalizedName": "power bi",
+          "category": "TOOL",
+          "level": "ADVANCED",
+          "years": 4
+        },
+        {
+          "name": "Docker",
+          "normalizedName": "docker",
+          "category": "TOOL",
+          "level": "INTERMEDIATE",
+          "years": 2
+        },
+        {
+          "name": "CI/CD",
+          "normalizedName": "ci cd",
+          "category": "TOOL",
+          "level": "INTERMEDIATE",
+          "years": 2
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Senior Data Engineer",
+          "organization": "DataCol",
+          "sector": "SOFTWARE_IT",
+          "startDate": "2021-03-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad de Antioquia",
+          "degree": "Maestría",
+          "fieldOfStudy": "Ciencia de Datos",
+          "startYear": 2020,
+          "endYear": 2022
+        }
+      ]
+    },
+    {
+      "id": "p-bf-val-1",
+      "split": "validation",
+      "sector": "BUSINESS_FINANCE",
+      "watch": {
+        "name": "Analista Financiero FP&A",
+        "query": "analista financiero presupuesto",
+        "location": "Bogotá",
+        "workMode": "HYBRID",
+        "seniority": "MID",
+        "category": "JOB_BUSINESS_FINANCE"
+      },
+      "profile": {
+        "headline": "Analista de Planeación Financiera (FP&A)",
+        "summary": "Modelación financiera, control presupuestal, análisis de variaciones mensuales, reportes ejecutivos en Excel avanzado y Power BI bajo NIIF.",
+        "targetRoles": "Financial Analyst, FP&A Analyst",
+        "targetSector": "JOB_BUSINESS_FINANCE",
+        "seniority": "MID",
+        "preferredWorkMode": "HYBRID",
+        "preferredLocations": "Bogotá, Colombia"
+      },
+      "skills": [
+        {
+          "name": "FP&A",
+          "normalizedName": "fp a",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Financial Modeling",
+          "normalizedName": "financial modeling",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Microsoft Excel",
+          "normalizedName": "microsoft excel",
+          "category": "TOOL",
+          "level": "EXPERT",
+          "years": 5
+        },
+        {
+          "name": "Power BI",
+          "normalizedName": "power bi",
+          "category": "TOOL",
+          "level": "INTERMEDIATE",
+          "years": 2
+        },
+        {
+          "name": "KPIs",
+          "normalizedName": "kpis",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Analista FP&A",
+          "organization": "Grupo Financiero Capital",
+          "sector": "BUSINESS_FINANCE",
+          "startDate": "2023-02-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad de los Andes",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Finanzas",
+          "startYear": 2017,
+          "endYear": 2021
+        }
+      ]
+    },
+    {
+      "id": "p-bf-test-1",
+      "split": "test",
+      "sector": "BUSINESS_FINANCE",
+      "watch": {
+        "name": "Auditor Interno y Contabilidad",
+        "query": "auditor contable niif",
+        "location": "Bogotá",
+        "workMode": "ONSITE",
+        "seniority": "SENIOR",
+        "category": "JOB_BUSINESS_FINANCE"
+      },
+      "profile": {
+        "headline": "Auditor Senior & Cumplimiento NIIF",
+        "summary": "Liderazgo de auditoría financiera externa e interna, evaluación de control interno, conciliaciones y aplicación normativa NIIF / IFRS.",
+        "targetRoles": "Senior Auditor, Accounting Manager",
+        "targetSector": "JOB_BUSINESS_FINANCE",
+        "seniority": "SENIOR",
+        "preferredWorkMode": "ONSITE",
+        "preferredLocations": "Bogotá, Colombia"
+      },
+      "skills": [
+        {
+          "name": "Financial Audit",
+          "normalizedName": "financial audit",
+          "category": "DOMAIN",
+          "level": "EXPERT",
+          "years": 6
+        },
+        {
+          "name": "NIIF / IFRS",
+          "normalizedName": "niif ifrs",
+          "category": "DOMAIN",
+          "level": "EXPERT",
+          "years": 5
+        },
+        {
+          "name": "Microsoft Excel",
+          "normalizedName": "microsoft excel",
+          "category": "TOOL",
+          "level": "ADVANCED",
+          "years": 6
+        },
+        {
+          "name": "SQL",
+          "normalizedName": "sql",
+          "category": "TECHNICAL",
+          "level": "BASIC",
+          "years": 1
+        },
+        {
+          "name": "KPIs",
+          "normalizedName": "kpis",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 4
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Auditor Senior",
+          "organization": "Auditores Asociados",
+          "sector": "BUSINESS_FINANCE",
+          "startDate": "2020-05-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad Javeriana",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Contaduría Pública",
+          "startYear": 2014,
+          "endYear": 2019
+        }
+      ]
+    },
+    {
+      "id": "p-bf-test-2",
+      "split": "test",
+      "sector": "BUSINESS_FINANCE",
+      "watch": {
+        "name": "Asistente Administrativo y Tesorería",
+        "query": "asistente administrativo tesoreria",
+        "location": "Cali",
+        "workMode": "HYBRID",
+        "seniority": "JUNIOR",
+        "category": "JOB_ADMIN_HR"
+      },
+      "profile": {
+        "headline": "Asistente Administrativo y Control de Tesorería",
+        "summary": "Apoyo en facturación, flujo de caja, conciliación bancaria, organización documental e indicadores administrativos.",
+        "targetRoles": "Administrative Assistant, Treasury Analyst",
+        "targetSector": "JOB_ADMIN_HR",
+        "seniority": "JUNIOR",
+        "preferredWorkMode": "HYBRID",
+        "preferredLocations": "Cali, Colombia"
+      },
+      "skills": [
+        {
+          "name": "Microsoft Excel",
+          "normalizedName": "microsoft excel",
+          "category": "TOOL",
+          "level": "INTERMEDIATE",
+          "years": 2
+        },
+        {
+          "name": "KPIs",
+          "normalizedName": "kpis",
+          "category": "DOMAIN",
+          "level": "BASIC",
+          "years": 1
+        },
+        {
+          "name": "Communication",
+          "normalizedName": "communication",
+          "category": "SOFT",
+          "level": "ADVANCED",
+          "years": 2
+        },
+        {
+          "name": "FP&A",
+          "normalizedName": "fp a",
+          "category": "DOMAIN",
+          "level": "BASIC",
+          "years": 1
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Auxiliar Administrativo",
+          "organization": "Valle Servicios",
+          "sector": "BUSINESS_FINANCE",
+          "startDate": "2024-01-15",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad del Valle",
+          "degree": "Tecnología",
+          "fieldOfStudy": "Administración de Empresas",
+          "startYear": 2021,
+          "endYear": 2023
+        }
+      ]
+    },
+    {
+      "id": "p-ms-val-1",
+      "split": "validation",
+      "sector": "MARKETING_SALES",
+      "watch": {
+        "name": "Especialista Marketing Digital SEO",
+        "query": "marketing digital seo",
+        "location": "Colombia",
+        "workMode": "REMOTE",
+        "seniority": "MID",
+        "category": "JOB_MARKETING_SALES"
+      },
+      "profile": {
+        "headline": "Digital Marketing & Growth Specialist",
+        "summary": "Gestión de campañas SEO, SEM, Google Analytics y contenidos orientados a adquisición orgánica y mejora de tasa de conversión.",
+        "targetRoles": "Digital Marketing Specialist, SEO Manager",
+        "targetSector": "JOB_MARKETING_SALES",
+        "seniority": "MID",
+        "preferredWorkMode": "REMOTE",
+        "preferredLocations": "Colombia, Remote"
+      },
+      "skills": [
+        {
+          "name": "Digital Marketing",
+          "normalizedName": "digital marketing",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "SEO",
+          "normalizedName": "seo",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "SEM",
+          "normalizedName": "sem",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 2
+        },
+        {
+          "name": "Google Analytics",
+          "normalizedName": "google analytics",
+          "category": "TOOL",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Content Marketing",
+          "normalizedName": "content marketing",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Especialista SEO",
+          "organization": "Impulso Digital",
+          "sector": "MARKETING_SALES",
+          "startDate": "2023-01-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad Externado",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Mercadeo",
+          "startYear": 2018,
+          "endYear": 2022
+        }
+      ]
+    },
+    {
+      "id": "p-ms-test-1",
+      "split": "test",
+      "sector": "MARKETING_SALES",
+      "watch": {
+        "name": "Ejecutivo Comercial B2B",
+        "query": "ejecutivo ventas b2b crm",
+        "location": "Bogotá",
+        "workMode": "HYBRID",
+        "seniority": "SENIOR",
+        "category": "JOB_MARKETING_SALES"
+      },
+      "profile": {
+        "headline": "Senior B2B Account Executive",
+        "summary": "Desarrollo de cuentas corporativas SaaS y servicios, prospección consultiva, gestión de pipeline en CRM y cierre comercial orientado a ROI.",
+        "targetRoles": "Account Executive, B2B Sales Manager",
+        "targetSector": "JOB_MARKETING_SALES",
+        "seniority": "SENIOR",
+        "preferredWorkMode": "HYBRID",
+        "preferredLocations": "Bogotá, Colombia"
+      },
+      "skills": [
+        {
+          "name": "B2B Sales",
+          "normalizedName": "b2b sales",
+          "category": "DOMAIN",
+          "level": "EXPERT",
+          "years": 5
+        },
+        {
+          "name": "CRM",
+          "normalizedName": "crm",
+          "category": "TOOL",
+          "level": "ADVANCED",
+          "years": 5
+        },
+        {
+          "name": "KPIs",
+          "normalizedName": "kpis",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 4
+        },
+        {
+          "name": "Communication",
+          "normalizedName": "communication",
+          "category": "SOFT",
+          "level": "EXPERT",
+          "years": 5
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Account Executive B2B",
+          "organization": "Soluciones Latam",
+          "sector": "MARKETING_SALES",
+          "startDate": "2021-01-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "CESA",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Administración de Empresas",
+          "startYear": 2015,
+          "endYear": 2019
+        }
+      ]
+    },
+    {
+      "id": "p-ms-test-2",
+      "split": "test",
+      "sector": "MARKETING_SALES",
+      "watch": {
+        "name": "Analista de Contenidos y Growth",
+        "query": "contenido redes analitica",
+        "location": "Colombia",
+        "workMode": "REMOTE",
+        "seniority": "JUNIOR",
+        "category": "JOB_MARKETING_SALES"
+      },
+      "profile": {
+        "headline": "Junior Content & Social Media Analyst",
+        "summary": "Redacción estratégica de contenidos digitales, SEO editorial, medición de campañas en Google Analytics y apoyo en embudos digitales.",
+        "targetRoles": "Content Specialist, Junior Marketing Analyst",
+        "targetSector": "JOB_MARKETING_SALES",
+        "seniority": "JUNIOR",
+        "preferredWorkMode": "REMOTE",
+        "preferredLocations": "Colombia, Remote"
+      },
+      "skills": [
+        {
+          "name": "Content Marketing",
+          "normalizedName": "content marketing",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 1.5
+        },
+        {
+          "name": "SEO",
+          "normalizedName": "seo",
+          "category": "DOMAIN",
+          "level": "BASIC",
+          "years": 1
+        },
+        {
+          "name": "Google Analytics",
+          "normalizedName": "google analytics",
+          "category": "TOOL",
+          "level": "INTERMEDIATE",
+          "years": 1
+        },
+        {
+          "name": "Digital Marketing",
+          "normalizedName": "digital marketing",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 1.5
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Practicante de Mercadeo Digital",
+          "organization": "Agencia Creativa",
+          "sector": "MARKETING_SALES",
+          "startDate": "2024-06-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad de La Sabana",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Comunicación Social",
+          "startYear": 2020,
+          "endYear": 2024
+        }
+      ]
+    },
+    {
+      "id": "p-ol-val-1",
+      "split": "validation",
+      "sector": "OPERATIONS_LOGISTICS",
+      "watch": {
+        "name": "Coordinador Logística y Supply Chain",
+        "query": "logistica inventarios abastecimiento",
+        "location": "Bogotá",
+        "workMode": "ONSITE",
+        "seniority": "MID",
+        "category": "JOB_OPERATIONS_LOGISTICS"
+      },
+      "profile": {
+        "headline": "Coordinador de Logística e Inventarios",
+        "summary": "Gestión de abastecimiento, control de inventarios, coordinación de transporte, nivel de servicio OTIF y mejora continua con Excel y KPIs.",
+        "targetRoles": "Logistics Coordinator, Supply Chain Analyst",
+        "targetSector": "JOB_OPERATIONS_LOGISTICS",
+        "seniority": "MID",
+        "preferredWorkMode": "ONSITE",
+        "preferredLocations": "Bogotá, Colombia"
+      },
+      "skills": [
+        {
+          "name": "Supply Chain",
+          "normalizedName": "supply chain",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Inventory Management",
+          "normalizedName": "inventory management",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Logistics",
+          "normalizedName": "logistics",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "KPIs",
+          "normalizedName": "kpis",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 2
+        },
+        {
+          "name": "Microsoft Excel",
+          "normalizedName": "microsoft excel",
+          "category": "TOOL",
+          "level": "ADVANCED",
+          "years": 4
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Analista de Logística",
+          "organization": "Distribuidora Andina",
+          "sector": "OPERATIONS_LOGISTICS",
+          "startDate": "2022-09-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Escuela Colombiana de Ingeniería",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Ingeniería Industrial",
+          "startYear": 2017,
+          "endYear": 2022
+        }
+      ]
+    },
+    {
+      "id": "p-ol-test-1",
+      "split": "test",
+      "sector": "OPERATIONS_LOGISTICS",
+      "watch": {
+        "name": "Ingeniero de Procesos Lean",
+        "query": "mejora continua lean calidad",
+        "location": "Medellín",
+        "workMode": "ONSITE",
+        "seniority": "SENIOR",
+        "category": "JOB_ENGINEERING_INDUSTRIAL"
+      },
+      "profile": {
+        "headline": "Senior Lean Manufacturing & Quality Engineer",
+        "summary": "Optimización de líneas productivas, reducción de desperdicios, sistemas de gestión de calidad y liderazgo de proyectos operativos.",
+        "targetRoles": "Process Engineer, Continuous Improvement Lead",
+        "targetSector": "JOB_ENGINEERING_INDUSTRIAL",
+        "seniority": "SENIOR",
+        "preferredWorkMode": "ONSITE",
+        "preferredLocations": "Medellín, Colombia"
+      },
+      "skills": [
+        {
+          "name": "Lean Manufacturing",
+          "normalizedName": "lean manufacturing",
+          "category": "DOMAIN",
+          "level": "EXPERT",
+          "years": 5
+        },
+        {
+          "name": "Quality Management",
+          "normalizedName": "quality management",
+          "category": "DOMAIN",
+          "level": "EXPERT",
+          "years": 5
+        },
+        {
+          "name": "Supply Chain",
+          "normalizedName": "supply chain",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 2
+        },
+        {
+          "name": "KPIs",
+          "normalizedName": "kpis",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 5
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Ingeniero Senior de Procesos",
+          "organization": "Industrias del Norte",
+          "sector": "OPERATIONS_LOGISTICS",
+          "startDate": "2020-01-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad EAFIT",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Ingeniería de Producción",
+          "startYear": 2014,
+          "endYear": 2019
+        }
+      ]
+    },
+    {
+      "id": "p-ol-test-2",
+      "split": "test",
+      "sector": "OPERATIONS_LOGISTICS",
+      "watch": {
+        "name": "Analista de Compras y Proveedores",
+        "query": "compras proveedores negociacion",
+        "location": "Colombia",
+        "workMode": "HYBRID",
+        "seniority": "MID",
+        "category": "JOB_OPERATIONS_LOGISTICS"
+      },
+      "profile": {
+        "headline": "Procurement & Vendor Analyst",
+        "summary": "Negociación con proveedores nacionales e internacionales, control de órdenes de compra, evaluación de SLA y planeación de abastecimiento.",
+        "targetRoles": "Procurement Specialist, Buyer",
+        "targetSector": "JOB_OPERATIONS_LOGISTICS",
+        "seniority": "MID",
+        "preferredWorkMode": "HYBRID",
+        "preferredLocations": "Bogotá, Medellín, Colombia"
+      },
+      "skills": [
+        {
+          "name": "Procurement",
+          "normalizedName": "procurement",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Supply Chain",
+          "normalizedName": "supply chain",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 3
+        },
+        {
+          "name": "Microsoft Excel",
+          "normalizedName": "microsoft excel",
+          "category": "TOOL",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Communication",
+          "normalizedName": "communication",
+          "category": "SOFT",
+          "level": "ADVANCED",
+          "years": 3
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Analista de Compras",
+          "organization": "Red Logística Nacional",
+          "sector": "OPERATIONS_LOGISTICS",
+          "startDate": "2023-04-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad Santo Tomás",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Negocios Internacionales",
+          "startYear": 2018,
+          "endYear": 2022
+        }
+      ]
+    },
+    {
+      "id": "p-eh-val-1",
+      "split": "validation",
+      "sector": "EDUCATION_HEALTH",
+      "watch": {
+        "name": "Diseñador Instruccional E-Learning",
+        "query": "diseno instruccional educacion virtual",
+        "location": "Colombia",
+        "workMode": "REMOTE",
+        "seniority": "MID",
+        "category": "JOB_EDUCATION_LEGAL"
+      },
+      "profile": {
+        "headline": "Especialista en Diseño Instruccional y E-Learning",
+        "summary": "Creación de cursos virtuales, rutas de aprendizaje LMS, evaluación pedagógica basada en competencias y formación docente.",
+        "targetRoles": "Instructional Designer, E-Learning Specialist",
+        "targetSector": "JOB_EDUCATION_LEGAL",
+        "seniority": "MID",
+        "preferredWorkMode": "REMOTE",
+        "preferredLocations": "Colombia, Remote"
+      },
+      "skills": [
+        {
+          "name": "Instructional Design",
+          "normalizedName": "instructional design",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "E-Learning",
+          "normalizedName": "e learning",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 3
+        },
+        {
+          "name": "Teaching & Pedagogy",
+          "normalizedName": "teaching pedagogy",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 4
+        },
+        {
+          "name": "Communication",
+          "normalizedName": "communication",
+          "category": "SOFT",
+          "level": "ADVANCED",
+          "years": 4
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Diseñador Instruccional",
+          "organization": "EdTech Andina",
+          "sector": "EDUCATION_HEALTH",
+          "startDate": "2022-07-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad Pedagógica Nacional",
+          "degree": "Pregrado",
+          "fieldOfStudy": "Pedagogía",
+          "startYear": 2016,
+          "endYear": 2020
+        }
+      ]
+    },
+    {
+      "id": "p-eh-test-1",
+      "split": "test",
+      "sector": "EDUCATION_HEALTH",
+      "watch": {
+        "name": "Coordinador Seguridad y Salud SST",
+        "query": "seguridad y salud en el trabajo sst",
+        "location": "Bogotá",
+        "workMode": "ONSITE",
+        "seniority": "SENIOR",
+        "category": "JOB_HEALTH_SCIENCE"
+      },
+      "profile": {
+        "headline": "Coordinador de Seguridad y Salud en el Trabajo (SST)",
+        "summary": "Implementación y auditoría SG-SST, prevención de riesgos laborales, planes de capacitación y cumplimiento normativo en salud ocupacional.",
+        "targetRoles": "HSE Coordinator, Occupational Health Lead",
+        "targetSector": "JOB_HEALTH_SCIENCE",
+        "seniority": "SENIOR",
+        "preferredWorkMode": "ONSITE",
+        "preferredLocations": "Bogotá, Colombia"
+      },
+      "skills": [
+        {
+          "name": "Occupational Health & Safety",
+          "normalizedName": "occupational health safety",
+          "category": "DOMAIN",
+          "level": "EXPERT",
+          "years": 5
+        },
+        {
+          "name": "Quality Management",
+          "normalizedName": "quality management",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 4
+        },
+        {
+          "name": "Communication",
+          "normalizedName": "communication",
+          "category": "SOFT",
+          "level": "ADVANCED",
+          "years": 5
+        },
+        {
+          "name": "KPIs",
+          "normalizedName": "kpis",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 3
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Líder SG-SST",
+          "organization": "Grupo Industrial Sabana",
+          "sector": "EDUCATION_HEALTH",
+          "startDate": "2021-01-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad El Bosque",
+          "degree": "Especialización",
+          "fieldOfStudy": "Salud Ocupacional",
+          "startYear": 2019,
+          "endYear": 2020
+        }
+      ]
+    },
+    {
+      "id": "p-eh-test-2",
+      "split": "test",
+      "sector": "EDUCATION_HEALTH",
+      "watch": {
+        "name": "Docente Universitario Virtual",
+        "query": "docente tutor virtual",
+        "location": "Colombia",
+        "workMode": "REMOTE",
+        "seniority": "MID",
+        "category": "JOB_EDUCATION_LEGAL"
+      },
+      "profile": {
+        "headline": "Docente y Tutor de Educación Superior Virtual",
+        "summary": "Acompañamiento pedagógico en entornos digitales, diseño de rúbricas de evaluación, tutorías sincrónicas y producción de recursos e-learning.",
+        "targetRoles": "Virtual Professor, Academic Tutor",
+        "targetSector": "JOB_EDUCATION_LEGAL",
+        "seniority": "MID",
+        "preferredWorkMode": "REMOTE",
+        "preferredLocations": "Colombia, Remote"
+      },
+      "skills": [
+        {
+          "name": "Teaching & Pedagogy",
+          "normalizedName": "teaching pedagogy",
+          "category": "DOMAIN",
+          "level": "ADVANCED",
+          "years": 4
+        },
+        {
+          "name": "E-Learning",
+          "normalizedName": "e learning",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 2
+        },
+        {
+          "name": "Instructional Design",
+          "normalizedName": "instructional design",
+          "category": "DOMAIN",
+          "level": "INTERMEDIATE",
+          "years": 2
+        },
+        {
+          "name": "Communication",
+          "normalizedName": "communication",
+          "category": "SOFT",
+          "level": "EXPERT",
+          "years": 4
+        }
+      ],
+      "experiences": [
+        {
+          "roleTitle": "Docente Virtual",
+          "organization": "Instituto Superior Digital",
+          "sector": "EDUCATION_HEALTH",
+          "startDate": "2022-02-01",
+          "isCurrent": true
+        }
+      ],
+      "educations": [
+        {
+          "institution": "Universidad de La Salle",
+          "degree": "Maestría",
+          "fieldOfStudy": "Educación",
+          "startYear": 2019,
+          "endYear": 2021
+        }
+      ]
+    }
+  ]
+}

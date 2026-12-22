@@ -1,0 +1,507 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-22T01:51:47.288Z",
+  "status": "PENDING_HUMAN_REVIEW",
+  "scaleGuide": {
+    "1": "Deficiente",
+    "2": "Insuficiente",
+    "3": "Aceptable",
+    "4": "Bueno",
+    "5": "Sobresaliente"
+  },
+  "instructions": "Complete humanRatings (1..5) y peerReviewerLabel (0, 1 o 2) con revisores humanos independientes. Luego ejecute: node evaluation/human-review/score-human-review.js",
+  "items": [
+    {
+      "itemId": "CV-cv-sw-1",
+      "module": "RESUME_ANALYSIS",
+      "sector": "SOFTWARE_IT",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Calidad=62/100, Ajuste=66%, Coincidencias=[SAP HANA, SAP BTP, SAP CAP, Node.js], Brechas=[Docker, CI/CD]",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "CV-cv-sw-2",
+      "module": "RESUME_ANALYSIS",
+      "sector": "SOFTWARE_IT",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Calidad=65/100, Ajuste=76%, Coincidencias=[TypeScript, REST API, Node.js, Docker, SQL], Brechas=[Kubernetes]",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "CV-cv-bf-1",
+      "module": "RESUME_ANALYSIS",
+      "sector": "BUSINESS_FINANCE",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Calidad=57/100, Ajuste=58%, Coincidencias=[Financial Modeling, Microsoft Excel, FP&A], Brechas=[Power BI, SQL]",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "CV-cv-bf-2",
+      "module": "RESUME_ANALYSIS",
+      "sector": "BUSINESS_FINANCE",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Calidad=57/100, Ajuste=68%, Coincidencias=[Financial Audit, Microsoft Excel, NIIF / IFRS], Brechas=[Power BI]",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "CV-cv-ms-1",
+      "module": "RESUME_ANALYSIS",
+      "sector": "MARKETING_SALES",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Calidad=57/100, Ajuste=72%, Coincidencias=[Digital Marketing, Google Analytics, SEO, SEM], Brechas=[CRM]",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "INT-star-strong-1",
+      "module": "INTERVIEW_STAR",
+      "sector": "SOFTWARE_IT",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Nivel=STRONG, Puntaje=97.8/100, STAR=100/100, Impacto=100/100 — Respuesta sólida (97.8/100). Destaca por: buena claridad y desarrollo, sólida cobertura de la competencia objetivo, estructura STAR completa, respaldo con impacto cuantificable. Sin brechas críticas detectadas en la rúbrica.",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "INT-star-strong-2",
+      "module": "INTERVIEW_STAR",
+      "sector": "BUSINESS_FINANCE",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Nivel=STRONG, Puntaje=93.45/100, STAR=100/100, Impacto=89/100 — Respuesta sólida (93.45/100). Destaca por: buena claridad y desarrollo, sólida cobertura de la competencia objetivo, estructura STAR completa, respaldo con impacto cuantificable. Sin brechas críticas detectadas en la rúbrica.",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "INT-star-strong-3",
+      "module": "INTERVIEW_STAR",
+      "sector": "OPERATIONS_LOGISTICS",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Nivel=STRONG, Puntaje=86.15/100, STAR=100/100, Impacto=82/100 — Respuesta sólida (86.15/100). Destaca por: buena claridad y desarrollo, sólida cobertura de la competencia objetivo, estructura STAR completa, respaldo con impacto cuantificable. Sin brechas críticas detectadas en la rúbrica.",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "INT-star-weak-1",
+      "module": "INTERVIEW_STAR",
+      "sector": "SOFTWARE_IT",
+      "aiMode": "HYBRID_EMBEDDINGS",
+      "systemOutputSummary": "Nivel=WEAK, Puntaje=16.25/100, STAR=0/100, Impacto=5/100 — Respuesta inicial por fortalecer (16.25/100). Oportunidades de mejora: mayor desarrollo y cohesión; profundizar en las señales técnicas/funcionales esperadas; completar los 4 pasos STAR (Situación, Tarea, Acción, Resultado); incorporar métricas o entregables verificables.",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "MNT-p-sw-test-1",
+      "module": "CAREER_MENTOR",
+      "sector": "SOFTWARE_IT",
+      "aiMode": "RULES_LOCAL",
+      "systemOutputSummary": "[P1] UPDATE_RESUME: Crea o importa tu primera hoja de vida en WATCH — No se encontró ninguna hoja de vida guardada en tu cuenta; contar con un CV principal habilita la detección de brechas y palabras clave por vacante. (MENTOR:RESUME:missing)",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "MNT-p-bf-test-1",
+      "module": "CAREER_MENTOR",
+      "sector": "BUSINESS_FINANCE",
+      "aiMode": "RULES_LOCAL",
+      "systemOutputSummary": "[P1] UPDATE_RESUME: Crea o importa tu primera hoja de vida en WATCH — No se encontró ninguna hoja de vida guardada en tu cuenta; contar con un CV principal habilita la detección de brechas y palabras clave por vacante. (MENTOR:RESUME:missing)",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "MNT-p-ms-test-1",
+      "module": "CAREER_MENTOR",
+      "sector": "MARKETING_SALES",
+      "aiMode": "RULES_LOCAL",
+      "systemOutputSummary": "[P1] UPDATE_RESUME: Crea o importa tu primera hoja de vida en WATCH — No se encontró ninguna hoja de vida guardada en tu cuenta; contar con un CV principal habilita la detección de brechas y palabras clave por vacante. (MENTOR:RESUME:missing)",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "MNT-p-ol-test-1",
+      "module": "CAREER_MENTOR",
+      "sector": "OPERATIONS_LOGISTICS",
+      "aiMode": "RULES_LOCAL",
+      "systemOutputSummary": "[P1] UPDATE_RESUME: Crea o importa tu primera hoja de vida en WATCH — No se encontró ninguna hoja de vida guardada en tu cuenta; contar con un CV principal habilita la detección de brechas y palabras clave por vacante. (MENTOR:RESUME:missing)",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    },
+    {
+      "itemId": "MNT-p-eh-test-1",
+      "module": "CAREER_MENTOR",
+      "sector": "EDUCATION_HEALTH",
+      "aiMode": "RULES_LOCAL",
+      "systemOutputSummary": "[P1] UPDATE_RESUME: Crea o importa tu primera hoja de vida en WATCH — No se encontró ninguna hoja de vida guardada en tu cuenta; contar con un CV principal habilita la detección de brechas y palabras clave por vacante. (MENTOR:RESUME:missing)",
+      "humanRatings": {
+        "pertinence": null,
+        "technicalAccuracy": null,
+        "actionability": null,
+        "explainability": null,
+        "responsibleUse": null,
+        "reviewerNotes": null
+      }
+    }
+  ],
+  "doubleAnnotationSample": [
+    {
+      "profileId": "p-sw-test-1",
+      "sector": "SOFTWARE_IT",
+      "jobId": "syn-sw-01",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-sw-test-1",
+      "sector": "SOFTWARE_IT",
+      "jobId": "syn-sw-02",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-sw-test-1",
+      "sector": "SOFTWARE_IT",
+      "jobId": "syn-sw-06",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-sw-test-1",
+      "sector": "SOFTWARE_IT",
+      "jobId": "syn-sw-07",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-sw-test-2",
+      "sector": "SOFTWARE_IT",
+      "jobId": "syn-sw-13",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-sw-test-2",
+      "sector": "SOFTWARE_IT",
+      "jobId": "syn-sw-14",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-sw-test-2",
+      "sector": "SOFTWARE_IT",
+      "jobId": "syn-sw-15",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-sw-test-2",
+      "sector": "SOFTWARE_IT",
+      "jobId": "syn-sw-16",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-bf-test-1",
+      "sector": "BUSINESS_FINANCE",
+      "jobId": "syn-sw-21",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-bf-test-1",
+      "sector": "BUSINESS_FINANCE",
+      "jobId": "syn-bf-06",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-bf-test-1",
+      "sector": "BUSINESS_FINANCE",
+      "jobId": "syn-bf-07",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-bf-test-1",
+      "sector": "BUSINESS_FINANCE",
+      "jobId": "syn-bf-08",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-bf-test-2",
+      "sector": "BUSINESS_FINANCE",
+      "jobId": "syn-bf-05",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-bf-test-2",
+      "sector": "BUSINESS_FINANCE",
+      "jobId": "syn-bf-11",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-bf-test-2",
+      "sector": "BUSINESS_FINANCE",
+      "jobId": "syn-bf-12",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-bf-test-2",
+      "sector": "BUSINESS_FINANCE",
+      "jobId": "syn-bf-13",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ms-test-1",
+      "sector": "MARKETING_SALES",
+      "jobId": "syn-ms-05",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ms-test-1",
+      "sector": "MARKETING_SALES",
+      "jobId": "syn-ms-06",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ms-test-1",
+      "sector": "MARKETING_SALES",
+      "jobId": "syn-ms-07",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ms-test-1",
+      "sector": "MARKETING_SALES",
+      "jobId": "syn-ms-08",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ms-test-2",
+      "sector": "MARKETING_SALES",
+      "jobId": "syn-ms-01",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ms-test-2",
+      "sector": "MARKETING_SALES",
+      "jobId": "syn-ms-02",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ms-test-2",
+      "sector": "MARKETING_SALES",
+      "jobId": "syn-ms-09",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ms-test-2",
+      "sector": "MARKETING_SALES",
+      "jobId": "syn-ms-10",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ol-test-1",
+      "sector": "OPERATIONS_LOGISTICS",
+      "jobId": "syn-ol-05",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ol-test-1",
+      "sector": "OPERATIONS_LOGISTICS",
+      "jobId": "syn-ol-06",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ol-test-1",
+      "sector": "OPERATIONS_LOGISTICS",
+      "jobId": "syn-ol-07",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ol-test-1",
+      "sector": "OPERATIONS_LOGISTICS",
+      "jobId": "syn-ol-08",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ol-test-2",
+      "sector": "OPERATIONS_LOGISTICS",
+      "jobId": "syn-ol-09",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ol-test-2",
+      "sector": "OPERATIONS_LOGISTICS",
+      "jobId": "syn-ol-10",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ol-test-2",
+      "sector": "OPERATIONS_LOGISTICS",
+      "jobId": "syn-ol-11",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-ol-test-2",
+      "sector": "OPERATIONS_LOGISTICS",
+      "jobId": "syn-ol-12",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-eh-test-1",
+      "sector": "EDUCATION_HEALTH",
+      "jobId": "syn-eh-05",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-eh-test-1",
+      "sector": "EDUCATION_HEALTH",
+      "jobId": "syn-eh-06",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-eh-test-1",
+      "sector": "EDUCATION_HEALTH",
+      "jobId": "syn-eh-07",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-eh-test-1",
+      "sector": "EDUCATION_HEALTH",
+      "jobId": "syn-eh-08",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-eh-test-2",
+      "sector": "EDUCATION_HEALTH",
+      "jobId": "syn-eh-01",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-eh-test-2",
+      "sector": "EDUCATION_HEALTH",
+      "jobId": "syn-eh-02",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-eh-test-2",
+      "sector": "EDUCATION_HEALTH",
+      "jobId": "syn-eh-04",
+      "authorLabel": 1,
+      "peerReviewerLabel": null
+    },
+    {
+      "profileId": "p-eh-test-2",
+      "sector": "EDUCATION_HEALTH",
+      "jobId": "syn-eh-09",
+      "authorLabel": 2,
+      "peerReviewerLabel": null
+    }
+  ]
+}

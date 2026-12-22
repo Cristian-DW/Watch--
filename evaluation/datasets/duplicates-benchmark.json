@@ -1,0 +1,457 @@
+{
+  "version": "1.0.0",
+  "createdAt": "2026-12-21",
+  "totalPairs": 28,
+  "positivePairs": 14,
+  "negativePairs": 14,
+  "pairs": [
+    {
+      "id": "dup-pos-01",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "SAP BTP Solutions Architect (Remoto)",
+        "company": "Andes Cloud S.A.S.",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "[Urgente] SAP BTP Solutions Architect (All genders)",
+        "company": "Andes Cloud SAS",
+        "location": "Remoto · Colombia",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-pos-02",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Senior Backend Developer (m/f/d)",
+        "company": "TechBridge GmbH",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Senior Backend Developer",
+        "company": "TechBridge",
+        "location": "Anywhere (Remote)",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-pos-03",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Financial Analyst FP&A - Full-Time",
+        "company": "Capital Group Inc.",
+        "location": "Bogotá, Colombia",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Financial Analyst FP&A",
+        "company": "Capital Group Inc",
+        "location": "Bogotá",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-pos-04",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Especialista SEO y Analítica (100% remoto)",
+        "company": "Impulso Digital Ltda.",
+        "location": "Remoto",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Especialista SEO y Analítica",
+        "company": "Impulso Digital",
+        "location": "Remote",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-pos-05",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Coordinador de Logística e Inventarios [Remoto]",
+        "company": "CargaAndes S.A.",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Coordinador de Logística e Inventarios",
+        "company": "CargaAndes SA",
+        "location": "Colombia (Remoto)",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-pos-06",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Diseñador Instruccional E-Learning (Tiempo completo)",
+        "company": "EduVirtual Corp.",
+        "location": "Remoto",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Diseñador Instruccional E-Learning",
+        "company": "EduVirtual",
+        "location": "Remote Worldwide",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-pos-07",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Data Engineer - Python & SQL",
+        "company": "DataCol LLC",
+        "location": "Medellín, Antioquia",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Data Engineer — Python & SQL (Urgente)",
+        "company": "DataCol L.L.C.",
+        "location": "Medellín",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-pos-08",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Account Executive B2B (Hybrid)",
+        "company": "SaaSBridge Ltd.",
+        "location": "Bogotá",
+        "workMode": "HYBRID"
+      },
+      "jobB": {
+        "title": "Account Executive B2B [Híbrido]",
+        "company": "SaaSBridge Limited",
+        "location": "Bogotá, Colombia",
+        "workMode": "HYBRID"
+      }
+    },
+    {
+      "id": "dup-pos-09",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Auditor Interno Senior NIIF (Presencial)",
+        "company": "Global Assurance S.A.S.",
+        "location": "Bogotá, DC",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Auditor Interno Senior NIIF",
+        "company": "Global Assurance",
+        "location": "Bogotá",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-pos-10",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Lean Manufacturing Lead (f/m/d)",
+        "company": "Apex Industrial AG",
+        "location": "Medellín",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Lean Manufacturing Lead",
+        "company": "Apex Industrial",
+        "location": "Medellín, Colombia",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-pos-11",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Occupational Health & Safety Coordinator",
+        "company": "Sabana Group S.A. de C.V.",
+        "location": "Bogotá",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Occupational Health & Safety Coordinator — Full Time",
+        "company": "Sabana Group",
+        "location": "Bogotá · Colombia",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-pos-12",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "TypeScript API Engineer (Remote)",
+        "company": "CloudCore S.L.",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "TypeScript API Engineer",
+        "company": "CloudCore SL",
+        "location": "Worldwide",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-pos-13",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Procurement Analyst (h/m)",
+        "company": "RedCompras S.R.L.",
+        "location": "Cali, Colombia",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Procurement Analyst",
+        "company": "RedCompras",
+        "location": "Cali",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-pos-14",
+      "expectedDuplicate": true,
+      "jobA": {
+        "title": "Docente Virtual de Educación Superior",
+        "company": "Campus Digital B.V.",
+        "location": "Remoto",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Docente Virtual de Educación Superior (Remoto)",
+        "company": "Campus Digital BV",
+        "location": "Remote",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-neg-01",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "SAP BTP Solutions Architect",
+        "company": "Andes Cloud S.A.S.",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "SAP FICO Functional Consultant",
+        "company": "Andes Cloud S.A.S.",
+        "location": "Remote",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-neg-02",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Senior Backend Developer",
+        "company": "TechBridge GmbH",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Junior Backend Developer",
+        "company": "TechBridge GmbH",
+        "location": "Remote",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-neg-03",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Financial Analyst FP&A",
+        "company": "Capital Group Inc.",
+        "location": "Bogotá",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Financial Analyst FP&A",
+        "company": "Capital Group Inc.",
+        "location": "Medellín",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-neg-04",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Especialista SEO",
+        "company": "Impulso Digital",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Especialista SEM",
+        "company": "Impulso Digital",
+        "location": "Remote",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-neg-05",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Coordinador de Logística",
+        "company": "CargaAndes S.A.",
+        "location": "Bogotá",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Coordinador de Logística",
+        "company": "LogiExpress S.A.",
+        "location": "Bogotá",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-neg-06",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Diseñador Instruccional",
+        "company": "EduVirtual",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Tutor Académico Virtual",
+        "company": "EduVirtual",
+        "location": "Remote",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-neg-07",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Data Engineer",
+        "company": "DataCol",
+        "location": "Medellín",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Data Analyst",
+        "company": "DataCol",
+        "location": "Medellín",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-neg-08",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Account Executive B2B",
+        "company": "SaaSBridge",
+        "location": "Bogotá",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Account Executive B2B",
+        "company": "SaaSBridge",
+        "location": "Remote",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-neg-09",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Auditor Interno Senior",
+        "company": "Global Assurance",
+        "location": "Bogotá",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Auditor Externo Junior",
+        "company": "Global Assurance",
+        "location": "Bogotá",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-neg-10",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Lean Manufacturing Lead",
+        "company": "Apex Industrial",
+        "location": "Medellín",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Quality Assurance Manager",
+        "company": "Apex Industrial",
+        "location": "Medellín",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-neg-11",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Coordinador SST",
+        "company": "Sabana Group",
+        "location": "Bogotá",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Coordinador SST",
+        "company": "Sabana Group",
+        "location": "Cali",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-neg-12",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Node.js Developer",
+        "company": "CloudCore",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Python Developer",
+        "company": "CloudCore",
+        "location": "Remote",
+        "remote": true
+      }
+    },
+    {
+      "id": "dup-neg-13",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Analista de Compras",
+        "company": "RedCompras",
+        "location": "Cali",
+        "remote": false
+      },
+      "jobB": {
+        "title": "Gerente de Compras",
+        "company": "RedCompras",
+        "location": "Cali",
+        "remote": false
+      }
+    },
+    {
+      "id": "dup-neg-14",
+      "expectedDuplicate": false,
+      "jobA": {
+        "title": "Frontend Engineer",
+        "company": "Pixel Studio",
+        "location": "Remote",
+        "remote": true
+      },
+      "jobB": {
+        "title": "Backend Engineer",
+        "company": "Pixel Studio",
+        "location": "Remote",
+        "remote": true
+      }
+    }
+  ]
+}
