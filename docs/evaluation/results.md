@@ -175,6 +175,31 @@ Siguiendo a Wohlin et al. (2012):
 - **Validez de constructo:** `nDCG@10` y las rúbricas evalúan pertinencia documental y calidad de preparación, no tasas reales de contratación ni decisiones de selección humana.
 - **Calibración del peso $w_3$:** El peso bajo $w_3 = 0.05$ sugiere revisar restricciones de piso mínimo (por ejemplo, $w_3 \ge 0.15$) cuando se amplíe el corpus de validación en iteraciones futuras.
 
+### 7.4 Nota metodológica ante evaluación por jurados
+
+Para la sustentación académica conviene precisar explícitamente dos interpretaciones de los resultados reportados:
+
+1. **Colinealidad del peso $w_3 = 0.05$ y valor real de `skills-taxonomy.js`:** La búsqueda en grilla sobre el subconjunto de validación ($N = 5$) asignó $w_3 = 0.05$ porque la señal de cobertura explícita de habilidades ($S_{\text{skills}}$) comparte varianza (colinealidad) con la similitud semántica ($S_{\text{sem}}$) y la señal léxica ($S_{\text{lex}}$) cuando los títulos y descripciones ya enumeran las competencias clave. Este resultado **no** indica que la taxonomía carezca de aporte: `srv/ai/skills-taxonomy.js` cumple funciones estructurales insustituibles fuera del escalar final de ranking, en particular la explicabilidad legible al candidato (`matchedSkills` y `missingSkills`), la distinción entre brechas de visibilidad (`PROFILE_SYNC`) y brechas reales en el análisis de CV, y la generación de preguntas dirigidas `JOB_GAP` en el simulador de entrevistas.
+2. **Alcance real de $F_1 = 1.0000$ en PI2:** Las métricas perfectas obtenidas en deduplicación (28 pares) y verificación de enlaces (26 casos sobre servidor HTTP local efímero) demuestran **cumplimiento determinista de contrato** sobre los patrones explícitamente modelados (sufijos societarios, ruido de género/modalidad, rutas genéricas conocidas, HTTP `404`/`410`/`403`/`429` y textos cerrados ES/EN). No deben interpretarse como garantía de cobertura irrestricta frente a cualquier portal laboral externo del mundo real, donde los cambios de DOM, los bloqueos anti-bot dinámicos y las variantes lingüísticas no previstas pueden generar falsos negativos o estados `UNVERIFIED`.
+
+---
+
+## 8. Protocolo operativo para la revisión por pares humanos (PI3 y $\kappa$ de Cohen)
+
+Con el fin de cerrar la validación humana antes de la sustentación del trabajo de grado (2027) sin inventar ni simular anotaciones, se dispone del paquete reproducible en `evaluation/human-review/`:
+
+1. **Convocatoria de evaluadores:** Seleccionar entre **2 y 3 evaluadores humanos independientes** (por ejemplo, par académico de Ingeniería de Software y docente/asesor de empleabilidad), distintos al autor del repositorio.
+2. **Instrucción y calibración previa:** Compartir la Tabla 2 y Tabla 3 de [protocol.md](protocol.md) junto con una copia de [`evaluation/human-review/rubric-template.json`](../../evaluation/human-review/rubric-template.json) (sin mostrar los juicios `authorLabel` al segundo anotador durante la etapa ciega).
+3. **Diligenciamiento:**
+   - Calificar en escala Likert **1 a 5** los **14 ítems** de salida real (`5` de análisis de CV, `4` de entrevistas escritas STAR y `5` del mentor de carrera) en las cinco dimensiones (`pertinence`, `technicalAccuracy`, `actionability`, `explainability`, `responsibleUse`).
+   - Etiquetar de manera independiente (`0`, `1` o `2`) los **40 pares estratificados** (`doubleAnnotationSample`) en `peerReviewerLabel`.
+4. **Cálculo auditable de métricas:** Consolidar la plantilla diligenciada y ejecutar:
+   ```bash
+   node evaluation/human-review/score-human-review.js evaluation/human-review/rubric-template-filled.json
+   ```
+   El script calcula promedios y medianas por dimensión (criterio objetivo: mediana $\ge 4.0/5.0$) y el coeficiente **Kappa de Cohen ($\kappa$)** (Cohen, 1960) interpretado según Landis y Koch (1977) (criterio objetivo: acuerdo sustancial $\kappa \ge 0.70$).
+5. **Resolución de discrepancias e incorporación:** Documentar la adjudicación de desacuerdos de relevancia, actualizar los resultados finales en este informe y conservar el JSON anonimizado como anexo de tesis.
+
 ---
 
 ## Referencias
@@ -190,6 +215,8 @@ Hugging Face. (2025a). *sentence-transformers/paraphrase-multilingual-MiniLM-L12
 Hugging Face. (2025b). *Transformers.js: State-of-the-art machine learning for the web and Node.js* [Documentación de software]. https://huggingface.co/docs/transformers.js
 
 Järvelin, K., & Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM Transactions on Information Systems*, *20*(4), 422–446. https://doi.org/10.1145/582415.582418
+
+Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for categorical data. *Biometrics*, *33*(1), 159–174. https://doi.org/10.2307/2529310
 
 Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to information retrieval*. Cambridge University Press. https://doi.org/10.1017/CBO9780511809071
 

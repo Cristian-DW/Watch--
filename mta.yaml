@@ -1,7 +1,7 @@
 _schema-version: 3.3.0
 ID: watch
 version: 0.1.0
-description: "WATCH — Plataforma de monitoreo de empleo, precios y ofertas imperdibles"
+description: "WATCH — Plataforma inteligente de empleabilidad y mentor de carrera con IA explicable"
 parameters:
   enable-parallel-deployments: true
   deploy_mode: html5-repo
@@ -20,6 +20,12 @@ modules:
       memory: 256M
       disk-quota: 512M
       buildpack: nodejs_buildpack
+    properties:
+      # Evidencia empírica PI4: TFIDF_FALLBACK consume ~136.22 MB RSS (compatible con 256 MB en BTP Trial),
+      # mientras ONNX_MINILM consume ~757.00 MB RSS (soportado en ejecución local o nodos >= 1 GB RAM).
+      EMBEDDINGS_PROVIDER: tfidf
+      AI_LLM_PROVIDER: none
+      cds_watch_legacyProducts_enabled: "false"
     build-parameters:
       builder: npm-ci
     provides:
