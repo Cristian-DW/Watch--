@@ -64,6 +64,9 @@ Wohlin, C., Runeson, P., Höst, M., Ohlsson, M. C., Regnell, B., & Wesslén, A. 
 | ADR-004 | [ADR-004](architecture/ADR-004-hybrid-ranking-and-explainability.md) | Hugging Face (2025a, 2025b); Manning et al. (2008); Reimers & Gurevych (2019, 2020); SAP SE (2025b); Wohlin et al. (2012) |
 | ADR-005 | [ADR-005](architecture/ADR-005-privacy-and-responsible-ai.md) | Congreso de Colombia (2012); NIST (2023); OWASP (2023); Parlamento Europeo (2016); Reimers & Gurevych (2020); SAP SE (2025a); UNESCO (2021) |
 | Protocolo experimental | [protocol.md](evaluation/protocol.md) | Cohen (1960); Järvelin & Kekäläinen (2002); Landis & Koch (1977); Manning et al. (2008); Wilcoxon (1945); Wohlin et al. (2012) |
-| Resultados experimentales | [results.md](evaluation/results.md) | Cohen (1960); Holm (1979); Hugging Face (2025a, 2025b); Järvelin & Kekäläinen (2002); Manning et al. (2008); Reimers & Gurevych (2019, 2020); SAP SE (2025b); Wilcoxon (1945); Wohlin et al. (2012) |
+| Resultados experimentales | [results.md](evaluation/results.md) | Cohen (1960); Holm (1979); Hugging Face (2025a, 2025b); Järvelin & Kekäläinen (2002); Landis & Koch (1977); Manning et al. (2008); Reimers & Gurevych (2019, 2020); SAP SE (2025b); Wilcoxon (1945); Wohlin et al. (2012) |
+| Manual técnico | [technical-manual.md](manuals/technical-manual.md) | Congreso de Colombia (2012); Hugging Face (2025a, 2025b); Jobicy (2026); NIST (2023); OWASP (2023); Richards & Ford (2020); SAP SE (2025a, 2025b) |
+| Manual de usuario | [user-manual.md](manuals/user-manual.md) | Congreso de Colombia (2012); NIST (2023); UNESCO (2021) |
+| Matriz de trazabilidad | [traceability-matrix.md](traceability-matrix.md) | APA (2020); Cohen (1960); Holm (1979); Järvelin & Kekäläinen (2002); Landis & Koch (1977); Reimers & Gurevych (2019, 2020); SAP SE (2025a, 2025b); Wilcoxon (1945); Wohlin et al. (2012) |
 
 *Nota.* Elaboración propia. Los enlaces marcados con `[VERIFICAR]` corresponden a resoluciones de archivo digital institucional que requieren comprobación manual de URL exacta antes de la entrega final del documento de tesis.
