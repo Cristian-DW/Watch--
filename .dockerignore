@@ -1,0 +1,22 @@
+node_modules
+app/web/node_modules
+app/web/dist
+app/watches/node_modules
+app/watches/dist
+.git
+.gitignore
+gen
+data
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+.env.*
+!.env.example
+docs
+test
+evaluation
+mta_archives
+* 2.md
+*.log
+.DS_Store
