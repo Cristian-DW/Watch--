@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="watchGrad" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#watchGrad)" />
+  <circle cx="64" cy="64" r="34" stroke="#ffffff" stroke-width="8" stroke-opacity="0.95" />
+  <path
+    d="M78 50L69.5 69.5L50 78L58.5 58.5L78 50Z"
+    fill="#ffffff"
+    stroke="#ffffff"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  <circle cx="64" cy="64" r="4.5" fill="#4f46e5" />
+</svg>

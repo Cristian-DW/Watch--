@@ -1,0 +1,20 @@
+{
+  "name": "WATCH — Tu mentor de carrera",
+  "short_name": "WATCH",
+  "description": "Encuentra oportunidades laborales reales, fortalece tu perfil y avanza en tu carrera con orientación clara.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#4f46e5",
+  "background_color": "#f8fafc",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
