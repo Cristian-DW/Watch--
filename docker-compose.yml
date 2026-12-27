@@ -1,0 +1,47 @@
+services:
+  watch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: watch-employability
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4004}:4004"
+    environment:
+      NODE_ENV: production
+      PORT: 4004
+      # Define una clave aleatoria larga (>= 32 bytes) en tu archivo .env
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-production-use-openssl-rand-hex-32}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      EMBEDDINGS_PROVIDER: ${EMBEDDINGS_PROVIDER:-tfidf}
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-none}
+      ENABLE_QUICK_START: ${ENABLE_QUICK_START:-false}
+      CDS_REQUIRES_DB_KIND: ${CDS_REQUIRES_DB_KIND:-sqlite}
+      CDS_REQUIRES_DB_CREDENTIALS_URL: ${CDS_REQUIRES_DB_CREDENTIALS_URL:-/app/data/watch.sqlite}
+      SERPAPI_KEY: ${SERPAPI_KEY:-}
+      RAPIDAPI_KEY: ${RAPIDAPI_KEY:-}
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-WATCH <no-reply@watch.local>}
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4004/auth/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+# ── Perfil opcional para migrar de SQLite a PostgreSQL ───────────────────────
+# Para activar PostgreSQL en despliegues con mayor tráfico:
+#   1. Instala `@cap-js/postgres` en package.json.
+#   2. Descomenta el bloque `postgres` y cambia `CDS_REQUIRES_DB_KIND=postgres`.
+#
+#   postgres:
+#     image: postgres:16-alpine
+#     restart: unless-stopped
+#     environment:
+#       POSTGRES_DB: watch
+#       POSTGRES_USER: watch
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-watch-local}
+#     volumes:
+#       - ./pgdata:/var/lib/postgresql/data

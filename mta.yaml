@@ -1,3 +1,10 @@
+# =============================================================================
+# [ARTEFACTO HISTÓRICO v1.0 — CONGELADO EN TAG `v1.0.0-thesis-core`]
+# Este descriptor MTA corresponde al despliegue original sobre SAP BTP Trial
+# utilizado en la línea base académica (Fases 1–4). A partir de la Fase 5 (v2.0),
+# el flujo principal de despliegue es cloud-agnostic (Dockerfile, docker-compose.yml
+# y .env.example). Ver docs/architecture/ADR-006-cloud-agnostic-pwa-and-growth-ecosystem.md.
+# =============================================================================
 _schema-version: 3.3.0
 ID: watch
 version: 0.1.0

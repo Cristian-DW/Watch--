@@ -12,6 +12,8 @@ Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational an
 
 Congreso de la República de Colombia. (2012, 17 de octubre). *Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales*. Diario Oficial n.º 48.587. https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981
 
+Docker Inc. (2025). *Docker documentation: Multi-stage builds* [Documentación de software]. https://docs.docker.com/build/building/multi-stage/
+
 Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, *6*(2), 65–70. https://www.jstor.org/stable/4615733
 
 Hugging Face. (2025a). *sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2* [Modelo preentrenado]. Hugging Face Hub. https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
@@ -28,9 +30,13 @@ Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to informatio
 
 National Institute of Standards and Technology. (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce. https://doi.org/10.6028/NIST.AI.100-1
 
+Node.js Foundation. (2025). *Node.js v22 LTS documentation: Crypto (`crypto.scrypt` and `crypto.timingSafeEqual`)* [Documentación de software]. https://nodejs.org/api/crypto.html
+
 Nygard, M. (2011, 15 de noviembre). *Documenting architecture decisions*. Cognitect Blog. https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
 
 Open Worldwide Application Security Project. (2023). *OWASP API Security Top 10 — 2023: API1:2023 Broken Object Level Authorization*. https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/
+
+Open Worldwide Application Security Project. (2024). *Password storage cheat sheet*. https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 
 Organización de las Naciones Unidas para la Educación, la Ciencia y la Cultura. (2021). *Recomendación sobre la ética de la inteligencia artificial*. UNESCO. https://unesdoc.unesco.org/ark:/48223/pf0000381137_spa [VERIFICAR]
 
@@ -50,6 +56,10 @@ Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bull
 
 Wohlin, C., Runeson, P., Höst, M., Ohlsson, M. C., Regnell, B., & Wesslén, A. (2012). *Experimentation in software engineering*. Springer. https://doi.org/10.1007/978-3-642-29044-2
 
+World Wide Web Consortium. (2018, 5 de junio). *Web Content Accessibility Guidelines (WCAG) 2.1*. https://www.w3.org/TR/WCAG21/
+
+World Wide Web Consortium. (2025). *Web Application Manifest* [Especificación técnica]. https://www.w3.org/TR/appmanifest/ [VERIFICAR]
+
 ---
 
 ## Trazabilidad por documento
@@ -63,6 +73,7 @@ Wohlin, C., Runeson, P., Höst, M., Ohlsson, M. C., Regnell, B., & Wesslén, A. 
 | ADR-003 | [ADR-003](architecture/ADR-003-employability-redirection-and-legacy-isolation.md) | APA (2020); Congreso de Colombia (2012); Jobicy (2026); Nygard (2011); OWASP (2023); Parlamento Europeo (2016); Richards & Ford (2020); SAP SE (2025a, 2025b) |
 | ADR-004 | [ADR-004](architecture/ADR-004-hybrid-ranking-and-explainability.md) | Hugging Face (2025a, 2025b); Manning et al. (2008); Reimers & Gurevych (2019, 2020); SAP SE (2025b); Wohlin et al. (2012) |
 | ADR-005 | [ADR-005](architecture/ADR-005-privacy-and-responsible-ai.md) | Congreso de Colombia (2012); NIST (2023); OWASP (2023); Parlamento Europeo (2016); Reimers & Gurevych (2020); SAP SE (2025a); UNESCO (2021) |
+| ADR-006 | [ADR-006](architecture/ADR-006-cloud-agnostic-pwa-and-growth-ecosystem.md) | Congreso de Colombia (2012); Docker Inc. (2025); Node.js Foundation (2025); Nygard (2011); OWASP (2023, 2024); Richards & Ford (2020); SAP SE (2025a, 2025b); W3C (2018, 2025) |
 | Protocolo experimental | [protocol.md](evaluation/protocol.md) | Cohen (1960); Järvelin & Kekäläinen (2002); Landis & Koch (1977); Manning et al. (2008); Wilcoxon (1945); Wohlin et al. (2012) |
 | Resultados experimentales | [results.md](evaluation/results.md) | Cohen (1960); Holm (1979); Hugging Face (2025a, 2025b); Järvelin & Kekäläinen (2002); Landis & Koch (1977); Manning et al. (2008); Reimers & Gurevych (2019, 2020); SAP SE (2025b); Wilcoxon (1945); Wohlin et al. (2012) |
 | Manual técnico | [technical-manual.md](manuals/technical-manual.md) | Congreso de Colombia (2012); Hugging Face (2025a, 2025b); Jobicy (2026); NIST (2023); OWASP (2023); Richards & Ford (2020); SAP SE (2025a, 2025b) |

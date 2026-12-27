@@ -1,6 +1,7 @@
 namespace watch;
 
 using {cuid,managed} from '@sap/cds/common';
+using from './auth';
 using {
   watch.CandidateProfiles,
   watch.WorkMode,

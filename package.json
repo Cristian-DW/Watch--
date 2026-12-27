@@ -7,6 +7,7 @@
   "private": true,
   "dependencies": {
     "@cap-js/hana": "^2",
+    "@cap-js/sqlite": "^2",
     "@sap/cds": "^9",
     "@sap/xssec": "^4",
     "express": "^4",
@@ -16,7 +17,6 @@
   },
   "devDependencies": {
     "@cap-js/cds-test": "^1",
-    "@cap-js/sqlite": "^2",
     "@sap/cds-dk": "^9",
     "@sap/ux-specification": "latest",
     "jest": "^29"
@@ -25,6 +25,8 @@
     "start": "cds-serve",
     "dev": "cds watch",
     "build": "cds build --production",
+    "build:web": "npm --prefix app/web run build",
+    "dev:web": "npm --prefix app/web run dev",
     "test": "npx jest --silent",
     "eval": "node evaluation/run-benchmark.js"
   },
@@ -36,12 +38,29 @@
     },
     "requires": {
       "db": "sql",
-      "html5-repo": true,
       "[development]": {
-        "auth": "dummy"
+        "auth": {
+          "kind": "custom",
+          "impl": "./srv/auth/cap-auth.js"
+        }
+      },
+      "[test]": {
+        "auth": {
+          "kind": "dummy",
+          "impl": false
+        }
       },
       "[production]": {
-        "auth": "xsuaa"
+        "auth": {
+          "kind": "custom",
+          "impl": "./srv/auth/cap-auth.js"
+        },
+        "db": {
+          "kind": "sqlite",
+          "credentials": {
+            "url": "data/watch.sqlite"
+          }
+        }
       }
     },
     "watch": {
